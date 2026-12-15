@@ -1,4 +1,4 @@
-> **Rama experimental 3.7.0 beta 1** · [Instrucciones de prueba](PRUEBAS.md). La edición publicada sigue siendo la 3.6.0.
+> **Rama experimental 3.7.0 beta 2** · [Instrucciones de prueba](PRUEBAS.md). La edición publicada sigue siendo la 3.6.0.
 
 # Tramíndigo 3.6.0
 

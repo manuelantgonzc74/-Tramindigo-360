@@ -29,7 +29,7 @@ export function applyPatterns(data){
     set('base',100-v.opacity+'%')
   }
 }
-async function resize(file){
+export async function resize(file){
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10000000)throw Error()
   const bitmap=await createImageBitmap(file)
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')

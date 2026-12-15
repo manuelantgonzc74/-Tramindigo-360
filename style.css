@@ -2604,3 +2604,51 @@ dialog.desk37{padding:0;width:98vw;max-width:98vw;height:96vh;max-height:96vh;ba
 .top37 strong{font:600 19px Lora,serif}
 .note37 strong{display:block;font:600 17px Lora,serif}
 .sheet37 [contenteditable] strong{color:inherit}
+
+/* Planificación y cinta opcional */
+.ribbon37{flex:none;background:var(--paper);border-bottom:1px solid var(--edge);font-size:13px}
+.ribbon37>div,.planTools,.boardHead,.index37>div,.idea37>div,.tip37>div,.thumb37{display:flex;align-items:center;gap:6px}
+.ribbon37>div{padding:2px 14px;overflow:auto}
+.ribbon37 button{white-space:nowrap;padding:6px 12px;gap:7px}
+.ribbon37 [aria-pressed=true],.ribbon37 button:hover,.boardHead button,.tip37 button,.attach37{background:var(--soft);color:var(--accent)}
+.ribbon37 [data-a=ribbon37],.boardHead span,.index37>div>:last-child,.tip37 button{margin-left:auto}
+.ribbon37>div+div{background:var(--bg);padding-block:5px}
+.ribbon37 svg{color:var(--accent);width:19px;height:19px}
+.focus .ribbon37,.pictures input[hidden]{display:none!important}
+.chapters summary{cursor:pointer;padding:5px;font-weight:600;overflow-wrap:anywhere}
+.chapters summary button{display:inline-flex;width:auto;padding:3px 8px;float:right}
+.chapters details>button{padding-left:22px}
+.folderList{max-height:38vh;overflow:auto}
+.folderList label,.tip37 label{display:flex;align-items:center;gap:8px;padding:6px}
+.folderList input,.tip37 input{width:auto;height:auto}
+dialog:has(:is(.mind37,.cork37)){width:95vw;max-width:1500px;max-height:96vh}
+dialog:has(.photo37){width:min(94vw,960px)}
+.photo37{width:100%;max-height:66vh;object-fit:contain}
+.notes341{overflow:auto}
+.thumb37{flex-wrap:wrap}
+.thumb37 button{padding:3px}
+.thumb37 img{width:66px;height:66px;object-fit:cover;border-radius:6px}
+.toast37{position:fixed;bottom:30px;right:18px;width:min(350px,90vw);background:var(--paper);color:var(--ink);box-shadow:0 8px 38px #0003;z-index:80;border-radius:12px}
+.toast37>button{float:right}
+.tip37{padding:12px 16px;border:1px solid var(--edge);border-radius:12px;font-size:13px;line-height:1.45}
+.tip37 p{margin:5px 0}
+.cork37,.mind37,dialog:has(:is(.mind37,.cork37)) form{min-width:0;grid-template-columns:minmax(0,1fr)}
+.boardHead{font-size:13px;margin-bottom:10px;flex-wrap:wrap}
+.cards37,.viewport37{height:68vh;overflow:auto;border-radius:10px;border:1px solid var(--edge)}
+.cards37{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr));gap:22px;padding:26px;align-content:start;background:radial-gradient(#63380c26 .7px,transparent 1px) 0 0/5px 7px,radial-gradient(#fff3 .8px,transparent 1px) 0 0/8px 5px,#c89667;box-shadow:inset 0 3px 17px #512d0d55}
+.index37,.idea37{background:#fffcf2;box-shadow:0 4px 9px #42271338;color:#35323f;border-radius:4px;padding:14px;min-width:0}
+.index37>div:first-child{cursor:grab;font-size:12px;color:#785845}
+.index37>div:first-child:before{content:"";background:#b5443b;box-shadow:1px 2px 3px #0004;width:11px;height:11px;border-radius:50%}
+.index37 h3{margin:12px 0;font: bold 20px Georgia;overflow-wrap:anywhere}
+.index37 textarea,.idea37 textarea,.index37 select,.index37 button,.idea37 button{background:transparent;color:#363447;border:0;width:100%;padding:4px;font-size:14px}
+.index37 textarea{height:120px;line-height:24px;padding:0;background:repeating-linear-gradient(transparent 0 23px,#dcdfdf 23px 24px)}
+.index37 select{margin:8px 0;background:#5646310c}
+.index37 button,.idea37 button{width:auto;padding:5px 9px}
+.index37 button:hover,.idea37 button:hover{background:#0001}
+.index37 button:disabled{opacity:.3}
+.extent37{overflow:hidden}
+.plane37{position:relative;width:2400px;height:1600px;transform-origin:0 0;background:radial-gradient(var(--edge) 1px,transparent 1.4px) 0 0/20px 20px var(--bg)}
+.plane37 svg{position:absolute;pointer-events:none;width:2400px;height:1600px;stroke:var(--muted);stroke-width:2}
+.idea37{position:absolute;width:190px;height:118px;padding:7px;border-radius:10px}
+.idea37 b{cursor:move;flex:1;touch-action:none;user-select:none;font-size:20px}
+.idea37 textarea{height:70px;resize:none}

@@ -1,4 +1,4 @@
-# Tramíndigo 3.7.0 beta 1 · Prueba de escritorio
+# Tramíndigo 3.7.0 beta 2 · Prueba de escritorio
 
 Esta compilación experimental usa Tramindigo-Pruebas como perfil independiente. No sustituye la edición 3.6.0. Guarda una copia JSON de tu biblioteca y ensaya con un duplicado. El manual PDF incluido corresponde a 3.6.0.
 
@@ -11,3 +11,12 @@ Esta compilación experimental usa Tramindigo-Pruebas como perfil independiente.
 7. Cierra y abre la beta. Comprueba texto, comentarios y preferencias. Ayuda → Buscar actualizaciones solo contacta con GitHub al pulsar Consultar ahora.
 
 En Novela → Menciones en la novela puedes guardar varios alias de cada personaje o lugar y pulsar sobre un alias para buscar sus apariciones.
+
+## Planificación y escritura en la beta 2
+
+- En Vista → Mostrar cinta de opciones encontrarás Escritura, Planificación, Revisión y Aspecto. La × la oculta y los menús clásicos siguen disponibles.
+- En Novela → Nueva carpeta marca los capítulos. Usa los tres puntos para cambiar la agrupación. Las carpetas son de un nivel y no modifican el orden del libro.
+- En Novela → Pizarra de capítulos edita la sinopsis, asigna carpetas y arrastra la cabecera o usa las flechas para cambiar el orden real. Si falta la sinopsis se muestra la nota del capítulo como punto de partida.
+- En Novela → Mapa mental haz doble clic para crear una idea. Arrastra por ⠿ y pulsa Unir en dos tarjetas para conectarlas. Repite para quitar la línea.
+- En Notas pulsa + Imagen. Admite JPG, PNG y WebP de hasta 10 MB. Guarda copias JPEG reducidas en la biblioteca y sus respaldos. Conserva los originales por separado.
+- En Ayuda → ¿Sabías que? puedes consultar otro consejo y elegir si aparece al iniciar.

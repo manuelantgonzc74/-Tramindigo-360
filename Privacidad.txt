@@ -1,4 +1,4 @@
-TRAMÍNDIGO 3.7.0 beta 1 · PRIVACIDAD
+TRAMÍNDIGO 3.7.0 beta 2 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
@@ -24,3 +24,4 @@ Linux y macOS
 Estas ediciones utilizan Electron. La carpeta de datos es ~/.config/Tramindigo-Pruebas en Linux (o $XDG_CONFIG_HOME/Tramindigo-Pruebas) y ~/Library/Application Support/Tramindigo-Pruebas en macOS. Contiene Biblioteca, Ambientes y el perfil local. La comunicación con el proceso de almacenamiento se hace por canales internos. Las rutas de Windows anteriores solo se aplican en Windows.
 
 Al pulsar Consultar ahora en Buscar actualizaciones se consulta la API pública de GitHub. GitHub recibe los datos normales de conexión, incluida la dirección IP. No se adjuntan textos ni archivos de la biblioteca.
+Las imágenes de notas se guardan como copias JPEG locales en la biblioteca, incluidas sus copias de seguridad. El índice del consejo de inicio se conserva localmente.

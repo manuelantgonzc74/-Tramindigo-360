@@ -1,3 +1,4 @@
+import {planning,validPlan} from './planning'
 import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
 import {mountRuler,layout,indents} from "./ruler";
@@ -29,7 +30,7 @@ import "@fontsource/lora/latin-600.css";
 import {
   createIcons,
   BookOpen,
-  PanelsTopLeft,
+  FolderPlus, PanelsTopLeft,
   Users,
   MapPin,
   StickyNote,
@@ -69,7 +70,7 @@ import {
 const icons = {
   SpellCheck,
   BookOpen,
-  PanelsTopLeft,
+  FolderPlus, PanelsTopLeft,
   Users,
   MapPin,
   StickyNote,
@@ -290,6 +291,7 @@ function toggleFocus(){
  change.then(()=>requestAnimationFrame(align))
 }
 
+const planner=()=>planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count})
 function render() {
   stopRuler?.();
   if(!focus&&!exitFocus.hidden)windowMode(false)
@@ -300,10 +302,10 @@ function render() {
   app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo β</button>
 <div class="coverFrame"><button class="cover" title="Mis novelas" data-a="books"><canvas width="600" height="270"></canvas><span>${esc(b.title)}</span>${ic("ChevronsUpDown")}</button>${btn("ImagePlus","Cambiar imagen de la novela","banner")}</div>
 <nav>${names.map((v, i) => btn(sym[i], v, "page" + i, v)).join("")}</nav>
-<section><small>CAPÍTULOS</small>${btn("Plus", "Nuevo capítulo", "new")}</section>
-<div class="chapters">${b.lists[0].map((v, i) => btn("FileText", "Capítulo " + (i + 1), "chap" + i, "<span>" + esc(v.title) + "</span>")).join("")}</div>
+<section><small>CAPÍTULOS</small><div class="planTools">${btn("PanelsTopLeft","Pizarra de capítulos","cork")}${btn("FolderPlus","Nueva carpeta","folderAdd")}${btn("Plus","Nuevo capítulo","new")}</div></section>
+<div class="chapters">${planner().rail()}</div>
 <div class="goal"><section>${ic("Target")} Objetivo de escritura ${btn("Pencil", "Editar objetivo", "goal")}</section><progress max="${b.goal}"></progress><div id="progress"></div></div></aside>
-<main>${menuBar()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + (b.index + 1) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
+<main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + (b.index + 1) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
   !page
     ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
@@ -312,12 +314,13 @@ ${
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
           (v, i) =>
-            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? i + 1 + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? v.note : v.body)}</p></div>`,
+            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? i + 1 + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? (v.synopsis??v.note) : v.body)}</p>${page===4?'<div class="pictures" data-gallery="'+i+'"></div>':''}</div>`,
         )
         .join("")}</div></div>`
 }</main>`;
   $("nav").children[page].className = "active";
-  $(".chapters").children[b.index].className = "current";
+  $('.chapters [data-a="chap'+b.index+'"]').className="current"
+  planner().mount(page)
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
   paint();
@@ -429,7 +432,17 @@ document.onclick = (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
-  if(a==="split37"||a==="all37")return openDesk(a==="all37")
+  if(a==='ribbon37'){
+    db.ribbon=!db.ribbon;render();schedule();return
+  }
+  if(a.startsWith('tab37')){
+    ribbonIndex=Number(a.slice(5));$('.ribbon37').outerHTML=ribbon();paint();return
+  }
+  if(a==='cork')return planner().cork()
+  if(a==='folderAdd')return planner().folder()
+  if(a==='mind')return planner().mind()
+  if(a==='tips')return planner().tips()
+  if(a==="split37" ||a==="all37")return openDesk(a==="all37")
   if(a==="replace37")return replaceDialog()
   if(a==="edit37")return editChapters()
   if(a==="trash37")return trashDialog()
@@ -627,13 +640,13 @@ document.onclick = (e) => {
     return modal(
       page < 2 ? "Capítulo y notas" : names[page],
       field(v.title) +
-        area(v[key]) + (page===2?profile(v):"")+
+        area(v[key]) + (page<2?planner().chapterFields(v):'') + (page===2?profile(v):"")+
         (l[i] && (page >= 2 || l.length > 1)
           ? btn("Trash2", "Eliminar", "del" + i, "Eliminar")
           : ""),
       () => {
         v.title = val();
-        v[key] = body();if(page===2)v.traits=characterFields.map((_,k)=>pick("trait"+k))
+        v[key] = body();if(page<2)planner().readFields(v);if(page===2)v.traits=characterFields.map((_,k)=>pick("trait"+k))
         if (!l[i]) l.push(v);
       },
     );
@@ -897,7 +910,8 @@ async function start() {
     await request("ready");
     if (!stored) schedule();
     else message("✓ Guardado en el PC");
-    if(db.welcome!==false)wizard("start",!stored&&db.books.length===1);
+    if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
+    else if(db.tips!==false)planner().toast()
   } catch {
     app.innerHTML = '<div class="rescue"><h1>Biblioteca no disponible</h1><p>Copia la carpeta de datos antes de restaurar. Si el archivo principal está dañado, se conservará el original y se recuperará la última versión legible del historial.</p><button id="folderRecovery">Abrir carpeta</button><button id="repair">Restaurar desde historial</button></div>'
     $('#folderRecovery').onclick=()=>request('folder')
@@ -946,6 +960,18 @@ function record(delta) {
   b.days[day()] = daily() + delta;
   if (b.session?.end > Date.now()) b.session.words += delta;
 }
+var ribbonIndex
+function ribbon(){
+ if(!db.ribbon)return ''
+ const groups=[
+   ['Escritura',[['page0','Manuscrito','BookOpen'],['new','Capítulo','Plus'],['page4','Notas','StickyNote'],['find','Buscar','Search'],['export','Exportar','Download']]],
+   ['Planificación',[['cork','Pizarra','PanelsTopLeft'],['folderAdd','Carpeta','FolderPlus'],['mind','Mapa mental','Sparkles'],['page2','Personajes','Users'],['v3timeline','Cronología','Timer'],['v3board','Escenas','NotebookPen']]],
+   ['Revisión',[['split37','En paralelo','PanelsTopLeft'],['all37','Continuo','BookOpen'],['replace37','Reemplazar','Search'],...(!page?[['review','Ortografía','SpellCheck'],['style32','Estilo','Pencil']]:[]),['dictionary','Diccionario','Book']]],
+   ['Aspecto',[['colors35','Temas','Palette'],['patterns36','Fondos','ImagePlus'],['v3appearance','Editor','Pencil'],['ruler','Regla','Ruler'],['ambience','Ambientes','Headphones']]]
+ ]
+ const active=ribbonIndex||0
+ return '<div class="ribbon37"><div>'+groups.map(([name],i)=>'<button aria-pressed="'+(i===active)+'" data-a="tab37'+i+'">'+name+'</button>').join('')+btn('X','Ocultar cinta','ribbon37')+'</div><div>'+groups[active][1].map(([a,name,icon])=>btn(icon,name,a,name)).join('')+'</div></div>'
+}
 function menuBar() {
   const group = (name, items) =>
     "<details><summary>" +
@@ -982,6 +1008,9 @@ function menuBar() {
       !page&&["edit37","Dividir o unir capítulos","BookOpen"],
       ["plot", "Sinopsis", "NotebookPen"],
       ["v3threads","Tramas y narradores","PanelsTopLeft"],
+      ["cork","Pizarra de capítulos","PanelsTopLeft"],
+      ["mind","Mapa mental","Sparkles"],
+      ["folderAdd","Nueva carpeta","FolderPlus"],
       ["v3board","Tablero de escenas","PanelsTopLeft"],
       ["v3timeline","Línea temporal","Timer"],
       ["v3relations","Mapa de relaciones","Users"],
@@ -989,6 +1018,7 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
       ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
       ["all37","Manuscrito continuo","BookOpen"],
       ["colors35","Temas y paletas","Palette"],
@@ -1034,6 +1064,7 @@ function menuBar() {
     ]) +
     group("Ayuda", [
       ["v3manual","Manual de usuario","BookOpen"],
+      ["tips","¿Sabías que? Consejos","Sparkles"],
       ["v3school","Escuela de escritura","NotebookPen"],
       ["v3changes","Novedades","Info"],
       ["v3feedback","Errores y sugerencias","PenLine"],
@@ -1185,6 +1216,8 @@ function notePanel(pane){
   notes.push(next);selectedNotes.set(b,next);schedule();notePanel(pane);$('#noteTitle341').select()
  }
  if(!note)return
+ const photos=document.createElement('div');photos.className='pictures'
+ $('#noteBody341').after(photos);planner().gallery(photos,note)
  const list=$('#noteList341'),title=$('#noteTitle341'),area=$('#noteBody341')
  title.value=note.title;area.value=note.body
  list.onchange=()=>{selectedNotes.set(b,notes[+list.value]);notePanel(pane)}
@@ -1802,6 +1835,7 @@ function wizard(mode='guided',fresh=false){
  for(const el of d.querySelectorAll('[data-plan]'))el.onclick=()=>update(+el.dataset.plan)
  update(+pick('scheme'))
  $('#welcome35').onchange=e=>{db.welcome=e.target.checked;schedule()}
+ if(startup&&db.tips!==false)planner().tips($('.resume35'))
  if(startup)$('#resume35').onclick=()=>{d.close();$('#text').focus()}
  d.querySelector('.primary').textContent='Crear novela'
  d.querySelector('form').addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true},true)
@@ -2080,7 +2114,7 @@ function validCollection(data){
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
  data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
- !!n.lists[0][n.index]&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
+ !!n.lists[0][n.index]&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
 }
 async function replaceLibrary(v){
  if(!validCollection(v))return alert('La copia está incompleta.')
@@ -2259,7 +2293,7 @@ function editChapters(){
  (next?'<button type="button" id="join37">Unir con '+esc(next.title)+'</button>':'')+'</div>')
  if(canSplit)$('#divide37').onclick=()=>{
    snapshot('Antes de dividir')
-   const other=entry(pick('new37')||'Sin título',right)
+   const other=entry(pick('new37')||'Sin título',right);other.folder=c.folder
    other.indents=c.indents?.slice()
    const div=document.createElement('div');div.innerHTML=left
    const n=div.textContent.length

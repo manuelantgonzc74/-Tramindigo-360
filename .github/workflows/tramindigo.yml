@@ -66,6 +66,7 @@ jobs:
           node testR5.mjs
           node test36.mjs
           node test37.mjs
+          node testPlanning.mjs
       - name: Empaquetar Linux y macOS
         if: runner.os != 'Windows'
         working-directory: src
