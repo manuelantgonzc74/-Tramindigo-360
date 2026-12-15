@@ -1,0 +1,124 @@
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	wv "github.com/jchv/go-webview2"
+	"golang.org/x/sys/windows"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"unsafe"
+)
+
+//go:embed editor.html
+var html string
+
+func ptr(s string) uintptr { p, _ := windows.UTF16PtrFromString(s); return uintptr(unsafe.Pointer(p)) }
+func alert(s string) {
+	windows.NewLazySystemDLL("user32.dll").NewProc("MessageBoxW").Call(0, ptr(s), ptr("Tramíndigo"), 0x30)
+}
+func main() {
+	runtime.LockOSThread()
+	m, _ := windows.UTF16PtrFromString("Local\\TramíndigoDesktop1")
+	lock, e := windows.CreateMutex(nil, false, m)
+	if e != nil {
+		alert("Tramíndigo ya está abierta o no se pudo iniciar.")
+		return
+	}
+	defer windows.CloseHandle(lock)
+	base := os.Getenv("LOCALAPPDATA")
+	if base == "" {
+		alert("No se encontró la carpeta de usuario.")
+		return
+	}
+	root = filepath.Join(base, "Tramindigo", "Biblioteca")
+	if e = migrationBackup(); e != nil {
+		alert("No se pudo crear la copia inicial de seguridad. Comprueba los permisos y el espacio disponible. " + e.Error())
+		return
+	}
+	token := make([]byte, 32)
+	if _, e = rand.Read(token); e != nil {
+		return
+	}
+	key := hex.EncodeToString(token)
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.6.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	if w == nil {
+		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
+		return
+	}
+	defer w.Destroy()
+	ready := false
+	var screen presentation
+	w.Bind("plumaAPI", func(secret, action string, payload json.RawMessage) (any, error) {
+		if secret != key {
+			return nil, errors.New("Acceso denegado")
+		}
+		switch action {
+		case "repair":
+			return true, repairLibrary()
+		case "manual":
+			exe, err := os.Executable()
+			if err != nil {
+				return nil, err
+			}
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.6.0.pdf"))
+			if err != nil {
+				return nil, err
+			}
+			return true, windows.ShellExecute(0, nil, path, nil, nil, 1)
+		case "fullscreen":
+			var opts struct{ On bool }
+			if err := json.Unmarshal(payload, &opts); err != nil {
+				return nil, err
+			}
+			return screen.set(uintptr(w.Window()), opts.On), nil
+		case "proof32":
+			return proof(payload)
+		case "getAudio", "addAudio", "dropAudio":
+			return audioFile(action, payload)
+		case "sound":
+			return enqueue(payload), nil
+		case "aiStatus", "aiCancel", "aiModels", "aiChat":
+			return assistant(action, payload)
+		case "legacy":
+			v, err := os.ReadFile(filepath.Join(base, "Pluma", "Biblioteca", "Biblioteca.json"))
+			if os.IsNotExist(err) {
+				return "", nil
+			}
+			if err != nil {
+				return nil, err
+			}
+			return string(v), nil
+		case "folder":
+			return nil, exec.Command(filepath.Join(os.Getenv("WINDIR"), "explorer.exe"), root).Start()
+		case "ready":
+			ready = true
+			return true, nil
+		case "exit":
+			ready = false
+			w.Dispatch(w.Destroy)
+			return true, nil
+		}
+		return call(action, payload)
+	})
+	dll := windows.NewLazySystemDLL("comctl32.dll")
+	next := dll.NewProc("DefSubclassProc")
+	hook := windows.NewCallback(func(hwnd, msg, wp, lp, id, ref uintptr) uintptr {
+		if msg == 0x10 && ready {
+			w.Eval("window.closePluma()")
+			return 0
+		}
+		r, _, _ := next.Call(hwnd, msg, wp, lp)
+		return r
+	})
+	dll.NewProc("SetWindowSubclass").Call(uintptr(w.Window()), hook, 1, 0)
+	maximizeOnStart(uintptr(w.Window()))
+	w.SetHtml(strings.ReplaceAll(html, "PLUMA_TOKEN", key))
+	w.Run()
+}

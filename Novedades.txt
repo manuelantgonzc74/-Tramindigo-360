@@ -1,0 +1,17 @@
+Vista › Fondos y patrones · Motivos e imágenes independientes para la barra y el escritorio.
+Novela › Menciones en la novela · Busca personajes y lugares por capítulo.
+
+Tramíndigo 3.6.0 · Primera edición de código abierto
+El programa se distribuye bajo GNU GPL v3. Consulta Ayuda › Licencia de uso.
+Las obras de los escritores conservan sus derechos.
+
+3.5.0 R5 · Herramientas > Sonidos > Sonido al escribir. Elige Máquina de escribir antigua o Teclado de computadora. Prueba el sonido y guarda. La campanilla es opcional.
+3.5.0 R4 · Herramientas > Sonidos > Máquina de escribir. Pulsa Probar, ajusta el volumen del teclado y guarda. Funciona aunque el centrado de línea esté apagado.
+Vista > Ocultar o mostrar regla. Arrastra los marcadores de izquierda, primera línea y derecha. Las sangrías se aplican al capítulo. Usa ↺ para restablecerlas.
+3.5.0 R3 · Vista > Imagen de la novela. Elige entre seis paisajes o carga una imagen local para la cabecera de cada novela.
+3.5.0 R2 · En Revisar > Estilo pulsa Aplicar sobre la propuesta. Consejos reúne avisos sin reemplazo automático. Selecciona todo el capítulo con Ctrl+A, Cmd+A, clic derecho o desde la barra.
+3.5.0 revisión 1 · Correcciones de estilo y avisos de edición manual. Incluye cuatro alineaciones de párrafo.
+TRAMÍNDIGO 3.5 · TEMAS Y PLANTILLAS
+Al iniciar, continúa tu novela o elige una de las 15 plantillas. Puedes desactivar esta pantalla y recuperarla desde Archivo > Nueva novela. El proyecto se crea al confirmar. Cada plantilla muestra los capítulos antes de crearlos.
+
+En Vista > Temas y paletas puedes combinar Luz, Pergamino, Noche y Grafito con seis paletas. Los cambios se previsualizan al instante. Pulsa Aplicar apariencia para conservarlos o Esc para cancelar. No afectan a la exportación.

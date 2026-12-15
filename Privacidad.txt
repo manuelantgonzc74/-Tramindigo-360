@@ -1,0 +1,24 @@
+TRAMÍNDIGO 3.6.0 · PRIVACIDAD
+
+La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
+
+Datos locales
+El programa guarda tus textos, fichas, historial, preferencias y estadísticas en %LOCALAPPDATA%\Tramindigo\Biblioteca. Son archivos legibles sin cifrado propio. La primera apertura puede copiar proyectos de Pluma del mismo usuario. WebView2 usa además una carpeta de perfil. Windows, WebView2 y los programas que uses para imprimir, almacenar o sincronizar archivos se rigen por su propia configuración.
+
+Control de los archivos
+Archivo > Abrir carpeta permite localizar la biblioteca. La desinstalación conserva los datos para evitar pérdidas. Si quieres eliminar todos los datos locales, verifica primero tu copia externa, cierra la aplicación y elimina la carpeta %LOCALAPPDATA%\Tramindigo. Revisa por separado descargas, copias externas, papelera y la biblioteca anterior de Pluma.
+
+IA opcional
+Detectar modelos solicita una lista a 127.0.0.1 en el puerto 11434 o 1234. Al generar se envían al servidor local las instrucciones, la tarea, el modelo y el contexto elegido. El servidor puede registrar peticiones o utilizar servicios externos según sus ajustes. Usa servidores y modelos locales de confianza. Revisa el contexto antes de generar. Puedes usar el editor sin activar la IA.
+
+Informes y sugerencias
+El formulario crea un TXT con la versión, el tipo de equipo, la categoría y lo que escribes. No adjunta la biblioteca ni envía el archivo. Si decides enviarlo, evita incluir datos personales o textos inéditos. Para cualquier consulta, utiliza el canal de publicación del titular, Manuel Antonio González Cabrera.
+
+Corrección en español
+El diccionario y las reglas integradas funcionan en el equipo. Si eliges Consultar servidor local, se transmite el capítulo en texto plano a http://127.0.0.1:8081/v2/check. La aplicación no sigue redirecciones. Usa únicamente un servidor LanguageTool local de confianza. Sus registros y su configuración dependen del usuario. No se incluye ese servidor.
+
+Ambientes
+La aplicación reproduce los sonidos de forma local. Los archivos que importes se copian sin cifrar en %LOCALAPPDATA%\Tramindigo\Ambientes. Sus nombres, los ajustes y las mezclas favoritas se guardan en la biblioteca. La copia JSON de la biblioteca no contiene los archivos de sonido. Para transferirlos, conserva también la carpeta Ambientes. Al eliminar una pista personalizada desde el mezclador se elimina la copia de la aplicación y se conserva el archivo original. La desinstalación conserva los datos.
+
+Linux y macOS
+Estas ediciones utilizan Electron. La carpeta de datos es ~/.config/Tramindigo en Linux (o $XDG_CONFIG_HOME/Tramindigo) y ~/Library/Application Support/Tramindigo en macOS. Contiene Biblioteca, Ambientes y el perfil local. La comunicación con el proceso de almacenamiento se hace por canales internos. Las rutas de Windows anteriores solo se aplican en Windows.

@@ -1,0 +1,60 @@
+const {app,BrowserWindow,ipcMain,shell,protocol,session,Menu,dialog}=require('electron')
+const path=require('node:path'),fs=require('node:fs'),{spawn}=require('node:child_process')
+const resources=process.resourcesPath
+const url='tramindigo://local/editor'
+app.setName('Tramíndigo')
+const profile=path.join(app.getPath('appData'),'Tramindigo')
+fs.mkdirSync(profile,{recursive:true})
+app.setPath('userData',profile)
+const library=path.join(profile,'Biblioteca')
+let win,core,ready=false,closing=false,seq=0
+const pend=new Map()
+protocol.registerSchemesAsPrivileged([{scheme:'tramindigo',privileges:{standard:true,secure:true}}])
+if(!app.requestSingleInstanceLock())app.quit()
+else {
+app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}})
+app.whenReady().then(start).catch(e=>{dialog.showErrorBox('Tramíndigo',e.message);app.exit(1)})
+}
+function call(action,data={}){
+ return new Promise((resolve,reject)=>{
+ if(!core||core.exitCode!==null||!core.stdin.writable)return reject(Error('Almacenamiento no disponible'))
+ const id=++seq;pend.set(id,{resolve,reject})
+ core.stdin.write(JSON.stringify({id,action,data})+'\n')
+ })
+}
+async function start(){
+ core=spawn(path.join(resources,'biblioteca'),[library],{stdio:['pipe','pipe','inherit']})
+ const failed=()=>{for(const v of pend.values())v.reject(Error('Almacenamiento local no disponible'));pend.clear()}
+ core.on('error',failed);core.on('exit',failed);core.stdin.on('error',failed)
+ require('node:readline').createInterface({input:core.stdout}).on('line',line=>{
+ const r=JSON.parse(line),cb=pend.get(r.id);pend.delete(r.id)
+ if(cb)r.error?cb.reject(Error(r.error)):cb.resolve(r.value)
+ })
+ const page=await call('page')
+ protocol.handle('tramindigo',req=>req.url===url?new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8',"Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'"}}):new Response('',{status:404}))
+ session.defaultSession.setPermissionRequestHandler((wc,permission,callback)=>callback(false))
+ win=new BrowserWindow({title:'Tramíndigo 3.6.0',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ const wc=win.webContents
+ wc.setWindowOpenHandler(()=>({action:'deny'}))
+ wc.on('will-navigate',e=>e.preventDefault())
+ if(process.platform!=='darwin')Menu.setApplicationMenu(null)
+ else Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Tramíndigo',submenu:[{role:'about'},{role:'hide'},{role:'quit'}]},{label:'Edición',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]}]))
+ wc.on('before-input-event',(e,k)=>{if(k.type==='keyDown'&&(k.key==='F5'||((k.meta||k.control)&&k.key.toLowerCase()==='r')))e.preventDefault()})
+ ipcMain.handle('tramindigo',async(e,a,p)=>{
+ if(e.sender!==wc||e.senderFrame!==wc.mainFrame||e.senderFrame.url!==url)throw Error('Acceso denegado')
+ switch(a){
+ case 'folder':return shell.openPath(library)
+ case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-3.6.0.pdf')))throw Error('Manual');return true
+ case 'fullscreen':win.setFullScreen(!!p.on);return true
+ case 'ready':ready=true;return true
+ case 'exit':closing=true;setImmediate(()=>win.destroy());return true
+ case 'page':throw Error()
+ default:return call(a,p)
+ }
+ })
+ win.on('close',e=>{if(ready&&!closing){e.preventDefault();wc.executeJavaScript('window.closePluma()')}})
+ win.on('leave-full-screen',()=>wc.executeJavaScript("if(document.querySelector('#app.focus'))document.querySelector('#exitFocus').click()"))
+ win.on('closed',()=>{core.stdin.end();app.quit()})
+ await win.loadURL(url)
+ win.maximize();win.show()
+}

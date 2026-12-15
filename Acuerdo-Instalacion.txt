@@ -1,0 +1,17 @@
+﻿Tramíndigo 3.6.0 · Software libre
+Copyright © 2026 Manuel Antonio González Cabrera
+SPDX-License-Identifier: GPL-3.0-only
+
+Puedes usar, estudiar, modificar y redistribuir el programa y su documentación
+original conforme a la Licencia Pública General de GNU, versión 3 exclusivamente.
+Al distribuir binarios debes facilitar el código fuente correspondiente conforme
+a la sección 6. Conserva los avisos e identifica tus modificaciones y su fecha.
+El programa se ofrece sin garantía en la medida permitida por la ley.
+Tus manuscritos son tuyos. Puedes publicarlos y venderlos.
+Los componentes de terceros conservan sus licencias (Licencias.txt).
+
+Proyecto y fuentes: https://github.com/manuelantgonzc74/Tramindigo
+Consulta el código de la etiqueta correspondiente a tu descarga.
+
+El texto completo de la GPL v3 se instala con la aplicación.
+https://www.gnu.org/licenses/gpl-3.0.html

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.electron*/
+editor.html
+es.txt
+*.exe
+*.deb
+*.zip
+*.syso
+.env*
+*.pem
+*.p12
+*.key
+Biblioteca/
+*.tramlicense

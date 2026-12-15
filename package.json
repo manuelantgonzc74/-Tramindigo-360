@@ -1,0 +1,25 @@
+{
+  "name": "tramindigo",
+  "version": "3.6.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node ai-test.mjs && node sound-test.mjs"
+  },
+  "keywords": [],
+  "author": "Manuel Antonio González Cabrera",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "dictionary-es": "^4.0.0",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.4",
+    "lucide": "^1.91.0",
+    "nspell": "^2.1.5",
+    "playwright": "^1.66.0",
+    "vite": "^8.4.2"
+  },
+  "private": true,
+  "license": "GPL-3.0-only"
+}
