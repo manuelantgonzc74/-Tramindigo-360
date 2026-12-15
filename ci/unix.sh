@@ -28,7 +28,7 @@ else
   done
   sed '/^setup(base.*linux/d' shell/install.py | python3
   for arch in arm64 x64;do
-    app=".electron341/mac-$arch/Tramindigo-Pruebas.app"
+    app=".electron341/mac-$arch/Tramindigo.app"
     codesign --force --deep --sign - "$app"
     codesign --verify --deep --strict "$app"
     lipo -archs "$app/Contents/MacOS/Electron"

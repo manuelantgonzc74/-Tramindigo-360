@@ -1,6 +1,6 @@
-> **Rama experimental 3.7.0 beta 2** · [Instrucciones de prueba](PRUEBAS.md). La edición publicada sigue siendo la 3.6.0.
+[Novedades y guía de actualización de la versión 3.7](PRUEBAS.md)
 
-# Tramíndigo 3.6.0
+# Tramíndigo 3.7.0
 
 Un taller de escritura local para planificar, escribir y revisar novelas en español. Creado en República Dominicana por **Manuel Antonio González Cabrera**, escritor y autor, como un aporte a quienes aman escribir.
 
@@ -28,7 +28,7 @@ go test -buildvcs=false ./...
 
 - Windows x64 requiere WebView2 y NSIS 3. Ejecuta `node compilar.mjs --instalador` y luego `python empaquetar31.py`.
 - Linux amd64 requiere ImageMagick, Xvfb, xauth, dpkg, unzip y las bibliotecas de Electron. macOS requiere las herramientas de línea de comandos de Xcode. En ambos sistemas instala Pillow 11 o 12, crea la carpeta `out` y ejecuta `bash ci/unix.sh`. Descarga Electron y comprueba sus sumas. macOS genera ZIP para Intel y Apple Silicon con firma ad hoc, sin notarización.
-- La ejecución manual de [GitHub Actions](.github/workflows/tramindigo.yml) genera artefactos de prueba. Solo el evento de publicación de v3.6.0 en el repositorio original adjunta paquetes a esa versión.
+- La ejecución manual de [GitHub Actions](.github/workflows/tramindigo.yml) genera los instaladores para verificar antes de publicarlos.
 
 ## Licencia
 

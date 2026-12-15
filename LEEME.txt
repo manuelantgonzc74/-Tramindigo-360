@@ -1,4 +1,4 @@
-TRAMÍNDIGO 3.7.0 BETA 1 · WINDOWS 11 x64 · GNU GPL v3
+TRAMÍNDIGO 3.7.0 · WINDOWS 11 x64 · GNU GPL v3
 
 Una app traída a usted por Manuel Antonio González Cabrera, escritor y autor,
 como un aporte a quienes aman escribir. República Dominicana.
@@ -8,7 +8,7 @@ PRIMEROS PASOS
    Verifica el archivo en una carpeta externa y cierra la aplicación.
 2. Extrae este ZIP. Revisa la licencia. El instalador no está firmado. Verifica
    su procedencia. Si Windows bloquea su ejecución, no desactives tus protecciones.
-3. Ejecuta Instalar-Tramindigo-3.7.0-beta.2.exe. Requiere Microsoft Edge WebView2 Runtime.
+3. Ejecuta Instalar-Tramindigo-3.7.0.exe. Requiere Microsoft Edge WebView2 Runtime.
 4. Inicia Tramíndigo desde el escritorio. En Ayuda están el manual y la escuela
    de escritura. Empieza en blanco o usa Archivo > Creación guiada.
 5. Antes de usar la aplicación con tu único original, prueba la edición,
@@ -20,7 +20,7 @@ La distribución es gratuita. Se permite vender las obras creadas. Lee la licenc
 para conocer los derechos aplicables a la aplicación y al manual.
 
 DATOS Y RECUPERACIÓN
-La biblioteca está en %LOCALAPPDATA%\Tramindigo-Pruebas\Biblioteca. No la edites a mano.
+La biblioteca está en %LOCALAPPDATA%\Tramindigo\Biblioteca. No la edites a mano.
 Crea copias externas de forma regular. Si el archivo principal no se puede leer,
 copia primero toda la carpeta a otra ubicación. El botón Restaurar desde historial
 intenta recuperar la última versión legible y conserva el original dañado cuando
@@ -58,7 +58,7 @@ desactivan en Vista > Personalizar editor. Consulta la página 8 del manual.
 AMBIENTES DE ESCRITURA
 Abre el mezclador con Ctrl + Mayús + M. Empieza con el volumen bajo.
 Consulta la página 32 del manual. Para respaldar audios propios, copia también
-%LOCALAPPDATA%\Tramindigo-Pruebas\Ambientes. El JSON no incluye las pistas de audio.
+%LOCALAPPDATA%\Tramindigo\Ambientes. El JSON no incluye las pistas de audio.
 
 3.5.0 · Al abrir se maximiza la ventana. En el manuscrito, pulsa Notas para
 editar ideas de la obra en el lateral. Abre el lápiz de Objetivo de escritura

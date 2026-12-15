@@ -299,7 +299,7 @@ function render() {
   document.documentElement.classList.toggle("night", !!db.dark);
   let x = chap();
   app.className = focus ? "focus" : "";
-  app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo β</button>
+  app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo</button>
 <div class="coverFrame"><button class="cover" title="Mis novelas" data-a="books"><canvas width="600" height="270"></canvas><span>${esc(b.title)}</span>${ic("ChevronsUpDown")}</button>${btn("ImagePlus","Cambiar imagen de la novela","banner")}</div>
 <nav>${names.map((v, i) => btn(sym[i], v, "page" + i, v)).join("")}</nav>
 <section><small>CAPÍTULOS</small><div class="planTools">${btn("PanelsTopLeft","Pizarra de capítulos","cork")}${btn("FolderPlus","Nueva carpeta","folderAdd")}${btn("Plus","Nuevo capítulo","new")}</div></section>
@@ -367,7 +367,7 @@ ${
     };
     $("h1").oninput = (e) => {
       x.title = e.target.textContent.trim() || "Sin título";
-      $(".current span").textContent = x.title;
+      $('.chapters .current span').textContent = (b.folders?.length ? (b.index+1)+'. ' : '')+x.title;
       save();
     };
     $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
@@ -2165,7 +2165,7 @@ function checkUpdates(){
  if(!parts)throw Error()
  const here=version.split('-')[0].split('.').map(Number)
  const delta=here.map((n,i)=>Number(parts[i+1])-n).find(n=>n!==0)||0
- out.textContent='Prueba instalada: '+version+'. Publicación: '+v+'. '+(delta>0||(delta===0&&!v.includes('-'))?'Hay una actualización en tramindigo.com.':'No se detectó una versión posterior.')
+ out.textContent='Versión instalada: '+version+'. Publicación: '+v+'. '+(delta>0||(delta===0&&version.includes('-')&&!v.includes('-'))?'Hay una actualización en tramindigo.com.':'No se detectó una versión posterior.')
  }catch{out.textContent='No se pudo consultar GitHub. Comprueba tu conexión.'}
  }
 }
@@ -2307,6 +2307,8 @@ function editChapters(){
    const n=$('#text').textContent.length
    c.comments=[...(c.comments||[]),...(next.comments||[]).map(v=>({...v,offset:v.offset+n}))]
    c.body=clean(c.body)+'<p><br></p>'+clean(next.body)
+   if(c.synopsis!=null||next.synopsis!=null)
+     c.synopsis=[c.synopsis??c.note,next.synopsis??next.note].filter(Boolean).join('\n')
    c.note=[c.note,next.note].filter(Boolean).join('\n')
    c.scenes=[...(c.scenes||[]),...structuredClone(next.scenes||[])]
    ;(b.trash??=[]).unshift({item:next,group:0,index:i+1})
