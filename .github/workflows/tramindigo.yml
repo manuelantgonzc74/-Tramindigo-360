@@ -81,7 +81,7 @@ jobs:
           compression-level: 0
           retention-days: 3
   publish:
-    if: github.event_name == 'release' && github.repository == 'manuelantgonzc74/Tramindigo' && github.event.release.tag_name == 'v3.6.0'
+    if: github.event_name == 'release' && github.repository_id == '1497259776' && github.event.release.tag_name == 'v3.6.0'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 12

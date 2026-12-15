@@ -4,7 +4,7 @@ def gh(*args):
     return subprocess.check_output(['gh',*args],text=True)
 repo=os.environ['GH_REPO']
 tag=os.environ['TAG']
-if tag!='v3.6.0' or repo!='manuelantgonzc74/Tramindigo':
+if tag!='v3.6.0' or gh('api','repos/'+repo,'--jq','.id').strip()!='1497259776':
     raise SystemExit('Destino incorrecto')
 def digest(p):
     return 'sha256:'+hashlib.sha256(p.read_bytes()).hexdigest()
