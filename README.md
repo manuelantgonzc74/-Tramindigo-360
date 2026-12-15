@@ -29,3 +29,17 @@ go test -buildvcs=false ./...
 ## Licencia
 
 Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
+
+## Créditos y agradecimientos
+
+**Manuel Antonio González Cabrera**, escritor y autor dominicano, concibió y dirige Tramíndigo. Él define las funciones de la aplicación y decide cómo evoluciona el proyecto.
+
+### Desarrollo asistido por inteligencia artificial
+
+Manuel utilizó **ChatGPT, de OpenAI**, como herramienta de apoyo para planificar las funciones, diseñar la interfaz, escribir y depurar código y preparar la documentación.
+
+Tramíndigo es un proyecto independiente. OpenAI no lo patrocina, respalda ni administra.
+
+### Agradecimientos
+
+Gracias a quienes desarrollan y mantienen las bibliotecas de software libre que hacen posible Tramíndigo y a los escritores que comparten sus experiencias, señalan errores y proponen mejoras.
