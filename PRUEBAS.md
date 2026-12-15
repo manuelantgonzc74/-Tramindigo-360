@@ -1,3 +1,7 @@
+# Tramíndigo 3.7.1 · Corrección del panel lateral
+
+Notas y Consulta se ajustan al espacio del manuscrito con la cinta visible u oculta. Los botones de guardado y exportación permanecen accesibles. Esta revisión conserva la biblioteca y el manual de la 3.7.0.
+
 # Tramíndigo 3.7.0 · Guía de actualización
 
 Antes de actualizar, cierra Tramíndigo tras guardar una copia JSON de la biblioteca y una copia separada de tus audios. La versión 3.7.0 utiliza la ubicación de la biblioteca de 3.6.0. Consulta las novedades en el manual 3.7.0, páginas 36 a 49.

@@ -47,7 +47,7 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.7.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.7.1 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return

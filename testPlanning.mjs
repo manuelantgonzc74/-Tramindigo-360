@@ -61,6 +61,29 @@ for(const el of await p.locator('.idea37 button:first-of-type').all())await el.c
 await shot('Mapa')
 await close()
 await click('header [data-a=notes341]')
+async function checkPanel(){
+ for(const [width,height] of [[1915,1008],[1366,768],[1024,720],[820,650]]){
+  await p.setViewportSize({width,height})
+  await p.waitForTimeout(350)
+  const layout=await p.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect()
+   const panel=rect('.refs')
+   return [panel.top,rect('.scroll').top,panel.bottom,rect('footer').top,...['#sync','header [data-a=export]'].map(s=>{
+    const el=document.querySelector(s),r=rect(s)
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.bottom-4))
+   })]
+  })
+
+
+  const [top,start,bottom,end,save,exp]=layout
+  assert(Math.abs(top-start)<1&&Math.abs(bottom-end)<1&&save&&exp)
+ }
+ await p.click('header [data-a=export]')
+ await p.waitForSelector('dialog [data-a=docx]')
+ await close()
+ await p.setViewportSize({width:1420,height:850})
+}
+await checkPanel()
 await click('#addNote341')
 await p.setInputFiles('.pictures input','icono.png')
 await p.waitForSelector('.thumb37 img')
@@ -81,6 +104,9 @@ await close()
 await click('.ribbon37 [data-a=ribbon37]')
 await save()
 assert.equal(db.ribbon,false)
+await menu('Novela','page0')
+if(!await p.locator('.refs').count())await click('header [data-a=notes341]')
+await checkPanel()
 assert.deepEqual(errors,[])
 console.log('Planificación OK')
 }finally{await browser.close()}

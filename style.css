@@ -262,6 +262,7 @@ hr {
   border-left: 1px solid #dedde7;
   margin: 0 10px;
 }
+.manuscriptPane { position: relative; display: flex; flex: 1; min-height: 0; min-width: 0; }
 .scroll {
   flex: 1;
   overflow: auto;
@@ -891,9 +892,9 @@ article button,
 }
 .refs {
   position: absolute;
-  top: 151px;
+  top: 0;
   right: 0;
-  bottom: 43px;
+  bottom: 0;
   border-left: 1px solid var(--edge);
   width: 255px;
   display: flex;
@@ -1266,9 +1267,9 @@ article button,
 }
 .refs {
   position: absolute;
-  top: 151px;
+  top: 0;
   right: 0;
-  bottom: 43px;
+  bottom: 0;
   border-left: 1px solid var(--edge);
   width: 255px;
   display: flex;
@@ -1660,9 +1661,9 @@ article button,
 }
 .refs {
   position: absolute;
-  top: 151px;
+  top: 0;
   right: 0;
-  bottom: 43px;
+  bottom: 0;
   border-left: 1px solid var(--edge);
   width: 255px;
   display: flex;
@@ -2138,9 +2139,9 @@ article button,
 }
 .refs {
   position: absolute;
-  top: 151px;
+  top: 0;
   right: 0;
-  bottom: 43px;
+  bottom: 0;
   border-left: 1px solid var(--edge);
   width: 255px;
   display: flex;
@@ -2559,7 +2560,7 @@ dialog:has(.banners){width:min(555px,95vw)}
 /* Los fondos se quedan fuera del manuscrito y de sus exportaciones. */
 :root[data-tone] #app aside{--base36:var(--rail);--wash36:color-mix(in srgb,var(--base36) var(--rail36-base),transparent);background-image:linear-gradient(var(--wash36),var(--wash36)),var(--rail36-image);background-size:auto,var(--rail36-size);background-position:center}
 :root.night[data-tone] #app aside{--base36:color-mix(in srgb,var(--rail) 62%,#030407)}
-:root[data-tone] #app:not(.focus) main>.scroll:has(>article){--wash36:color-mix(in srgb,var(--bg) var(--desk36-base),transparent);background-image:linear-gradient(var(--wash36),var(--wash36)),var(--desk36-image);background-size:auto,var(--desk36-size);background-position:center}
+:root[data-tone] #app:not(.focus) main>.manuscriptPane>.scroll:has(>article){--wash36:color-mix(in srgb,var(--bg) var(--desk36-base),transparent);background-image:linear-gradient(var(--wash36),var(--wash36)),var(--desk36-image);background-size:auto,var(--desk36-size);background-position:center}
 dialog:has(.decor36){width:min(535px,94vw)}
 .decor36 [hidden]{display:none!important}
 .decor36 .tabs36,.tiles36{display:flex;gap:7px;flex-wrap:wrap}
