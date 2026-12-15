@@ -1,3 +1,5 @@
+> **Rama experimental 3.7.0 beta 1** · [Instrucciones de prueba](PRUEBAS.md). La edición publicada sigue siendo la 3.6.0.
+
 # Tramíndigo 3.6.0
 
 Un taller de escritura local para planificar, escribir y revisar novelas en español. Creado en República Dominicana por **Manuel Antonio González Cabrera**, escritor y autor, como un aporte a quienes aman escribir.

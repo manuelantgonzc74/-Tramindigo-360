@@ -1,9 +1,9 @@
 #!/bin/sh
 set -eu
 umask 077
-app=/opt/tramindigo/electron
+app=/opt/tramindigo-pruebas/electron
 if [ "${1:-}" = "--diagnostico" ]; then
-  printf 'Tramíndigo · DEB 3.6.0-1\n'
+  printf 'Tramíndigo · DEB 3.7.0~beta1-1\n'
   grep '^PRETTY_NAME=' /etc/os-release || :
   uname -m
   printf 'Sesión: %s\n' "${XDG_SESSION_TYPE:-desconocida}"
@@ -13,7 +13,7 @@ if [ "${1:-}" = "--diagnostico" ]; then
   shift
 fi
 if [ "$(id -u)" = 0 ]; then echo "Abre Tramíndigo desde tu usuario normal, sin sudo." >&2; exit 1; fi
-cache=${XDG_CACHE_HOME:-"$HOME/.cache"}/tramindigo
+cache=${XDG_CACHE_HOME:-"$HOME/.cache"}/tramindigo-pruebas
 mkdir -p "$cache" || exec "$app" "$@"
 log=$(mktemp "$cache/inicio.XXXXXX") || exec "$app" "$@"
 if "$app" "$@" 2>"$log"; then

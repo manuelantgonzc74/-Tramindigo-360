@@ -1,6 +1,6 @@
 {
   "name": "tramindigo",
-  "version": "3.6.0",
+  "version": "3.7.0-beta.1",
   "description": "",
   "scripts": {
     "build": "node build.mjs",
@@ -13,6 +13,7 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/lora": "^5.3.1",
     "dictionary-es": "^4.0.0",
+    "diff": "^8.0.4",
     "dompurify": "^3.5.1",
     "fflate": "^0.8.4",
     "lucide": "^1.91.0",

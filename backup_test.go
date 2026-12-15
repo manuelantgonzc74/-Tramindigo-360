@@ -13,7 +13,7 @@ func TestMigration(t *testing.T) {
 		t.Fatal(e)
 	}
 	p := filepath.Join(root, "Biblioteca.json")
-	raw := []byte(`{"id":0,"books":[{"index":0,"lists":[[{"title":"Ámbar"}],[],[],[],[]]}]}`)
+	raw := fixture("Ámbar")
 	if e := atomic(p, raw); e != nil {
 		t.Fatal(e)
 	}

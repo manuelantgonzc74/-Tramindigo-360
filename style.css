@@ -2574,3 +2574,29 @@ dialog:has(.decor36){width:min(535px,94vw)}
 #hits36 section{display:block;border-top:1px solid var(--edge);padding:10px 0;overflow-wrap:anywhere}
 #hits36 button{font-weight:700;color:var(--accent);white-space:normal;text-align:left}
 #hits36 p{font:16px/1.65 Georgia,serif;margin:4px 10px}
+
+/* Taller de revisión */
+dialog.desk37{padding:0;width:98vw;max-width:98vw;height:96vh;max-height:96vh;background:var(--bg);color:var(--ink);overflow:hidden}
+.desk37[open]{display:flex;flex-direction:column}
+.top37{display:flex;align-items:center;padding:12px 22px;gap:14px;background:var(--paper);border-bottom:1px solid var(--edge)}
+.top37 strong{font:600 19px Lora,serif}
+.top37 span{flex:1;text-align:right;color:var(--muted);font-size:13px}
+.top37 button,.note37 button{padding:9px 14px;border-radius:9px;background:var(--solid);color:white}
+.panes37{display:flex;gap:16px;min-height:0;flex:1;padding:16px}
+.panes37>div{flex:1;min-width:0;min-height:0;overflow:auto}
+.panes37>div:has(select){display:flex;flex-direction:column;gap:10px}
+.panes37 select{padding:10px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:9px;width:100%}
+.scroll37{overflow:auto;flex:1}
+.sheet37{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:clamp(22px,4vw,74px);max-width:880px;margin:0 auto 12px}
+.scroll37 .sheet37{min-height:100%;margin-bottom:0}
+.sheet37:focus-within{border-color:var(--accent)}
+.sheet37 small{color:var(--accent);letter-spacing:.14em;font-weight:700}
+.sheet37 h2{margin:14px 0 24px;font:600 28px Lora,serif}
+.sheet37 [contenteditable]{font:18px/1.8 Lora,serif;white-space:pre-wrap;outline:none;min-height:180px;overflow-wrap:anywhere;user-select:text}
+.compare37{white-space:pre-wrap;user-select:text}
+.compare37 del{background:#ffd9d8;color:#802522}
+.compare37 ins{background:#c9f6dc;color:#135436}
+.note37{padding:12px;border:1px solid var(--edge);border-radius:10px}
+.note37 button{margin-right:6px}
+.bar details>div{max-height:calc(100vh - 65px);overflow-y:auto}
+@media(max-width:780px){.panes37{flex-direction:column}.top37 span{display:none}.sheet37 [contenteditable]{font-size:16px}.top37{padding:6px}}

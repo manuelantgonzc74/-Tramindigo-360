@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs'),{spawn}=require('node:chil
 const resources=process.resourcesPath
 const url='tramindigo://local/editor'
 app.setName('Tramíndigo')
-const profile=path.join(app.getPath('appData'),'Tramindigo')
+const profile=path.join(app.getPath('appData'),'Tramindigo-Pruebas')
 fs.mkdirSync(profile,{recursive:true})
 app.setPath('userData',profile)
 const library=path.join(profile,'Biblioteca')
@@ -33,7 +33,7 @@ async function start(){
  const page=await call('page')
  protocol.handle('tramindigo',req=>req.url===url?new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8',"Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'"}}):new Response('',{status:404}))
  session.defaultSession.setPermissionRequestHandler((wc,permission,callback)=>callback(false))
- win=new BrowserWindow({title:'Tramíndigo 3.6.0',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 3.7 · Pruebas',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())

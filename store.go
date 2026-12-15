@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -9,10 +11,21 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
+	"sync"
 	"time"
 )
 
 var root string
+var diskMu sync.Mutex
+
+// Content-based revision survives restarts and fits exactly in JS Numbers.
+func diskRev(data []byte) int64 {
+	if len(data) == 0 {
+		return 0
+	}
+	sum := sha256.Sum256(data)
+	return int64(binary.BigEndian.Uint64(sum[:])>>12) + 1
+}
 
 func atomic(path string, data []byte) error {
 	f, e := os.CreateTemp(filepath.Dir(path), ".pluma-*")
@@ -59,9 +72,12 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	diskMu.Lock()
+	defer diskMu.Unlock()
 	var p struct {
-		Library json.RawMessage
-		Rev     int64
+		ForceBackup bool
+		Library     json.RawMessage
+		Rev         int64
 	}
 	if e := json.Unmarshal(payload, &p); e != nil {
 		return nil, e
@@ -75,8 +91,8 @@ func call(action string, payload json.RawMessage) (any, error) {
 	if e != nil && !os.IsNotExist(e) {
 		return nil, e
 	}
-	var prev Library
-	if e == nil && (json.Unmarshal(old, &prev) != nil || len(prev.Books) == 0) {
+
+	if e == nil && !validLibrary(old) {
 		return nil, errors.New("Biblioteca dañada")
 	}
 	switch action {
@@ -90,51 +106,61 @@ func call(action string, payload json.RawMessage) (any, error) {
 		if len(old) > 0 && !validLibrary(old) {
 			return nil, errors.New("Biblioteca dañada")
 		}
-		return map[string]any{"content": string(old), "rev": 0}, nil
+		return map[string]any{"content": string(old), "rev": diskRev(old)}, nil
 	case "history":
 		return versions()
 	case "version":
 		v, e := os.ReadFile(filepath.Join(history, fmt.Sprint(p.Rev, ".json")))
 		return json.RawMessage(v), e
 	case "save":
-		var lib Library
-		if json.Unmarshal(p.Library, &lib) != nil || len(lib.Books) == 0 {
+		if !validLibrary(p.Library) {
 			return nil, errors.New("Datos incompletos")
+		}
+		if p.Rev != diskRev(old) {
+			return map[string]any{"conflict": true}, nil
+		}
+		var prefs struct {
+			BackupMinutes int
+			BackupCount   int
+		}
+		if err := json.Unmarshal(p.Library, &prefs); err != nil {
+			return nil, err
+		}
+		if prefs.BackupMinutes < 1 || prefs.BackupMinutes > 60 {
+			prefs.BackupMinutes = 15
+		}
+		if prefs.BackupCount < 5 || prefs.BackupCount > 100 {
+			prefs.BackupCount = 30
 		}
 		list, e := versions()
 		if e != nil {
 			return nil, e
 		}
 		now := time.Now().UnixMilli()
-		if len(old) > 0 && !bytes.Equal(old, p.Library) && (len(list) == 0 || now-list[0].Rev >= 900000) {
+		if len(old) == 0 && len(list) > 0 {
+			return map[string]any{"conflict": true}, nil
+		}
+		if len(list) > 0 && now <= list[0].Rev {
+			now = list[0].Rev + 1
+		}
+		snapshot := len(old) > 0 && !bytes.Equal(old, p.Library) && (p.ForceBackup || len(list) == 0 || now-list[0].Rev >= int64(prefs.BackupMinutes)*60000)
+		if snapshot {
 			if e = atomic(filepath.Join(history, fmt.Sprint(now, ".json")), old); e != nil {
 				return nil, e
 			}
-			if len(list) >= 30 {
-				for _, v := range list[29:] {
-					os.Remove(filepath.Join(history, fmt.Sprint(v.Rev, ".json")))
-				}
-			}
 		}
-		for i, book := range lib.Books {
-			folder := filepath.Join(root, "Novelas", fmt.Sprintf("%03d", i+1))
-			file := filepath.Join(folder, "Novela.json")
-			if i < len(prev.Books) && bytes.Equal(book, prev.Books[i]) {
-				if _, e = os.Stat(file); e == nil {
-					continue
-				}
-			}
-			if e = os.MkdirAll(folder, 0700); e != nil {
-				return nil, e
-			}
-			if e = atomic(file, book); e != nil {
+		// A single commit point. Per-book JSON is produced on explicit export only.
+		if !bytes.Equal(old, p.Library) {
+			if e = atomic(path, p.Library); e != nil {
 				return nil, e
 			}
 		}
-		if e = atomic(path, p.Library); e != nil {
-			return nil, e
+		if snapshot && len(list) >= prefs.BackupCount {
+			for _, v := range list[prefs.BackupCount-1:] {
+				os.Remove(filepath.Join(history, fmt.Sprint(v.Rev, ".json")))
+			}
 		}
-		return map[string]int64{"rev": p.Rev + 1}, nil
+		return map[string]int64{"rev": diskRev(p.Library)}, nil
 	}
 	return nil, errors.New("Acción desconocida")
 }
@@ -169,17 +195,49 @@ func repairLibrary() error {
 }
 
 func validLibrary(data []byte) bool {
-	var lib Library
-	if json.Unmarshal(data, &lib) != nil || len(lib.Books) == 0 || lib.Id < 0 || lib.Id >= len(lib.Books) {
+	type Item struct {
+		Title, Body, Note *string
+		Drafts            []struct{ Name, At, HTML *string }
+		Scenes            []struct {
+			Title, Body, Date *string
+			Stage             *int
+		}
+	}
+	var lib struct {
+		Id    *int
+		Books []struct {
+			Index *int
+			Title *string
+			Goal  *float64
+			Lists [][]Item
+		}
+	}
+	if json.Unmarshal(data, &lib) != nil || lib.Id == nil || *lib.Id < 0 || *lib.Id >= len(lib.Books) {
 		return false
 	}
-	for _, raw := range lib.Books {
-		var b struct {
-			Index int
-			Lists [][]json.RawMessage
-		}
-		if json.Unmarshal(raw, &b) != nil || len(b.Lists) != 5 || b.Index < 0 || b.Index >= len(b.Lists[0]) {
+	for _, b := range lib.Books {
+		if b.Title == nil || b.Goal == nil || b.Index == nil || len(b.Lists) != 5 || *b.Index < 0 || *b.Index >= len(b.Lists[0]) {
 			return false
+		}
+		for _, group := range b.Lists {
+			if group == nil {
+				return false
+			}
+			for _, c := range group {
+				if c.Title == nil || c.Body == nil || c.Note == nil {
+					return false
+				}
+				for _, d := range c.Drafts {
+					if d.Name == nil || d.At == nil || d.HTML == nil {
+						return false
+					}
+				}
+				for _, s := range c.Scenes {
+					if s.Title == nil || s.Body == nil || s.Date == nil || s.Stage == nil || *s.Stage < 0 || *s.Stage > 2 {
+						return false
+					}
+				}
+			}
 		}
 	}
 	return true

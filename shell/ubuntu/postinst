@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ] && [ -f /etc/apparmor.d/abi/4.0 ] && [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ] && command -v apparmor_parser >/dev/null; then
- target=/etc/apparmor.d/tramindigo
- src=/usr/share/tramindigo/tramindigo.apparmor
+ target=/etc/apparmor.d/tramindigo-pruebas
+ src=/usr/share/tramindigo-pruebas/tramindigo-pruebas.apparmor
  if [ ! -e "$target" ] && [ ! -L "$target" ];then
    ln -s "$src" "$target"
  fi

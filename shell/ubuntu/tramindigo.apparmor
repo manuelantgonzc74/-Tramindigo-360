@@ -1,6 +1,6 @@
 abi <abi/4.0>,
 include <tunables/global>
-profile tramindigo /opt/tramindigo/electron flags=(unconfined) {
+profile tramindigo-pruebas /opt/tramindigo-pruebas/electron flags=(unconfined) {
   userns,
-  include if exists <local/tramindigo>
+  include if exists <local/tramindigo-pruebas>
 }

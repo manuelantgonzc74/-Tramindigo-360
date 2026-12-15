@@ -24,12 +24,12 @@ def setup(r,platform):
 setup(base/'linux/resources','linux-amd64')
 for a in ['x64','arm64']:
  root=base/('mac-'+a)
- app=root/'Tramindigo.app'
+ app=root/'Tramindigo-Pruebas.app'
  if not app.exists():(root/'Electron.app').rename(app)
  c=app/'Contents';r=c/'Resources'
  setup(r,'darwin-'+('amd64' if a=='x64' else a))
  for f in ['LICENSE','LICENSES.chromium.html']:shutil.copy(root/f,r/f)
  info=plistlib.loads((c/'Info.plist').read_bytes())
- info.update(CFBundleName='Tramíndigo',CFBundleDisplayName='Tramíndigo',CFBundleIdentifier='com.tramindigo.escritorio',CFBundleVersion='3.6.0',CFBundleShortVersionString='3.6.0')
+ info.update(CFBundleName='Tramíndigo Pruebas',CFBundleDisplayName='Tramíndigo Pruebas',CFBundleIdentifier='com.tramindigo.pruebas',CFBundleVersion='3.7.0',CFBundleShortVersionString='3.7.0')
  (c/'Info.plist').write_bytes(plistlib.dumps(info))
  Image.open(r/'icon.png').convert('RGBA').save(r/'electron.icns')

@@ -1,3 +1,4 @@
+import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
 import {mountRuler,layout} from "./ruler";
 let stopRuler;
@@ -296,7 +297,7 @@ function render() {
   document.documentElement.classList.toggle("night", !!db.dark);
   let x = chap();
   app.className = focus ? "focus" : "";
-  app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo</button>
+  app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo β</button>
 <div class="coverFrame"><button class="cover" title="Mis novelas" data-a="books"><canvas width="600" height="270"></canvas><span>${esc(b.title)}</span>${ic("ChevronsUpDown")}</button>${btn("ImagePlus","Cambiar imagen de la novela","banner")}</div>
 <nav>${names.map((v, i) => btn(sym[i], v, "page" + i, v)).join("")}</nav>
 <section><small>CAPÍTULOS</small>${btn("Plus", "Nuevo capítulo", "new")}</section>
@@ -409,6 +410,7 @@ function addChapter() {
   });
 }
 document.onmousedown = (e) => {
+  if(!page&&!d.open)rememberSelection();
   if (e.target.closest('[data-a^="fmt"],[data-a=assistant]'))
     e.preventDefault();
 };
@@ -427,6 +429,11 @@ document.onclick = (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==="split37"||a==="all37")return openDesk(a==="all37")
+  if(a==="replace37")return replaceDialog()
+  if(a==="edit37")return editChapters()
+  if(a==="trash37")return trashDialog()
+  if(a==="comment37")return commentDialog()
   if (a==="ambience") return ambient.open()
   if (a==="sounds") return soundDialog()
   if (a.startsWith("hear-")) return playCue(a.slice(5),Number($("#volume").value))
@@ -505,7 +512,11 @@ document.onclick = (e) => {
   }
   if(a==="pdf")return printBook(false)
   if (a === "backup") return backup();
+  if(a==="settings37")return backupSettings()
+  if(a==="updates37")return checkUpdates()
+  if(a==="fullHistory37")return replaceLibrary(previous)
   if (a === "retry") {
+    if(conflict)return recoverConflict()
     d.close();
     return flush();
   }
@@ -564,75 +575,24 @@ document.onclick = (e) => {
       field(b.title),
       () => (b.title = val()),
     );
-  if (a === "import") {
+  if (a === "import"||a==="restore37") {
     let input = document.createElement("input");
     input.type = "file";
     input.accept = ".json";
     input.onchange = async () => {
       try {
         let v = JSON.parse(await input.files[0].text());
-        if (Array.isArray(v?.books) && v.books.length) {
-          const imported = v.books;
-          if(!imported.every(validExtras))throw Error()
-          if (
-            !imported.every(
-              (n) =>
-                typeof n?.title === "string" &&
-                Number.isFinite(n.goal) &&
-                Array.isArray(n.lists) &&
-                n.lists.length === 5 &&
-                Number.isInteger(n.index) &&
-                n.lists[0][n.index] &&
-                n.lists.every(
-                  (group) =>
-                    Array.isArray(group) &&
-                    group.every((item) =>
-                      ["title", "body", "note"].every(
-                        (k) => typeof item[k] === "string",
-                      ),
-                    ),
-                ),
-            )
-          )
-            throw Error();
-          if (!confirm("¿Añadir " + imported.length + " novelas como copias?"))
-            return;
-          for (const n of imported) {
-            n.lists[0].forEach((x) => (x.body = clean(x.body)));
-            db.books.push(n);
-          }
-          db.id = db.books.length - imported.length;
-          b = db.books[db.id];
-          page = 0;
-          d.close();
-          render();
-          save();
-          return;
+        const incoming=Array.isArray(v?.books)?v:{books:[v],id:0}
+        if(!validCollection(incoming))throw Error()
+        for(const n of incoming.books)for(const c of n.lists[0])c.body=clean(c.body)
+        if(a==="restore37"){
+          if(!Array.isArray(v.books))throw Error()
+          return replaceLibrary(v)
         }
-        if (
-          !validExtras(v)||!Number.isInteger(v.index) ||
-          !v.lists[0][v.index] ||
-          typeof v.title !== "string" ||
-          !Number.isFinite(v.goal) ||
-          v.lists.length !== 5 ||
-          !v.lists.every(
-            (l) =>
-              Array.isArray(l) &&
-              l.every((x) =>
-                ["title", "body", "note"].every(
-                  (k) => typeof x[k] === "string",
-                ),
-              ),
-          )
-        )
-          throw Error();
-        v.lists[0].forEach((x) => (x.body = clean(x.body)));
-        b = v;
-        db.id = db.books.push(v) - 1;
-        page = 0;
-        d.close();
-        render();
-        save();
+        if(!confirm("¿Añadir "+incoming.books.length+" novelas como copias?"))return
+        db.id=db.books.length
+        db.books.push(...incoming.books)
+        b=db.books[db.id];page=0;d.close();render();save()
       } catch {
         alert("Copia no válida");
       }
@@ -679,7 +639,9 @@ document.onclick = (e) => {
     );
   }
   if (a.startsWith("del")) {
-    if (!confirm("¿Eliminar «" + l[i].title + "» y su contenido?")) return;
+    if(page<2&&l.length<2)return
+    if(!confirm("¿Mover «"+l[i].title+"» a la papelera?"))return
+    (b.trash??=[]).unshift({item:l[i],group:page<2?0:page,index:i,links:page===2?(b.relations||[]).filter(r=>r.a===l[i].uid||r.z===l[i].uid):[]})
     if(page===2&&l[i].uid)b.relations=b.relations?.filter(r=>r.a!==l[i].uid&&r.z!==l[i].uid)
     l.splice(i, 1);
     if (page < 2) b.index = Math.max(0, l.indexOf(x));
@@ -734,7 +696,7 @@ document.onclick = (e) => {
       ]),
     );
     link.download = b.title + "." + a;
-    link.click();
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
     d.close();
     return;
   }
@@ -806,7 +768,7 @@ async function flush() {
   const current = serial;
   try {
     const result = await request("save", { rev: revision, library: db });
-    if (result.rev !== revision + 1) throw Error();
+    if(result.conflict)throw Error("409");if(!Number.isSafeInteger(result.rev))throw Error();
     revision = result.rev;
     dirty = current !== serial;
     if (dirty) timer = setTimeout(flush, 150);
@@ -821,14 +783,7 @@ async function flush() {
     busy = false;
   }
 }
-function backup() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(db)], { type: "application/json" }),
-  );
-  a.download = "Biblioteca-Tramindigo-" + Date.now() + ".json";
-  a.click();
-}
+function backup(){download("Biblioteca-Tramindigo-"+Date.now()+".json",JSON.stringify(db),"application/json")}
 function options() {
   modal(
     "Guardado local",
@@ -846,7 +801,7 @@ function options() {
       btn("Book", "Carpeta", "folder", "Abrir carpeta de novelas") +
       btn("Archive", "Copia", "backup", "Descargar biblioteca") +
       (dirty
-        ? btn("Undo2", "Reintentar", "retry", "Reintentar") +
+        ? btn("Undo2", "Reintentar", "retry", conflict?"Recuperar cambios como copias":"Reintentar") +
           btn("X", "Salir", "discard", "Salir sin guardar")
         : ""),
   );
@@ -892,7 +847,7 @@ async function showVersion(rev) {
     previous = await request("version", { rev });
     modal(
       "Recuperar como copia",
-      previous.books
+      btn("Undo2","Restaurar todo","fullHistory37","Restaurar biblioteca y ajustes") + previous.books
         .map((v, j) => btn("Plus", "Recuperar", "recover" + j, esc(v.title)))
         .join(""),
     );
@@ -919,7 +874,7 @@ function printBook(word) {
       new Blob(["\ufeff", content], { type: "application/msword" }),
     );
     link.download = b.title + ".doc";
-    link.click();
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   } else {
     const frame = document.createElement("iframe");
     frame.style.cssText = "position:fixed;left:-200vw;width:100vw;height:100vh";
@@ -935,7 +890,7 @@ function printBook(word) {
 async function start() {
   try {
     let stored = await load();
-    db = stored || (await firstLibrary());
+    db = stored || (await firstLibrary());if(!validCollection(db))throw Error("Biblioteca incompleta")
     b = db.books[db.id];
     render();
     await request("ready");
@@ -1012,7 +967,10 @@ function menuBar() {
       ["rename", "Renombrar novela", "Pencil"],
       ["export", "Exportar", "Download"],
       ["backup", "Copia de la biblioteca", "Archive"],
-      ["import", "Importar copia", "Upload"],
+      ["import", "Importar novelas", "Upload"],
+      ["restore37","Restaurar biblioteca completa","Undo2"],
+      ["settings37","Copias automáticas","Archive"],
+      ["trash37","Papelera","Trash2"],
       ["v3drafts","Borradores del capítulo","Undo2"],
       ["history", "Historial de versiones", "Undo2"],
       ["folder", "Abrir carpeta", "Book"],
@@ -1020,6 +978,7 @@ function menuBar() {
     group("Novela", [
       ["page0", "Manuscrito", "BookOpen"],
       ["new", "Nuevo capítulo", "Plus"],
+      !page&&["edit37","Dividir o unir capítulos","BookOpen"],
       ["plot", "Sinopsis", "NotebookPen"],
       ["v3threads","Tramas y narradores","PanelsTopLeft"],
       ["v3board","Tablero de escenas","PanelsTopLeft"],
@@ -1029,6 +988,8 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
+      ["all37","Manuscrito continuo","BookOpen"],
       ["colors35","Temas y paletas","Palette"],
       ["patterns36","Fondos y patrones","ImagePlus"],
       ["ruler",db.ruler===false?"Mostrar regla":"Ocultar regla","Ruler"],
@@ -1057,6 +1018,8 @@ function menuBar() {
     group("Herramientas", [
       ["assistant", "IA local", "Sparkles"],
       ["find", "Buscar en la novela", "Search", "Ctrl+F"],
+      ["replace37","Buscar y reemplazar","Search"],
+      !page&&["comment37","Comentarios del capítulo","StickyNote"],
       !page && ["review", "Revisar capítulo", "SpellCheck", "F7"],
       !page && ["style32","Revisar estilo","Pencil"],
       ["dictionary", "Diccionario", "Book"],
@@ -1075,7 +1038,7 @@ function menuBar() {
       ["v3feedback","Errores y sugerencias","PenLine"],
       ["v3privacy","Privacidad","Info"],
       ["v3terms","Licencia de uso","FileText"],
-      ["about", "Acerca de Tramíndigo", "Info", "F1"]]) +
+      ["updates37","Buscar actualizaciones","Info"],["about", "Acerca de Tramíndigo", "Info", "F1"]]) +
     '<div class="space"></div><button class="aiLaunch" data-a="assistant">' +
     ic("Sparkles") +
     ' IA local</button>' + btn("Headphones","Ambientes de escritura · Ctrl + Mayús + M","ambience") + '<button data-a="timer"  id="clock"></button>' +
@@ -1980,23 +1943,19 @@ function threads(){
  }
  $('#dimension').onchange=$('#phaseFilter').onchange=draw;draw()
 }
-function snapshot(name){
- const c=chap()
- ;(c.drafts??=[]).unshift({name,at:new Date().toISOString(),html:clean(c.body)})
+function snapshot(name,c=chap()){
+ ;(c.drafts??=[]).unshift({name,at:new Date().toISOString(),html:clean(c.body),indents:[...(c.indents||[0,0,0])]})
 }
 function drafts(i=0){
  const c=chap(),all=c.drafts||[],v=all[i]
  const before=v?plain(v.html):'',now=chapterText(c)
- const diff=(text,other)=>{
-  const pool=new Map()
-  for(const line of other.split('\n'))pool.set(line,(pool.get(line)||0)+1)
-  return text.split('\n').map(line=>{
-   const n=pool.get(line)||0
-   if(n)pool.set(line,n-1)
-   return '<p class="'+(n?'':'different')+'">'+esc(line)+'</p>'
-  }).join('')
- }
- modal('Borradores del capítulo','<div class="studio"><b>'+esc(c.title)+'</b>'+textField('draftName','Nombre de la copia actual','','required maxlength="100" placeholder="Ej. Antes de cambiar el final" pattern=".*\\S.*"')+(v?picker('draftIndex','Comparar con',all.map(r=>r.name+' · '+new Date(r.at).toLocaleString('es')),i)+'<div class="chronology versions31"><div><b>Borrador · '+count(before)+' palabras</b>'+diff(before,now)+'</div><div><b>Actual · '+count(now)+' palabras</b>'+diff(now,before)+'</div></div><p>Se resaltan párrafos que faltan en el otro texto. La comparación ignora el formato y los cambios de orden.</p><div class="actions">'+command('restoreDraft:'+i,'Recuperar este borrador')+command('dropDraft:'+i,'Eliminar copia')+'</div>':'<p>Guarda una versión antes de reescribir. Vuelve aquí después para comparar los textos.</p>')+'</div>',()=>{snapshot(pick('draftName'));queueMicrotask(()=>drafts())})
+ const changes=v?diffWordsWithSpace(before,now,{maxEditLength:2500,timeout:350}):[]
+ const diff=old=>changes?'<div class="compare37">'+changes.map(part=>{
+   if(old?part.added:part.removed)return ''
+   const tag=old?'del':'ins'
+   return part.added||part.removed?'<'+tag+'>'+esc(part.value)+'</'+tag+'>':esc(part.value)
+ }).join('')+'</div>':'<p>'+esc(old?before:now)+'</p>'
+ modal('Borradores del capítulo','<div class="studio"><b>'+esc(c.title)+'</b>'+textField('draftName','Nombre de la copia actual','','required maxlength="100" placeholder="Ej. Antes de cambiar el final" pattern=".*\\S.*"')+(v?picker('draftIndex','Comparar con',all.map(r=>r.name+' · '+new Date(r.at).toLocaleString('es')),i)+'<div class="chronology versions31"><div><b>Borrador · '+count(before)+' palabras</b>'+diff(true)+'</div><div><b>Actual · '+count(now)+' palabras</b>'+diff(false)+'</div></div><p>'+(changes?'Se destacan las palabras eliminadas y añadidas. Se ignora el formato.':'Cambios extensos. Se muestran los textos sin resaltado.')+'</p><div class="actions">'+command('restoreDraft:'+i,'Recuperar este borrador')+command('dropDraft:'+i,'Eliminar copia')+'</div>':'<p>Guarda una versión antes de reescribir. Vuelve aquí después para comparar los textos.</p>')+'</div>',()=>{snapshot(pick('draftName'));queueMicrotask(()=>drafts())})
  $('dialog .primary').textContent='Guardar nuevo borrador'
  if(v)$('#draftIndex').onchange=()=>drafts(+pick('draftIndex'))
 }
@@ -2005,6 +1964,7 @@ function restoreDraft(i){
  if(!confirm('¿Recuperar el contenido de «'+v.name+'»? El texto actual se guardará como otro borrador.'))return
  snapshot('Antes de recuperar')
  chap().body=clean(v.html)
+ if(Array.isArray(v.indents))chap().indents=v.indents.slice()
  help3('v3open:'+b.index)
 }
 function pulse(){
@@ -2093,4 +2053,237 @@ function mentions36(){
  select.onchange=()=>{input.value=entries[select.selectedIndex].name;search()}
  input.oninput=search
  select.onchange()
+}
+
+function validCollection(data){
+ const item=x=>x&&['title','body','note'].every(k=>typeof x[k]==='string')
+ return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
+ data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
+ Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
+ !!n.lists[0][n.index]&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
+}
+async function replaceLibrary(v){
+ if(!validCollection(v))return alert('La copia está incompleta.')
+ if(busy||conflict)return alert('Espera al guardado o resuelve el conflicto.')
+ if(!confirm('¿Reemplazar todas las novelas y preferencias? Se guardará la biblioteca actual en Historial. Los audios propios se copian aparte.'))return
+ if(dirty)await flush()
+ if(dirty)return alert('No se pudo guardar la biblioteca actual.')
+ busy=true
+ modal('Restaurando biblioteca','<p>Guardando copia previa…</p>')
+ const seq=serial
+ try{
+   const r=await request('save',{rev:revision,library:v,forceBackup:true})
+   if(r.conflict||!Number.isSafeInteger(r.rev))throw Error()
+   revision=r.rev
+   if(seq!==serial){conflict=true;message('Conflicto · Ver opciones',true);return}
+   db=v;b=db.books[db.id];page=0;focus=false
+   render();message('Biblioteca restaurada')
+ }catch{alert('No se pudo completar la restauración. Comprueba el disco y vuelve a abrir la biblioteca.')}
+ finally{busy=false;d.close()}
+}
+async function recoverConflict(){
+ if(busy||!confirm('Conservar el contenido del disco y añadir tus novelas abiertas como copias independientes. ¿Continuar?'))return
+ busy=true
+ try{
+   const row=await request('load'), latest=JSON.parse(row.content)
+   if(!validCollection(latest))throw Error()
+   latest.id=latest.books.length+db.id
+   latest.books.push(...db.books.map(n=>({...n,title:n.title+' (copia local)'})))
+   revision=row.rev;db=latest;b=db.books[db.id];conflict=false;page=0;d.close();render();schedule()
+ }catch{alert('No se pudo combinar. Descarga tu biblioteca antes de salir.')}
+ finally{busy=false}
+}
+function backupSettings(){
+ modal('Copias automáticas','<div class="studio"><p>Al guardar cambios, se conserva periódicamente la versión anterior en Historial.</p>'+
+ textField('minutes37','Intervalo mínimo en minutos',String(db.backupMinutes||15),'type="number" required min="1" max="60"')+
+ textField('count37','Copias a conservar',String(db.backupCount||30),'type="number" required min="5" max="100"')+
+ '<p>Al reducir la cantidad se eliminarán las más antiguas en la próxima rotación. Guarda también una copia en otro disco.</p></div>',()=>{
+ db.backupMinutes=+pick('minutes37');db.backupCount=+pick('count37')
+ })
+}
+function checkUpdates(){
+ modal('Actualizaciones','<p>Esta consulta opcional contacta con GitHub. No envía manuscritos ni instala archivos.</p><button type="button" id="check37">Consultar ahora</button><p id="answer37"></p>')
+ const out=$('#answer37')
+ $('#check37').onclick=async()=>{
+ out.textContent='Consultando…'
+ try{const v=await request('updates')
+ out.textContent='Versión de prueba '+version+'. Última publicación en GitHub: '+v+'. Descargas en tramindigo.com.'
+ }catch{out.textContent='No se pudo consultar GitHub. Comprueba tu conexión.'}
+ }
+}
+function trashDialog(){
+ const trash=b.trash||[]
+ modal('Papelera de la novela','<div class="studio">'+(trash.map((t,i)=>'<div>'+esc(names[t.group])+' · '+esc(t.item.title)+'<button type="button" data-restore="'+i+'">Recuperar</button></div>').join('')||'No hay elementos eliminados.')+'</div>')
+ for(const button of d.querySelectorAll('[data-restore]'))button.onclick=()=>{
+   const [t]=trash.splice(+button.dataset.restore,1)
+   const l=b.lists[t.group],idx=Math.min(t.index,l.length)
+   l.splice(idx,0,t.item)
+   if(!t.group)b.index=idx
+   if(t.group===2)for(const r of t.links||[])if([r.a,r.z].every(uid=>l.some(x=>x.uid===uid)))(b.relations??=[]).push(r)
+   page=t.group;d.close();render();save()
+ }
+}
+function openDesk(continuous){
+ const chapters=b.lists[0]
+ if(!continuous&&chapters.length<2)return modal('Dos capítulos en paralelo','<p>Añade otro capítulo desde Novela para poder compararlos.</p>')
+ const box=document.createElement('dialog')
+ box.className='desk37'
+ const current=b.index
+ box.innerHTML='<div class="top37"><strong>'+(continuous?'Manuscrito continuo':'Edición en paralelo')+'</strong><span></span><button type="button">Volver al editor · Esc</button></div><div class="panes37"></div>'
+ document.body.append(box)
+ const panes=box.lastChild
+ const badge=box.querySelector('span')
+ const sync=()=>badge.textContent=status.textContent
+ const observer=new MutationObserver(sync)
+ observer.observe(status,{childList:true,subtree:true});sync()
+ box.querySelector('button').onclick=()=>box.close()
+ box.onclose=()=>{observer.disconnect();box.remove();render();if(dirty&&!busy)flush()}
+ box.onkeydown=e=>{if(e.key==='Escape')return;e.stopPropagation();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();flush()}}
+ box.onmousedown=e=>e.stopPropagation()
+ function mount(parent,i){
+   const c=chapters[i],paper=document.createElement('div')
+   paper.className='sheet37'
+   paper.innerHTML='<small>CAPÍTULO '+(i+1)+'</small><h2>'+esc(c.title)+'</h2><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+esc(c.title)+'">'+clean(c.body)+'</div>'
+   const editor=paper.lastChild
+   editor.oninput=()=>{
+     const old=count(chapterText(c))
+     c.body=clean(editor.innerHTML)
+     const delta=count(chapterText(c))-old
+     record(delta);checkVictory(delta,stats());tick();schedule()
+   }
+   editor.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
+   parent.append(paper)
+   return paper
+ }
+ if(continuous){
+   const scroll=document.createElement('div');panes.append(scroll)
+   const sheets=chapters.map((_,i)=>mount(scroll,i))
+   box.showModal();scroll.scrollTop=sheets[current].offsetTop-sheets[0].offsetTop
+ }else{
+   const indices=[current,(current+1)%chapters.length]
+   const selects=[]
+   function refresh(){
+     selects.forEach((el,k)=>{for(const opt of el.options)opt.disabled=+opt.value===indices[1-k]})
+   }
+   indices.forEach((i,k)=>{
+     const pane=document.createElement('div')
+     pane.innerHTML='<select aria-label="'+(k?'Derecha':'Izquierda')+'">'+chapters.map((c,j)=>'<option value="'+j+'">'+(j+1)+' · '+esc(c.title)+'</option>').join('')+'</select><div class="scroll37"></div>'
+     panes.append(pane)
+     const select=pane.firstChild;select.value=i;selects.push(select)
+     const draw=()=>{pane.lastChild.replaceChildren();mount(pane.lastChild,indices[k]);pane.lastChild.scrollTop=0}
+     select.onchange=()=>{indices[k]=+select.value;refresh();draw()}
+     draw()
+   })
+   refresh();box.showModal()
+ }
+}
+
+
+let savedRange37
+function rememberSelection(){
+ const s=getSelection(),editor=$('#text')
+ if(editor&&s.rangeCount&&editor.contains(s.anchorNode)&&editor.contains(s.focusNode))savedRange37=s.getRangeAt(0).cloneRange()
+}
+function selected37(){
+ rememberSelection()
+ const editor=$('#text')
+ if(!editor||!savedRange37||!editor.contains(savedRange37.commonAncestorContainer))return null
+ return savedRange37.cloneRange()
+}
+function commentDialog(){
+ const c=chap(),r=selected37(),quote=r?.toString()||''
+ const comments=c.comments||[]
+ let offset=0
+ if(quote){const prefix=r.cloneRange();prefix.selectNodeContents($('#text'));prefix.setEnd(r.startContainer,r.startOffset);offset=prefix.toString().length}
+ modal('Comentarios del capítulo','<div class="studio">'+(quote?'<blockquote>'+esc(quote)+'</blockquote><textarea required placeholder="Escribe tu comentario"></textarea>':'<p>Selecciona un fragmento del manuscrito antes de abrir este panel para comentar.</p>')+
+ comments.map((v,i)=>'<div class="note37"><strong>'+esc(v.quote)+'</strong><p>'+esc(v.text)+'</p><button type="button" data-locate="'+i+'">Ver fragmento</button><button type="button" data-done="'+i+'">Resolver</button></div>').join('')+'</div>',quote?()=>(c.comments??=[]).push({quote,offset,text:body()}):null)
+ for(const button of d.querySelectorAll('[data-done]'))button.onclick=()=>{comments.splice(+button.dataset.done,1);schedule();d.close()}
+ for(const button of d.querySelectorAll('[data-locate]'))button.onclick=()=>{
+   const v=comments[+button.dataset.locate],editor=$('#text'),text=editor.textContent
+   let start=text.indexOf(v.quote)
+   if(start<0)return alert('El fragmento ha cambiado. Se conserva el comentario.')
+   if(text.startsWith(v.quote,v.offset))start=v.offset
+   else if(text.lastIndexOf(v.quote)!==start)return alert('Hay varias coincidencias. Usa Buscar para localizarlas.')
+   const range=document.createRange(),walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT)
+   let pos=0,node
+   while(node=walker.nextNode()){
+     const end=pos+node.length
+     if(start>=pos&&start<end)range.setStart(node,start-pos)
+     if(start+v.quote.length<=end){range.setEnd(node,start+v.quote.length-pos);break}
+     pos=end
+   }
+   d.close();editor.focus();getSelection().removeAllRanges();getSelection().addRange(range)
+   range.startContainer.parentElement.scrollIntoView({block:'center'})
+ }
+}
+function editChapters(){
+ const c=chap(),list=b.lists[0],i=b.index,next=list[i+1],r=selected37()
+ const section=(from,to)=>{
+   const range=document.createRange();range.selectNodeContents($('#text'))
+   if(from)range.setStart(r.startContainer,r.startOffset)
+   if(to)range.setEnd(r.startContainer,r.startOffset)
+   const div=document.createElement('div');div.append(range.cloneContents());return clean(div.innerHTML)
+ }
+ const left=r?section(false,true):'',right=r?section(true,false):''
+ const canSplit=plain(left)&&plain(right)
+ modal('Dividir o unir capítulos','<div class="studio"><b>'+esc(c.title)+'</b>'+
+ (canSplit?textField('new37','Título de la segunda parte','Parte 2')+'<button type="button" id="divide37">Dividir aquí</button>':'<p>Coloca el cursor entre dos fragmentos antes de abrir este menú para dividir.</p>')+
+ '<small>Las escenas y las notas quedan en el primer capítulo. Se guarda un borrador antes del cambio.</small>'+
+ (next?'<button type="button" id="join37">Unir con '+esc(next.title)+'</button>':'')+'</div>')
+ if(canSplit)$('#divide37').onclick=()=>{
+   snapshot('Antes de dividir')
+   const other=entry(pick('new37')||'Sin título',right)
+   other.indents=c.indents?.slice()
+   const div=document.createElement('div');div.innerHTML=left
+   const n=div.textContent.length
+   other.comments=(c.comments||[]).filter(v=>v.offset>=n).map(v=>({...v,offset:v.offset-n}))
+   c.comments=c.comments?.filter(v=>v.offset<n)
+   c.body=left;list.splice(i+1,0,other);b.index++;d.close();render();save()
+ }
+ if(next)$('#join37').onclick=()=>{
+   if(!confirm('¿Unir ambos textos y guardar el segundo capítulo en la papelera?'))return
+   snapshot('Antes de unir')
+   const n=$('#text').textContent.length
+   c.comments=[...(c.comments||[]),...(next.comments||[]).map(v=>({...v,offset:v.offset+n}))]
+   c.body=clean(c.body)+'<p><br></p>'+clean(next.body)
+   c.note=[c.note,next.note].filter(Boolean).join('\n')
+   c.scenes=[...(c.scenes||[]),...structuredClone(next.scenes||[])]
+   ;(b.trash??=[]).unshift({item:next,group:0,index:i+1})
+   list.splice(i+1,1);d.close();render();save()
+ }
+}
+function replaceDialog(){
+ modal('Buscar y reemplazar','<div class="studio">'+textField('search37','Buscar','','required')+textField('sub37','Sustituir por')+
+ picker('scope37','Alcance',['Capítulo actual','Toda la novela'])+
+ '<label><input type="checkbox" id="case37"> Distinguir mayúsculas</label><label><input type="checkbox" id="whole37"> Palabras completas</label><div id="matches37" aria-live="polite"></div></div>',()=>{})
+ const form=d.querySelector('form'),submit=form.querySelector('.primary')
+ submit.textContent='Reemplazar coincidencias'
+ function compute(){
+   const value=$('#search37').value,sub=$('#sub37').value
+   const updates=[]
+   if(!value)return updates
+   const literal=value.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')
+   const re=new RegExp($('#whole37').checked?'(?<![\\p{L}\\p{M}\\p{N}_])'+literal+'(?![\\p{L}\\p{M}\\p{N}_])':literal,$('#case37').checked?'gu':'giu')
+   for(const c of +pick('scope37')?b.lists[0]:[chap()]){
+     const root=document.createElement('div');root.innerHTML=clean(c.body)
+     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+     let node,hits=0
+     while(node=w.nextNode())node.data=node.data.replace(re,()=>{hits++;return sub})
+     if(hits)updates.push({c,hits,html:root.innerHTML})
+   }
+   return updates
+ }
+ function preview(){
+   const updates=compute()
+   submit.disabled=!updates.length
+   $('#matches37').innerHTML='<small>Busca en cada tramo de texto con el mismo formato. Se guardará un borrador por capítulo.</small><p>'+updates.map(x=>esc(x.c.title)+' ('+x.hits+')').join(' · ')+'</p>'
+ }
+ form.oninput=preview;preview()
+ form.onsubmit=e=>{
+   e.preventDefault()
+   const updates=compute()
+   if(!updates.length||!confirm('¿Reemplazar '+updates.reduce((a,x)=>a+x.hits,0)+' coincidencias en '+updates.length+' capítulos?'))return
+   for(const {c,html} of updates){snapshot('Antes de reemplazar',c);c.body=html}
+   d.close();render();save()
+ }
 }

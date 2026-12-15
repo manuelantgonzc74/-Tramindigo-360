@@ -2,7 +2,7 @@ import {_electron} from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 const folder=fs.mkdtempSync('/tmp/tram-test-')
-fs.mkdirSync(folder+'/Tramindigo')
+fs.mkdirSync(folder+'/Tramindigo-Pruebas')
 const app=await _electron.launch({executablePath:process.cwd()+'/.electron341/linux/electron',env:{...process.env,DISPLAY:process.env.DISPLAY,XDG_CONFIG_HOME:folder},timeout:12000})
 try{
 const p=await app.firstWindow()
@@ -45,7 +45,7 @@ await p.click('header [data-a=notes341]')
 await p.click('#addNote341')
 await p.fill('#noteBody341','Guardada en Linux')
 await p.waitForTimeout(1300)
-const db=JSON.parse(fs.readFileSync(folder+'/Tramindigo/Biblioteca/Biblioteca.json','utf8'))
+const db=JSON.parse(fs.readFileSync(folder+'/Tramindigo-Pruebas/Biblioteca/Biblioteca.json','utf8'))
 assert.equal(db.books[0].lists[4][0].body,'Guardada en Linux')
 assert(db.books[0].lists[0][0].body.includes('azul'))
 assert.equal(db.books[0].banner,2)

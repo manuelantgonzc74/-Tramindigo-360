@@ -1,8 +1,6 @@
 name: Tramíndigo
 on:
   workflow_dispatch:
-  release:
-    types: [published]
 permissions:
   contents: read
 concurrency:
@@ -67,36 +65,23 @@ jobs:
           npm test
           node testR5.mjs
           node test36.mjs
+          node test37.mjs
       - name: Empaquetar Linux y macOS
         if: runner.os != 'Windows'
         working-directory: src
         run: |
           python3 -m pip install 'Pillow>=11,<13'
           bash ../automation/ci/unix.sh
+      - name: Adjuntar instrucciones y sumas
+        shell: bash
+        run: |
+          cp src/PRUEBAS.md src/out/
+          cd src/out
+          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.deb']))"
       - uses: actions/upload-artifact@v4
         with:
           name: instaladores-${{ runner.os }}
           path: src/out/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 3
-  publish:
-    if: github.event_name == 'release' && github.repository_id == '1497259776' && github.event.release.tag_name == 'v3.6.0'
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: instaladores-*
-          merge-multiple: true
-          path: packages
-      - run: python3 ci/publish.py
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+          retention-days: 14

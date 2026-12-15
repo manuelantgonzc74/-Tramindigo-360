@@ -1,4 +1,4 @@
-TRAMÍNDIGO 3.6.0 · PRIVACIDAD
+TRAMÍNDIGO 3.7.0 beta 1 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
@@ -22,3 +22,5 @@ La aplicación reproduce los sonidos de forma local. Los archivos que importes s
 
 Linux y macOS
 Estas ediciones utilizan Electron. La carpeta de datos es ~/.config/Tramindigo en Linux (o $XDG_CONFIG_HOME/Tramindigo) y ~/Library/Application Support/Tramindigo en macOS. Contiene Biblioteca, Ambientes y el perfil local. La comunicación con el proceso de almacenamiento se hace por canales internos. Las rutas de Windows anteriores solo se aplican en Windows.
+
+Al pulsar Consultar ahora en Buscar actualizaciones se consulta la API pública de GitHub. GitHub recibe los datos normales de conexión, incluida la dirección IP. No se adjuntan textos ni archivos de la biblioteca.

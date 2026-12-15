@@ -29,7 +29,7 @@ export function publish(book,kind,clean,font){
  add('nav.xhtml',html(title,'<h1>'+title+'</h1><p>'+author+'</p><nav epub:type="toc"><h2>Índice</h2><ol>'+all((c,i)=>'<li><a href="c'+i+'.xhtml">'+c.title+'</a></li>')+'</ol></nav>'))
  items.forEach(({root,title,indent:[l,f,r]},i)=>{
  if(l+f+r)root.style.cssText=`margin-left:${l}cm;margin-right:${r}cm;text-indent:${f}cm`
- root.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])el.removeAttribute(a.name)})
+ root.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(a.name!=='style')el.removeAttribute(a.name)})
  root.querySelectorAll('strike').forEach(el=>{const s=document.createElement('s');s.append(...el.childNodes);el.replaceWith(s)})
  const body=new XMLSerializer().serializeToString(root)
  add('c'+(i+1)+'.xhtml',html(title,'<h1>'+title+'</h1>'+body))

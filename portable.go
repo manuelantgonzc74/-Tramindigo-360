@@ -45,6 +45,9 @@ func handle(a string, p json.RawMessage) (any, error) {
 	case "legacy":
 		return "", nil
 	}
+	if a == "updates" {
+		return latestVersion()
+	}
 	return call(a, p)
 }
 func main() {
