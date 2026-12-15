@@ -1,88 +1,42 @@
-name: Tramíndigo
+name: Adjuntar paquetes verificados de 3.7.0
 on:
   workflow_dispatch:
 permissions:
-  contents: read
-concurrency:
-  group: tramindigo-beta37
-  cancel-in-progress: false
-env:
-  TAG: ${{ github.event.release.tag_name || github.ref_name }}
+  actions: read
+  contents: write
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+  attach:
+    if: github.repository == 'manuelantgonzc74/-Tramindigo-360' && github.ref == 'refs/heads/adjuntos/3.7.0'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          path: automation
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          path: src
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: src/go.mod
-          cache: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Preparar editor y probar el núcleo
-        working-directory: src
-        shell: bash
+      - name: Verificar origen y borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh api repos/$GITHUB_REPOSITORY/actions/runs/49517763919 | jq -e '.conclusion=="success" and .head_sha=="a13799b898121cbc3a77b8b6f74d39bd3f5fe75b"'
+          gh api repos/$GITHUB_REPOSITORY/releases/483033653 | jq -e '.draft and .tag_name=="v3.7.0" and .target_commitish=="a13799b898121cbc3a77b8b6f74d39bd3f5fe75b"'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49517763919
+          path: packages
+      - name: Adjuntar al borrador sin publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for platform in Windows Linux macOS; do
+            (cd packages/instaladores-$platform && sha256sum -c SHA256SUMS.txt)
+          done
           mkdir out
-          npm ci
-          npm run build
-          go test -buildvcs=false ./...
-      - name: Compilar instalador Windows
-        if: runner.os == 'Windows'
-        working-directory: src
-        shell: pwsh
-        run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
-          node compilar.mjs --instalador
-          if ($LASTEXITCODE) { exit 1 }
-          python empaquetar31.py
-          if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows11.zip out/
-      - name: Probar editor y sonidos
-        if: runner.os == 'Linux'
-        working-directory: src
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick xvfb xauth
-          export CHROMIUM="$(command -v google-chrome)"
-          npm test
-          node testR5.mjs
-          node test36.mjs
-          node test37.mjs
-          node testPlanning.mjs
-      - name: Empaquetar Linux y macOS
-        if: runner.os != 'Windows'
-        working-directory: src
-        run: |
-          python3 -m pip install 'Pillow>=11,<13'
-          bash ../automation/ci/unix.sh
-      - name: Adjuntar instrucciones y sumas
-        shell: bash
-        run: |
-          cp src/PRUEBAS.md src/out/
-          cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.deb']))"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: instaladores-${{ runner.os }}
-          path: src/out/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
+          cp packages/*/Tramindigo-3.7.0{*-Windows11.zip,*-Ubuntu-amd64.deb,*-macOS-arm64.zip,*-macOS-x64.zip} out/
+          cd out
+          sha256sum Tramindigo* > SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 4
+          for asset in Tramindigo* SHA256SUMS.txt; do
+            digest=sha256:$(sha256sum "$asset" | cut -d' ' -f1)
+            if ! gh api repos/$GH_REPO/releases/483033653 | jq -e --arg n "$asset" '.assets[] | select(.name==$n)' >/dev/null; then
+              gh release upload v3.7.0 "$asset"
+            fi
+            gh api repos/$GH_REPO/releases/483033653 | jq -e --arg n "$asset" --arg d "$digest" '.assets[] | select(.name==$n and .digest==$d) | .name'
+          done
