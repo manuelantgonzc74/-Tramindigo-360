@@ -50,5 +50,5 @@ assert.equal(db.books[0].lists[4][0].body,'Guardada en Linux')
 assert(db.books[0].lists[0][0].body.includes('azul'))
 assert.equal(db.books[0].banner,2)
 assert.equal(db.books[0].lists[0][0].indents[1],0.5)
-assert(db.keySound);assert.equal(db.keyProfile,'pc');console.log('Linux 3.6 OK')
+assert(db.keySound);assert.equal(db.keyProfile,'pc');console.log('Linux 3.7 OK')
 }finally{await app.close()}

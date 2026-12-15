@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"strings"
 	"testing"
 )
 
@@ -89,5 +90,64 @@ func TestRepair(t *testing.T) {
 	originals, _ := filepath.Glob(filepath.Join(root, "Original-*.json"))
 	if len(originals) != 1 || repairLibrary() == nil {
 		t.Fatal("protección original")
+	}
+}
+
+func TestCompetingSaves(t *testing.T) {
+	root = t.TempDir()
+	initial := fixture("Original")
+	if _, err := saveSample(t, initial, 0); err != nil {
+		t.Fatal(err)
+	}
+	results := make(chan string, 2)
+	for _, name := range []string{"Uno", "Dos"} {
+		go func(name string) {
+			v, e := saveSample(t, fixture(name), diskRev(initial))
+			if e != nil {
+				results <- "error"
+				return
+			}
+			switch r := v.(type) {
+			case map[string]int64:
+				results <- "saved"
+			case map[string]any:
+				if r["conflict"] == true {
+					results <- "conflict"
+				} else {
+					results <- "error"
+				}
+			default:
+				results <- "error"
+			}
+		}(name)
+	}
+	a, b := <-results, <-results
+	if !(a == "saved" && b == "conflict" || a == "conflict" && b == "saved") {
+		t.Fatal(a, b)
+	}
+}
+
+func TestBackupRetention(t *testing.T) {
+	root = t.TempDir()
+	var rev int64
+	for _, title := range []string{"A", "B", "C", "D", "E", "F", "G", "H"} {
+		raw := strings.Replace(string(fixture(title)), `"id":0`, `"id":0,"backupCount":5`, 1)
+		p, _ := json.Marshal(map[string]any{"library": json.RawMessage(raw), "rev": rev, "forceBackup": true})
+		out, e := call("save", p)
+		if e != nil {
+			t.Fatal(e)
+		}
+		rev = out.(map[string]int64)["rev"]
+	}
+	rows, e := versions()
+	if e != nil || len(rows) != 5 {
+		t.Fatal(rows, e)
+	}
+	for i, name := range []string{"G", "F", "E", "D", "C"} {
+		q, _ := json.Marshal(rows[i])
+		v, e := call("version", q)
+		if e != nil || !strings.Contains(string(v.(json.RawMessage)), `"title":"`+name+`"`) {
+			t.Fatal(i, e)
+		}
 	}
 }

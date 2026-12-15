@@ -47,10 +47,6 @@ func atomic(path string, data []byte) error {
 	return os.Rename(f.Name(), path)
 }
 
-type Library struct {
-	Books []json.RawMessage `json:"books"`
-	Id    int               `json:"id"`
-}
 type Version struct {
 	Rev     int64  `json:"rev"`
 	Created string `json:"created"`

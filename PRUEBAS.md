@@ -9,3 +9,5 @@ Esta compilación experimental usa Tramindigo-Pruebas como perfil independiente.
 5. Coloca el cursor en un capítulo y abre Novela → Dividir o unir capítulos. Comprueba Archivo → Papelera y Borradores del capítulo. Al dividir, las notas y escenas permanecen en el primero. Al unir se conserva una copia del segundo en la papelera.
 6. Configura el intervalo y la cantidad en Archivo → Copias automáticas. Se guarda en Biblioteca.json y se conservan versiones anteriores en Historial. Para obtener un JSON individual usa Exportar. Guarda una copia adicional fuera del equipo.
 7. Cierra y abre la beta. Comprueba texto, comentarios y preferencias. Ayuda → Buscar actualizaciones solo contacta con GitHub al pulsar Consultar ahora.
+
+En Novela → Menciones en la novela puedes guardar varios alias de cada personaje o lugar y pulsar sobre un alias para buscar sus apariciones.

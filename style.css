@@ -2600,3 +2600,7 @@ dialog.desk37{padding:0;width:98vw;max-width:98vw;height:96vh;max-height:96vh;ba
 .note37 button{margin-right:6px}
 .bar details>div{max-height:calc(100vh - 65px);overflow-y:auto}
 @media(max-width:780px){.panes37{flex-direction:column}.top37 span{display:none}.sheet37 [contenteditable]{font-size:16px}.top37{padding:6px}}
+.top37 strong,.note37 strong,.sheet37 strong,#text strong,.sample35 strong{color:inherit;padding:0;display:inline;font:inherit;font-weight:700}
+.top37 strong{font:600 19px Lora,serif}
+.note37 strong{display:block;font:600 17px Lora,serif}
+.sheet37 [contenteditable] strong{color:inherit}

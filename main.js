@@ -1,6 +1,6 @@
 import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
-import {mountRuler,layout} from "./ruler";
+import {mountRuler,layout,indents} from "./ruler";
 let stopRuler;
 import logo from "./icono.svg?raw";
 import {version} from "./package.json";
@@ -767,6 +767,7 @@ async function flush() {
   busy = true;
   const current = serial;
   try {
+    if(!validCollection(db))throw Error("Datos incompletos")
     const result = await request("save", { rev: revision, library: db });
     if(result.conflict)throw Error("409");if(!Number.isSafeInteger(result.rev))throw Error();
     revision = result.rev;
@@ -2028,10 +2029,10 @@ function chooseColors(){
 }
 
 function mentions36(){
- const entries=[2,3].flatMap(type=>b.lists[type].map(item=>({type,name:item.title.trim()}))).filter(x=>x.name)
+ const entries=[2,3].flatMap(type=>b.lists[type].map(item=>({type,item,name:item.title.trim()}))).filter(x=>x.name)
  if(!entries.length)return modal('Menciones en la novela','<p>Crea primero una ficha de personaje o lugar con su nombre.</p>')
  modal('Menciones en la novela','<div class="studio">'+picker('entry36','Ficha',entries.map(x=>names[x.type]+' · '+x.name))+
- '<label>Nombre o alias<input id="alias36" maxlength="160"></label><small>Busca palabras completas en el manuscrito. Respeta las tildes e ignora las mayúsculas. El alias es temporal.</small><b id="total36" aria-live="polite"></b><div id="hits36"></div></div>')
+ '<label>Nombre o alias<input id="alias36" maxlength="160"></label><small>Busca palabras completas en el manuscrito. Respeta las tildes e ignora las mayúsculas. Guarda cada alias para asociarlo a esta ficha.</small><div class="actions"><button type="button" id="keep37">Guardar alias</button><button type="button" id="forget37">Quitar alias</button></div><div id="names37" class="actions"></div><b id="total36" aria-live="polite"></b><div id="hits36"></div></div>')
  const input=$('#alias36')
  function search(){
   const name=input.value.trim().normalize('NFC')
@@ -2050,13 +2051,32 @@ function mentions36(){
   $('#hits36').innerHTML=rows.join('')||'<p>Sin coincidencias. Prueba con un nombre más corto.</p>'
  }
  const select=$('#entry36')
- select.onchange=()=>{input.value=entries[select.selectedIndex].name;search()}
+ function drawNames(){
+   const {item,name}=entries[select.selectedIndex]
+   const labels=[name,...(item.aliases||[])]
+   $('#names37').innerHTML=labels.map((v,i)=>'<button type="button" data-label37="'+i+'">'+esc(v)+'</button>').join('')
+   for(const el of d.querySelectorAll('[data-label37]'))el.onclick=()=>{input.value=labels[+el.dataset.label37];search()}
+ }
+ $('#keep37').onclick=()=>{
+   const {item,name}=entries[select.selectedIndex],v=input.value.trim()
+   if(!v||v===name||item.aliases?.includes(v))return
+   ;(item.aliases??=[]).push(v);schedule();drawNames()
+ }
+ $('#forget37').onclick=()=>{
+   const {item,name}=entries[select.selectedIndex]
+   item.aliases=(item.aliases||[]).filter(v=>v!==input.value.trim())
+   input.value=name;schedule();drawNames();search()
+ }
+ select.onchange=()=>{input.value=entries[select.selectedIndex].name;drawNames();search()}
  input.oninput=search
  select.onchange()
 }
 
 function validCollection(data){
- const item=x=>x&&['title','body','note'].every(k=>typeof x[k]==='string')
+ const item=x=>x&&['title','body','note'].every(k=>typeof x[k]==='string')&&
+ (x.aliases==null||Array.isArray(x.aliases)&&x.aliases.every(v=>typeof v==='string'))&&
+ (x.comments==null||Array.isArray(x.comments)&&x.comments.every(v=>typeof v?.quote==='string'&&v.quote&&typeof v.text==='string'&&Number.isInteger(v.offset)))&&
+ (x.indents==null||Array.isArray(x.indents)&&x.indents.length===3&&x.indents.every(Number.isFinite))
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
  data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
@@ -2107,7 +2127,11 @@ function checkUpdates(){
  $('#check37').onclick=async()=>{
  out.textContent='Consultando…'
  try{const v=await request('updates')
- out.textContent='Versión de prueba '+version+'. Última publicación en GitHub: '+v+'. Descargas en tramindigo.com.'
+ const parts=String(v).match(/^v?(\d+)\.(\d+)\.(\d+)/)
+ if(!parts)throw Error()
+ const here=version.split('-')[0].split('.').map(Number)
+ const delta=here.map((n,i)=>Number(parts[i+1])-n).find(n=>n!==0)||0
+ out.textContent='Prueba instalada: '+version+'. Publicación: '+v+'. '+(delta>0||(delta===0&&!v.includes('-'))?'Hay una actualización en tramindigo.com.':'No se detectó una versión posterior.')
  }catch{out.textContent='No se pudo consultar GitHub. Comprueba tu conexión.'}
  }
 }
@@ -2145,6 +2169,9 @@ function openDesk(continuous){
    paper.className='sheet37'
    paper.innerHTML='<small>CAPÍTULO '+(i+1)+'</small><h2>'+esc(c.title)+'</h2><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+esc(c.title)+'">'+clean(c.body)+'</div>'
    const editor=paper.lastChild
+   const [left,first,right]=indents(c)
+   editor.style.paddingInline=left+'cm '+right+'cm'
+   editor.style.textIndent=first+'cm'
    editor.oninput=()=>{
      const old=count(chapterText(c))
      c.body=clean(editor.innerHTML)

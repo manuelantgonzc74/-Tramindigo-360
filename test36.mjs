@@ -54,6 +54,8 @@ try {
   if(process.env.CAPTURE){await p.keyboard.press("F1");await p.locator("dialog").screenshot({path:"manual/about.png"});await p.keyboard.press("Escape")}
   await p.getByText("Novela",{exact:true}).first().click();await click("v3mentions")
   assert.equal(await p.innerText("#total36"),"Menciones: 2 · Capítulos: 1")
+  await p.fill("#alias36","Mariana");await p.click("#keep37");await p.keyboard.press("Control+s");await p.waitForTimeout(300)
+  assert.equal(JSON.parse(data).books[0].lists[2][0].aliases[0],"Mariana")
   await p.selectOption("#entry36",{index:1});assert.equal(await p.innerText("#total36"),"Menciones: 1 · Capítulos: 1")
   await p.fill("#alias36","[.*");assert.equal(await p.innerText("#total36"),"Menciones: 0 · Capítulos: 0")
   await p.fill("#alias36","Ana");await p.click("#hits36 button");assert.equal(await p.locator("dialog").isVisible(),false)
