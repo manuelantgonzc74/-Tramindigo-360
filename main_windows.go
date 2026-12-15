@@ -67,7 +67,7 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.6.0.pdf"))
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.7.0.pdf"))
 			if err != nil {
 				return nil, err
 			}

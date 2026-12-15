@@ -6,7 +6,7 @@ Un taller de escritura local para planificar, escribir y revisar novelas en espa
 
 **Enlaces oficiales** · [Tramíndigo](https://tramindigo.com/) · [Sitio web de Manuel Antonio González Cabrera](https://manuelantoniogonzalezcabrera.com/) · [Blog del autor](https://blog.manuelantoniogonzalezcabrera.com/)
 
-[Manual de usuario](Manual-Tramindigo-3.6.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases) · [Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
+[Manual de usuario](Manual-Tramindigo-3.7.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases) · [Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
 
 Organiza capítulos, escenas, tramas, personajes y lugares. Compara borradores, consulta otros capítulos, revisa el estilo y exporta tus obras. La IA local es opcional. Antes de actualizar, guarda una copia desde **Archivo → Copia de la biblioteca**. Guarda aparte los sonidos importados.
 

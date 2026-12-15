@@ -1,6 +1,6 @@
 # Tramíndigo 3.7.0 · Guía de actualización
 
-Antes de actualizar, cierra Tramíndigo tras guardar una copia JSON de la biblioteca y una copia separada de tus audios. La versión 3.7.0 utiliza la ubicación de la biblioteca de 3.6.0. El manual PDF corresponde a 3.6.0 y esta guía explica las novedades.
+Antes de actualizar, cierra Tramíndigo tras guardar una copia JSON de la biblioteca y una copia separada de tus audios. La versión 3.7.0 utiliza la ubicación de la biblioteca de 3.6.0. Consulta las novedades en el manual 3.7.0, páginas 36 a 49.
 
 1. En Windows extrae el ZIP y abre el instalador. Ubuntu usa el DEB amd64 y el comando tramindigo. En macOS extrae el ZIP arm64 o x64. Los instaladores no tienen firma comercial ni notarización.
 2. Si trabajaste en la beta, exporta allí tus novelas nuevas e impórtalas en la versión pública mediante Archivo → Importar novelas. Restaurar biblioteca completa reemplaza toda la biblioteca.

@@ -44,7 +44,7 @@ async function start(){
  if(e.sender!==wc||e.senderFrame!==wc.mainFrame||e.senderFrame.url!==url)throw Error('Acceso denegado')
  switch(a){
  case 'folder':return shell.openPath(library)
- case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-3.6.0.pdf')))throw Error('Manual');return true
+ case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-3.7.0.pdf')))throw Error('Manual');return true
  case 'fullscreen':win.setFullScreen(!!p.on);return true
  case 'ready':ready=true;return true
  case 'exit':closing=true;setImmediate(()=>win.destroy());return true

@@ -1,6 +1,6 @@
 import zipfile,hashlib,pathlib
 P=pathlib.Path
-files='Instalar-Tramindigo-3.7.0.exe Manual-Tramindigo-3.6.0.pdf Licencia-Tramindigo-3.6.0.txt LEEME.txt Novedades.txt Privacidad.txt Licencias.txt'.split()
+files='Instalar-Tramindigo-3.7.0.exe Manual-Tramindigo-3.7.0.pdf Licencia-Tramindigo-3.6.0.txt LEEME.txt Novedades.txt Privacidad.txt Licencias.txt'.split()
 def checksum(f):return hashlib.sha256(P(f).read_bytes()).hexdigest()+'  '+P(f).name+'\n'
 P('SHA256SUMS.txt').write_text(''.join(map(checksum,files)))
 out='../Tramindigo-3.7.0-Windows11.zip'

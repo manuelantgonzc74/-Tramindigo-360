@@ -14,7 +14,7 @@ def setup(r,platform):
  if default.exists():default.rename(base/(platform+'.default'))
  (r/'app.asar').write_bytes(pack())
  shutil.copy(base/(platform+'-core'),r/'biblioteca')
- for f in ['Manual-Tramindigo-3.6.0.pdf','Licencia-Tramindigo-3.6.0.txt','Privacidad.txt','Novedades.txt','Licencias.txt']:
+ for f in ['Manual-Tramindigo-3.7.0.pdf','Licencia-Tramindigo-3.6.0.txt','Privacidad.txt','Novedades.txt','Licencias.txt']:
   shutil.copy(f,r)
  shutil.copytree('diccionario',r/'Diccionario',dirs_exist_ok=True)
  shutil.copy('icono.png',r/'icon.png')

@@ -1930,7 +1930,7 @@ function help3(a){
  case 'relations':return relations()
  case 'unlink':if(confirm('¿Quitar este vínculo?')){b.relations.splice(i,1);save();relations()}return
  case 'analytics':return analytics()
- case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.6.0.pdf desde el paquete de instalación.'))
+ case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.7.0.pdf desde el paquete de instalación.'))
  case 'school':return modal('Escuela de escritura',lessons.map(([k,v])=>'<details class="profile"><summary>'+k+'</summary><p>'+v+'</p></details>').join(''))
  case 'terms':case 'changes':case 'privacy':return modal({terms:'Licencia de uso',changes:'Novedades',privacy:'Privacidad'}[key],'<div class="legal">'+esc({terms,changes,privacy}[key])+'</div>')
  case 'feedback':modal('Errores y sugerencias',picker('category','Tipo',['Error','Sugerencia'])+'<p>Explica los pasos, qué esperabas y qué ocurrió. No incluyas manuscritos ni datos privados. Se creará un archivo local para compartir con quien te facilitó la aplicación.</p><textarea required placeholder="Describe lo ocurrido…"></textarea>',()=>download('Informe-Tramindigo.txt','Tramíndigo '+version+' · Windows x64\n'+(pick('category')==='0'?'Error':'Sugerencia')+'\n'+body()));d.querySelector('.primary').textContent='Descargar informe';return
