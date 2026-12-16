@@ -13,6 +13,8 @@ foreach($file in (Get-ChildItem gallery/Windows/*.png)){
  $f.Text='Tramíndigo 4.0.1 · Código abierto'
  $f.Icon=[Drawing.Icon]::new("$pwd/pluma.ico")
  $img=[Drawing.Image]::FromFile($file.FullName)
+ $f.MaximumSize=[Drawing.Size]::new(2000,1500)
+ $f.MinimumSize=[Drawing.Size]::new(1356,877)
  $f.ClientSize=$img.Size
  $f.BackgroundImage=$img
  $f.BackgroundImageLayout='None'
@@ -20,6 +22,8 @@ foreach($file in (Get-ChildItem gallery/Windows/*.png)){
  [Native]::DwmSetWindowAttribute($f.Handle,20,[ref]$dark,4)
  $f.Show()
  $f.Activate()
+ $f.ClientSize=$img.Size
+ Write-Host $f.ClientSize
  [Windows.Forms.Application]::DoEvents()
  Start-Sleep -Milliseconds 450
  $bmp=[Drawing.Bitmap]::new($f.Width,$f.Height)
