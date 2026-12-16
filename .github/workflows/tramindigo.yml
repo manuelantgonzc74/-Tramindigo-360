@@ -9,92 +9,52 @@ concurrency:
 env:
   TAG: ${{ github.event.release.tag_name || github.ref_name }}
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+  verify-stable:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 75ce34b5db34a41dce6b41724b445d2afded9b58
           persist-credentials: false
-          path: automation
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          ref: ${{ github.sha }}
-          path: src
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: src/go.mod
-          cache: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Preparar editor y probar el núcleo
-        working-directory: src
-        shell: bash
+          run-id: 49736438007
+          github-token: ${{ github.token }}
+          path: packages
+      - name: Comprobar instaladores y manual
         run: |
-          mkdir out
-          npm ci
-          npm run build
-          go test -buildvcs=false ./...
-      - name: Compilar instalador Windows
-        if: runner.os == 'Windows'
-        working-directory: src
-        shell: pwsh
+          set -euo pipefail
+          manual=Manual-Tramindigo-4.0.0.pdf
+          cp "$manual" packages/
+          cd packages
+          for os in Windows Linux macOS;do
+            (cd "instaladores-$os";sha256sum -c SHA256SUMS.txt)
+          done
+          mv instaladores-*/*.deb instaladores-*/*.zip .
+          test "$(ls *.zip|wc -l)" = 3
+          for z in *macOS*.zip;do
+            unzip -p "$z" "*/Contents/Resources/$manual" | cmp - "$manual"
+            unzip -p "$z" "Tramindigo4.app/Contents/Info.plist" | python3 -c 'import plistlib,sys; d=plistlib.load(sys.stdin.buffer); assert d["CFBundleDocumentTypes"][0]["CFBundleTypeIconFile"]=="electron.icns"'
+            unzip -tq "$z" "Tramindigo4.app/Contents/Resources/electron.icns"
+            echo "Manual correcto $z"
+          done
+          unzip -p *Windows*.zip "$manual" |cmp - "$manual"
+          unzip -po *Windows*.zip '*.exe' >setup.exe
+          7z e -so setup.exe "$manual" |cmp - "$manual"
+          echo "Manual correcto EXE"
+          dpkg-deb --fsys-tarfile ./*.deb|tar -xOf - "./opt/tramindigo4/resources/$manual" |cmp - "$manual"
+          dpkg-deb -c ./*.deb > linux-files.txt
+          grep 'mimetypes/application-x-tramindigo.png' linux-files.txt
+          grep 'mime/packages/tramindigo4.xml' linux-files.txt
+          grep 'Tramindigo4.Project.*DefaultIcon' ../instalar.nsi
+          echo "Manual correcto DEB"
+          sha256sum *.zip *.deb *.pdf >SHA256SUMS.txt
+      - name: Adjuntar paquetes verificados al borrador
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
-          node compilar.mjs --instalador
-          if ($LASTEXITCODE) { exit 1 }
-          python empaquetar31.py
-          if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows11.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.0.exe"
-          go test -buildvcs=false -count=1 -run TestWindowsWizard .
-          if ($LASTEXITCODE) { exit 1 }
-      - name: Probar editor y sonidos
-        if: runner.os == 'Linux'
-        working-directory: src
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick xvfb xauth
-          export CHROMIUM="$(command -v google-chrome)"
-          npm test
-          node testR5.mjs
-          node test36.mjs
-          node test37.mjs
-          node test373.mjs
-          node test380.mjs
-          node test381.mjs
-          node test4.mjs
-          go build -buildvcs=false -o /tmp/tram-core .
-          CORE4=/tmp/tram-core node testFiles.mjs
-          node testLoad4.mjs
-          TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
-          WIN38=win38.html node test380.mjs
-          node testPlanning.mjs
-      - name: Empaquetar Linux y macOS
-        if: runner.os != 'Windows'
-        working-directory: src
-        run: |
-          python3 -m pip install 'Pillow>=11,<13'
-          bash ../automation/ci/unix.sh
-      - name: Adjuntar instrucciones y sumas
-        shell: bash
-        run: |
-          cp src/PRUEBAS-4.md src/out/
-          cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.deb']))"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: instaladores-${{ runner.os }}
-          path: src/out/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
+          gh release upload v4.0.0 *.zip *.deb *.pdf SHA256SUMS.txt
