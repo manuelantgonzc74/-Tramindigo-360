@@ -58,4 +58,4 @@ try{
  if(process.env.SHOTS4){await p.getByText('Archivo',{exact:true}).first().click();await p.waitForTimeout(350);await p.screenshot({path:process.env.SHOTS4+'/archivos.png'})}
  assert.deepEqual(errors,[])
  console.log('Archivos correctos')
-}finally{core.stdin.end();await browser.close()}
+}finally{await browser.close();await chain;core.stdin.end()}
