@@ -2299,7 +2299,7 @@ function checkUpdates(known){
   check.disabled=true;get.hidden=folder.hidden=install.hidden=true
   out.textContent='Consultando…'
   try{show(await job('updates'))}
-  catch{out.textContent='No se pudo consultar GitHub. Comprueba la conexión o espera a que termine la operación actual.'}
+  catch{out.textContent='Actualizaciones desactivadas en esta edición de desarrollo. Consulta las compilaciones en GitHub Actions.'}
   finally{check.disabled=false}
  }
  if(downloaded)done()

@@ -60,3 +60,46 @@ func TestProject4(t *testing.T) {
 		t.Fatal("missing voice")
 	}
 }
+
+func TestLargeProject4(t *testing.T) {
+	if testing.Short() {
+		t.Skip("Large project")
+	}
+	previous := root
+	root = t.TempDir()
+	defer func() { root = previous }()
+	type item struct{ Title, Body, Note string }
+	lists := [][]item{{}, {}, {}, {}, {}}
+	for index, count := range []int{1000, 0, 2000, 500, 0} {
+		for i := 0; i < count; i++ {
+			body := "Descripción"
+			if index == 0 {
+				body = string(bytes.Repeat([]byte("casa "), 1500))
+			}
+			lists[index] = append(lists[index], item{fmt.Sprint(i), body, ""})
+		}
+	}
+	data, e := json.Marshal(map[string]any{"id": 0, "books": []any{map[string]any{"title": "Prueba", "goal": 1500000, "index": 0, "lists": lists}}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	file, e := writeProject(root, data, "")
+	if e != nil {
+		t.Fatal(e)
+	}
+	raw, e := os.ReadFile(file)
+	if e != nil {
+		t.Fatal(e)
+	}
+	restored, e := unpack4(raw, "", false)
+	if e != nil || !bytes.Equal(data, restored) {
+		t.Fatal("roundtrip", e)
+	}
+	if _, e = writeProject(file, data, ""); e == nil {
+		t.Fatal("accepted invalid directory")
+	}
+	again, e := os.ReadFile(file)
+	if e != nil || !bytes.Equal(raw, again) {
+		t.Fatal("previous project modified")
+	}
+}

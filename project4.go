@@ -94,12 +94,22 @@ func pack4(data json.RawMessage, pass string) ([]byte, error) {
 	z := zip.NewWriter(&buf)
 	m := projectPayload{Format: "tramindigo-4.0", Library: data, Hashes: map[string]string{}}
 	total := len(data)
+	sizes := map[string]int{}
+	restoreBytes, refs := len(data), 0
 	for _, book := range lib.Books {
 		for _, v := range book.Voices {
 			if !voiceKey.MatchString(v.Key) {
 				return nil, projectFailure
 			}
+			refs++
+			if refs > 4095 {
+				return nil, projectFailure
+			}
 			if _, ok := m.Hashes[v.Key]; ok {
+				restoreBytes += sizes[v.Key]
+				if restoreBytes > maxProject {
+					return nil, projectFailure
+				}
 				continue
 			}
 			f := filepath.Join(root, "Voces", v.Key)
@@ -112,6 +122,11 @@ func pack4(data json.RawMessage, pass string) ([]byte, error) {
 				return nil, projectFailure
 			}
 			total += len(raw)
+			sizes[v.Key] = len(raw)
+			restoreBytes += len(raw)
+			if restoreBytes > maxProject {
+				return nil, projectFailure
+			}
 			if total > maxProject || len(m.Hashes) >= 4095 {
 				return nil, projectFailure
 			}
@@ -209,6 +224,7 @@ func unpack4(raw []byte, pass string, restore bool) (json.RawMessage, error) {
 		return nil, projectFailure
 	}
 	var refs []map[string]any
+	restoreBytes := len(m.Library)
 	for _, entry := range books {
 		book, ok := entry.(map[string]any)
 		if !ok {
@@ -227,7 +243,8 @@ func unpack4(raw []byte, pass string, restore bool) (json.RawMessage, error) {
 				return nil, projectFailure
 			}
 			key, _ := r["key"].(string)
-			if m.Hashes[key] == "" {
+			restoreBytes += len(files[key])
+			if m.Hashes[key] == "" || len(refs) >= 4095 || restoreBytes > maxProject {
 				return nil, projectFailure
 			}
 			refs = append(refs, r)

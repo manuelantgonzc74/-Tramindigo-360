@@ -280,6 +280,21 @@ export function writingMode(editor,db,b,show){
   editor.classList.add('styled4')
  }
  editor.classList.toggle('mark4',!!s.marks)
+ // Only intercept Tab inside an unfinished [[reference with one match.
+ editor.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+  const sel=getSelection(),node=sel?.anchorNode
+  if(!sel?.isCollapsed||node?.nodeType!==3||!editor.contains(node))return
+  const pos=sel.anchorOffset
+  const hit=node.data.slice(0,pos).match(/\[\[([^\[\]\n]{1,100})$/)
+  if(!hit||!hit[1].trim())return
+  const matches=universe(db,b)?.cards.filter(c=>norm(c.name).startsWith(norm(hit[1])))
+  if(matches?.length!==1)return
+  e.preventDefault()
+  e.stopPropagation()
+  sel.setBaseAndExtent(node,pos-hit[1].length,node,pos+(node.data.slice(pos).startsWith(']]')?2:0))
+  document.execCommand('insertText',false,matches[0].name+']]')
+ })
  editor.addEventListener('beforeinput',e=>{
   if(e.inputType!=='insertText'||e.isComposing||!getSelection().isCollapsed)return
   const sel=getSelection(),node=sel.anchorNode

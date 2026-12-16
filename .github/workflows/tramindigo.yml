@@ -73,6 +73,7 @@ jobs:
           node test380.mjs
           node test381.mjs
           node test4.mjs
+          node testLoad4.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
           node testPlanning.mjs
