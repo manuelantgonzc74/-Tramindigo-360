@@ -23,7 +23,7 @@ jobs:
           file=Tramindigo-4.0.1-macOS-${arch/x86_64/x64}.zip
           gh release download v4.0.1 -p "$file" -p SHA256SUMS.txt
           grep -F "$file" SHA256SUMS.txt | shasum -a 256 -c -
-          unzip -q "$file"
+          unzip -qn "$file"
           codesign --verify --deep --strict Tramindigo4.app
           npm ci --ignore-scripts
           swiftc window.swift -o window
