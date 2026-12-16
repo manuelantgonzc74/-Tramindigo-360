@@ -15,8 +15,8 @@ pm.registerFontFamily('DM',normal='DM',bold='DB')
 W,H=A4
 from reportlab import rl_config
 rl_config.useA85=0
-c=Canvas('../Manual-Tramindigo-3.7.4.pdf',pagesize=A4)
-c.setTitle('Tramíndigo 3.7.4 | Manual de usuario de escritorio')
+c=Canvas('../Manual-Tramindigo-3.8.0.pdf',pagesize=A4)
+c.setTitle('Tramíndigo 3.8.0 | Manual de usuario de escritorio')
 c.setAuthor('Manuel Antonio González Cabrera')
 ink='#24213F';purple='#6045B6';muted='#55536C';light='#F1EFFB';white='#FFFFFF';gold='#FFDC96';edge='#DBD9E9'
 logo='../icono.png'
@@ -39,10 +39,11 @@ titles+=['Corregir con clic derecho','Una revisión de estilo','Ambientes de esc
 titles+=['Elegir una plantilla','Temas y paletas','Fondos y menciones']
 titles+=['Novedades de la versión 3.7','Cinta de opciones','Carpetas de capítulos','Pizarra de capítulos','Mapa mental','Imágenes en las notas','Dos capítulos en paralelo','Manuscrito continuo','Comentarios del capítulo','Buscar y reemplazar','Dividir y unir capítulos','Papelera de la novela','Copias y restauración','Consejos y actualizaciones']
 titles+=['Grabar una nota de voz','Guardar y trasladar el audio','Temas y barra de título','Sonidos al escribir','Buscar actualizaciones','Instalar la nueva versión']
+titles+=["Organizar desde la barra lateral","Recuperar capítulos y carpetas","Personalizar las barras","Compilar un libro impreso"]
 def bookmark(n):
  c.bookmarkPage(str(n));c.addOutlineEntry(titles[n-1],str(n),level=0)
 def head(n,section,sub):
- bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.7.4','DB',10,purple)
+ bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.8.0','DB',10,purple)
  box(40,59,515,1,edge);text(40,85,section.upper(),'DB',10,purple)
  title=titles[n-1];text(40,123,title,'Lora',min(28,510/pm.stringWidth(title,'Lora',1)))
  end=para(40,139,515,sub,12,muted)
@@ -71,7 +72,7 @@ def side(n,section,sub,img,rows,topic,extra,note,w=250,sz=11.6):
  end=para(40,y+26,515,extra,11.8)
  print(n,round(end));tip(note);c.showPage()
 bookmark(1);box(0,0,W,H,ink);box(0,0,W,9,'#9F87F1');icon(40,48,74)
-text(132,78,'TRAMÍNDIGO    /    3.7.4','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
+text(132,78,'TRAMÍNDIGO    /    3.8.0','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
 text(40,201,'Manual de usuario','Lora',46,white)
 para(42,229,490,'De la primera frase a la copia de seguridad. Aprende a planificar, escribir y revisar tu novela en tu PC.',16,'#E0DEF7')
 shot('Paralelo37',40,334,515)
@@ -269,11 +270,11 @@ wide(35,'10   /   Personalización','En Vista › Fondos y patrones puedes decor
 ('Localiza menciones.','En Novela › Menciones en la novela, selecciona una ficha de personaje o lugar. Añade un alias y guárdalo y pulsa el capítulo para abrirlo.')],'<b>Privacidad.</b> Las imágenes se guardan en la biblioteca. Para quitarlas selecciona Eliminar imagen en cada zona antes de compartir una copia.')
 
 head(36,'11   /   Guía rápida','Pulsa un tema para abrirlo. Para volver a esta lista, usa el marcador de la página 36 o el enlace del índice general.')
-for i in range(37,56):
- y=184+(i-37)*26
+for i in range(37,60):
+ y=184+(i-37)*22
  text(45,y+16,str(i),'DB',11,purple);text(83,y+16,titles[i-1],'DM',12)
  box(40,y+23,515,.6,edge);link(i,40,y,515,27)
-tip('Las capturas usan novelas ficticias. Las páginas 3 a 49 conservan imágenes de versiones anteriores. Las páginas 50 a 55 explican las novedades de la edición 3.7.4. Los controles del sistema pueden variar según el equipo.')
+tip('Las capturas usan novelas ficticias. Las páginas 3 a 49 conservan imágenes de versiones anteriores. Las páginas 50 a 59 explican las novedades de la edición 3.8.0. Los controles del sistema pueden variar según el equipo.')
 c.showPage()
 def guide(n,img,sub,cap,a,b,d,note):
  wide(n,'11   /   Tramíndigo 3.7',sub,img+'37',cap,[v.split('|',1) for v in [a,b,d]],note)
@@ -341,7 +342,7 @@ guide(49,'Consejos','Consulta ejercicios de escritura y comprueba qué versión 
 'Prueba un ejercicio.|En Ayuda › ¿Sabías que? Consejos, pulsa Otro consejo para cambiar la propuesta.',
 'Elige cuándo verlo.|Desmarca Al iniciar para ocultar los consejos al abrir la aplicación. Vuelve al mismo menú para activarlos.',
 'Consulta novedades.|En Ayuda › Buscar actualizaciones pulsa Consultar ahora. Para configurar los avisos y descargar un paquete, ve a la página 54.',
-'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.7.4 no está notarizada por Apple.')
+'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.8.0 no está notarizada por Apple.')
 
 side(50,'12   /   Voz','Guarda una idea mientras escribes. El nombre del capítulo activo queda junto a la nota para que puedas recuperar el contexto más tarde.','Voz',[
 ('Abre la grabadora.','Entra en la novela y elige <b>Herramientas › Notas de voz</b> o pulsa el micrófono de la barra superior.'),
@@ -388,4 +389,27 @@ text(40,y+22,'Si la descarga falla','Lora',16,purple)
 para(40,y+39,515,'Comprueba tu conexión y el espacio disponible. Vuelve a consultar y descarga de nuevo. Desde la versión 3.7.2 o anterior, descarga el paquete directamente en <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>.',11.5)
 tip('La verificación SHA-256 comprueba la integridad del archivo. El instalador de Windows carece de firma de editor y la aplicación de macOS no está notarizada. Mantén activas las protecciones del sistema.')
 c.showPage()
+wide(56,'15   /   Manuscrito','Haz clic derecho en un capítulo de la barra izquierda o pulsa Mayús + F10 con el capítulo seleccionado.','Menu38','El menú muestra el título y el recuento de palabras del capítulo.',[
+('Reordena.','Arrastra sobre otro capítulo para ocupar su posición. También puedes usar Subir o Bajar dentro del grupo. La numeración indica el orden de lectura.'),
+('Clasifica.','Elige Estado y etiqueta para indicar si es un borrador o está en revisión. Prueba un color distinto por narrador.'),
+('Prueba otra versión.','Duplicar capítulo crea una copia editable. Cambia el título y revisa qué versiones incluyes al compilar.')],
+'<b>Carpetas.</b> Suelta un capítulo sobre una carpeta o usa Mover a carpeta. Para sacar un capítulo elige Sin carpeta. Mover una carpeta reagrupa el manuscrito en el orden lateral y sitúa los capítulos sueltos al final.')
+wide(57,'15   /   Manuscrito','La papelera está en la barra izquierda, encima del objetivo de escritura. Cada novela tiene su propia papelera.','Bin38','Una carpeta completa se recupera con una sola acción.',[
+('Retira un capítulo.','Abre su menú contextual y pulsa Enviar a la papelera. Confirma el título. Si retiras el último, se crea un capítulo vacío.'),
+('Decide qué conservar.','En el menú de una carpeta puedes quitar solo la agrupación o enviar la carpeta y sus capítulos a la papelera.'),
+('Recupera.','Pulsa Papelera y elige Recuperar o Recuperar carpeta. Si después de eliminar cambiaste el orden, revisa las posiciones recuperadas.')],
+'<b>Precaución.</b> Quitar solo la agrupación conserva el texto y elimina la carpeta sin pasar por la papelera. Haz una copia de tu biblioteca antes de reorganizar una novela extensa.')
+head(58,'15   /   Manuscrito','Mueve los controles que más utilizas para tenerlos a mano. El orden se guarda con la configuración de la biblioteca.')
+steps([('Elige una zona.','Puedes ordenar los nombres de los menús, los accesos rápidos de la derecha, las pestañas de la cinta, los botones de cada pestaña y las herramientas de formato.'),
+('Arrastra.','Mantén pulsado el botón izquierdo sobre el control y llévalo hasta otro de su grupo. Suelta cuando veas el contorno de destino. Los controles se intercambian de posición dentro de su zona.'),
+('Organiza la cinta.','Actívala en Vista. Selecciona una pestaña y reordena sus botones. Cambia de pestaña para personalizar otro grupo. Los comandos que dependen del manuscrito pueden ocultarse al abrir otras secciones.'),
+('Comprueba el resultado.','Cambia de capítulo o vuelve a abrir el programa. El orden de los controles permanece guardado.'),
+('Recupera el diseño original.','Pulsa Vista › Restablecer barras superiores y confirma. El cambio solo afecta a la disposición de los controles.')],40,195,515,12)
+tip('Los botones se mueven dentro de su grupo. Por ejemplo, puedes acercar el micrófono al buscador sin cambiar el orden de Archivo o Novela.')
+c.showPage()
+wide(59,'16   /   Publicación','En Archivo › Compilar libro impreso prepara un PDF del interior. Elige los capítulos que quieres incluir y revisa el título y el autor.','Print38','La vista a dos páginas permite comprobar el margen de encuadernación.',[
+('Configura.','Elige A5, A4, 6 × 9 o 5,5 × 8,5 pulgadas. Ajusta fuente, cuerpo, interlineado y márgenes interior y exterior.'),
+('Revisa.','Activa la portadilla y la numeración si las necesitas. Empezar capítulos en página derecha puede añadir páginas en blanco.'),
+('Exporta.','Recorre las páginas y pulsa Exportar PDF. Comprueba el documento final e imprime una prueba a tamaño real antes de encargar ejemplares.')],
+'<b>Alcance.</b> Se unifica el formato del texto. El PDF no incluye cubierta, sangrado, imágenes ni estilos enriquecidos. Consulta las especificaciones de tu imprenta.')
 c.save()

@@ -1,4 +1,4 @@
-TRAMÍNDIGO 3.7.4 · PRIVACIDAD
+TRAMÍNDIGO 3.8.0 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 

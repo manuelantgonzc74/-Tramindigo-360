@@ -1,3 +1,5 @@
+import {printBook as compileBook} from './print38.js'
+import {organize,arrange} from './binder.js'
 import {voiceNotes,recording} from "./voice.js"
 import {planning,validPlan} from './planning'
 import {diffWordsWithSpace} from 'diff'
@@ -172,7 +174,7 @@ let db,
   focus = false;
 const list = () => b.lists[page === 1 ? 0 : page],
   chap = () => b.lists[0][b.index],
-  paint = () => createIcons({ icons }),
+  paint = () => { createIcons({ icons });arrange(db,schedule) },
   clean = (h) =>
     purify.sanitize(h, {
       ALLOWED_ATTR:["style"], ALLOW_DATA_ATTR:false, ALLOW_ARIA_ATTR:false, ALLOWED_TAGS: [
@@ -305,6 +307,7 @@ function render() {
 <nav>${names.map((v, i) => btn(sym[i], v, "page" + i, v)).join("")}</nav>
 <section><small>CAPÍTULOS</small><div class="planTools">${btn("PanelsTopLeft","Pizarra de capítulos","cork")}${btn("FolderPlus","Nueva carpeta","folderAdd")}${btn("Plus","Nuevo capítulo","new")}</div></section>
 <div class="chapters">${planner().rail()}</div>
+<button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${(b.trash?.length||0)+(b.folderBin?.length||0)}</small></button>
 <div class="goal"><section>${ic("Target")} Objetivo de escritura ${btn("Pencil", "Editar objetivo", "goal")}</section><progress max="${b.goal}"></progress><div id="progress"></div></div></aside>
 <main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + (b.index + 1) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
@@ -322,6 +325,7 @@ ${
   $("nav").children[page].className = "active";
   $('.chapters [data-a="chap'+b.index+'"]').className="current"
   planner().mount(page)
+  organize({b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
   paint();
@@ -433,6 +437,13 @@ document.onclick = (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==="print38")return compileBook({b,modal,esc,chapterText})
+  if(a==='reset38'){
+    if(confirm('¿Restablecer la posición de los menús, accesos, cinta y formato?')){
+      delete db.toolbar38;render();schedule()
+    }
+    return
+  }
   if(a==='ribbon37'){
     db.ribbon=!db.ribbon;render();schedule();return
   }
@@ -998,6 +1009,7 @@ function menuBar() {
       ["v3wizard","Creación guiada","NotebookPen"],
       ["rename", "Renombrar novela", "Pencil"],
       ["export", "Exportar", "Download"],
+      ["print38","Compilar libro impreso","BookOpen"],
       ["backup", "Copia de la biblioteca", "Archive"],
       ["import", "Importar novelas", "Upload"],
       ["restore37","Restaurar biblioteca completa","Undo2"],
@@ -1023,6 +1035,7 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      ["reset38","Restablecer barras superiores","Undo2"],
       ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
       ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
       ["all37","Manuscrito continuo","BookOpen"],
@@ -1936,7 +1949,7 @@ function help3(a){
  case 'relations':return relations()
  case 'unlink':if(confirm('¿Quitar este vínculo?')){b.relations.splice(i,1);save();relations()}return
  case 'analytics':return analytics()
- case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.7.4.pdf desde el paquete de instalación.'))
+ case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.8.0.pdf desde el paquete de instalación.'))
  case 'school':return modal('Escuela de escritura',lessons.map(([k,v])=>'<details class="profile"><summary>'+k+'</summary><p>'+v+'</p></details>').join(''))
  case 'terms':case 'changes':case 'privacy':return modal({terms:'Licencia de uso',changes:'Novedades',privacy:'Privacidad'}[key],'<div class="legal">'+esc({terms,changes,privacy}[key])+'</div>')
  case 'feedback':modal('Errores y sugerencias',picker('category','Tipo',['Error','Sugerencia'])+'<p>Explica los pasos, qué esperabas y qué ocurrió. No incluyas manuscritos ni datos privados. Se creará un archivo local para compartir con quien te facilitó la aplicación.</p><textarea required placeholder="Describe lo ocurrido…"></textarea>',()=>download('Informe-Tramindigo.txt','Tramíndigo '+version+' · Windows x64\n'+(pick('category')==='0'?'Error':'Sugerencia')+'\n'+body()));d.querySelector('.primary').textContent='Descargar informe';return
@@ -2121,7 +2134,8 @@ function validCollection(data){
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
  data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
- !!n.lists[0][n.index]&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
+ !!n.lists[0][n.index]&&
+ (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
 }
 async function replaceLibrary(v){
  if(!validCollection(v))return alert('La copia está incompleta.')
@@ -2235,13 +2249,30 @@ function checkUpdates(known){
  else if(updating)out.textContent='Hay una operación en curso. Vuelve a abrir este panel cuando termine.'
 }
 function trashDialog(){
- const trash=b.trash||[]
- modal('Papelera de la novela','<div class="studio">'+(trash.map((t,i)=>'<div>'+esc(names[t.group])+' · '+esc(t.item.title)+'<button type="button" data-restore="'+i+'">Recuperar</button></div>').join('')||'No hay elementos eliminados.')+'</div>')
+ const trash=b.trash||[],bin=b.folderBin||[]
+ const folders=bin.map((t,i)=>'<div>Carpeta · '+esc(t.folder.name)+' ('+t.records.length+') <button type="button" data-bin="'+i+'">Recuperar carpeta</button></div>').join('')
+ const rows=trash.map((t,i)=>'<div>'+esc(names[t.group])+' · '+esc(t.item.title)+'<button type="button" data-restore="'+i+'">Recuperar</button></div>').join('')
+ modal('Papelera de la novela','<div class="studio">'+(folders+rows||'No hay elementos eliminados.')+'</div>')
+ for(const button of d.querySelectorAll('[data-bin]'))button.onclick=()=>{
+   const [t]=bin.splice(+button.dataset.bin,1),active=chap()
+   const list=b.folders??=[]
+   if(list.some(f=>f.id===t.folder.id))t.folder.id=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+   t.folder.folded=false
+   list.splice(t.index,0,t.folder)
+   for(const r of t.records){r.item.folder=t.folder.id;b.lists[0].splice(r.index,0,r.item)}
+   b.index=b.lists[0].indexOf(active)
+   d.close();render();save()
+ }
  for(const button of d.querySelectorAll('[data-restore]'))button.onclick=()=>{
    const [t]=trash.splice(+button.dataset.restore,1)
    const l=b.lists[t.group],idx=Math.min(t.index,l.length)
    l.splice(idx,0,t.item)
-   if(!t.group)b.index=idx
+   if(!t.group){
+     b.index=idx
+     const f=b.folders?.find(v=>v.id===t.item.folder)
+     if(f)f.folded=false
+     else delete t.item.folder
+   }
    if(t.group===2)for(const r of t.links||[])if([r.a,r.z].every(uid=>l.some(x=>x.uid===uid)))(b.relations??=[]).push(r)
    page=t.group;d.close();render();save()
  }

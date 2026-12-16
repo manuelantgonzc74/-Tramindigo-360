@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-const currentRelease = "v3.7.4"
+const currentRelease = "v3.8.0"
 const releaseAPI = "https://api.github.com/repositories/1497259776/releases?per_page=30"
 const releaseBase = "https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/"
 

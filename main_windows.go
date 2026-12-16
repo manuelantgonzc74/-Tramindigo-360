@@ -47,7 +47,7 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.7.4 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.8.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -73,7 +73,7 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.7.4.pdf"))
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.8.0.pdf"))
 			if err != nil {
 				return nil, err
 			}
@@ -120,6 +120,11 @@ func main() {
 	})
 	dll.NewProc("SetWindowSubclass").Call(uintptr(w.Window()), hook, 1, 0)
 	maximizeOnStart(uintptr(w.Window()))
-	w.SetHtml(strings.ReplaceAll(html, "PLUMA_TOKEN", key))
+	page, err := webviewPage(strings.ReplaceAll(html, "PLUMA_TOKEN", key))
+	if err != nil {
+		alert(err.Error())
+		return
+	}
+	w.SetHtml(page)
 	w.Run()
 }
