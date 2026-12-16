@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -69,13 +70,16 @@ func versions() ([]Version, error) {
 }
 func call(action string, payload json.RawMessage) (any, error) {
 	if action == "downloadUpdate" || action == "updateStatus" || action == "updates" {
-		return updateJob(action, payload)
+		return nil, errors.New("Actualizaciones desactivadas en la edición de desarrollo")
 	}
 	if action == "voiceRead" || action == "voiceWrite" || action == "voiceDelete" {
 		return voiceFile(action, payload)
 	}
 	diskMu.Lock()
 	defer diskMu.Unlock()
+	if strings.HasPrefix(action, "project") {
+		return project4(action, payload)
+	}
 	var p struct {
 		ForceBackup bool
 		Library     json.RawMessage
@@ -122,6 +126,7 @@ func call(action string, payload json.RawMessage) (any, error) {
 			return map[string]any{"conflict": true}, nil
 		}
 		var prefs struct {
+			Portable4     bool
 			BackupMinutes int
 			BackupCount   int
 		}
@@ -161,6 +166,9 @@ func call(action string, payload json.RawMessage) (any, error) {
 			for _, v := range list[prefs.BackupCount-1:] {
 				os.Remove(filepath.Join(history, fmt.Sprint(v.Rev, ".json")))
 			}
+		}
+		if prefs.Portable4 && !autoProject(p.Library, prefs.BackupMinutes) {
+			return map[string]any{"rev": diskRev(p.Library), "copyFailed": true}, nil
 		}
 		return map[string]int64{"rev": diskRev(p.Library)}, nil
 	}

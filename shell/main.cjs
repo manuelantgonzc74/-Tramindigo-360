@@ -3,10 +3,12 @@ const path=require('node:path'),fs=require('node:fs'),{spawn}=require('node:chil
 const resources=process.resourcesPath
 const url='tramindigo://local/editor'
 app.setName('Tramíndigo')
-const profile=path.join(app.getPath('appData'),'Tramindigo')
+const profile=path.join(app.getPath('appData'),'Tramindigo4Dev')
 fs.mkdirSync(profile,{recursive:true})
 app.setPath('userData',profile)
 const library=path.join(profile,'Biblioteca')
+let launch=process.argv.slice(1).find(v=>v.toLowerCase().endsWith('.tramindigo'))
+app.on('open-file',(e,file)=>{e.preventDefault();launch=file})
 let win,core,ready=false,closing=false,seq=0
 const pend=new Map()
 protocol.registerSchemesAsPrivileged([{scheme:'tramindigo',privileges:{standard:true,secure:true}}])
@@ -23,7 +25,7 @@ function call(action,data={}){
  })
 }
 async function start(){
- core=spawn(path.join(resources,'biblioteca'),[library],{stdio:['pipe','pipe','inherit']})
+ core=spawn(path.join(resources,'biblioteca'),launch?[library,launch]:[library],{stdio:['pipe','pipe','inherit']})
  const failed=()=>{for(const v of pend.values())v.reject(Error('Almacenamiento local no disponible'));pend.clear()}
  core.on('error',failed);core.on('exit',failed);core.stdin.on('error',failed)
  require('node:readline').createInterface({input:core.stdout}).on('line',line=>{
@@ -37,7 +39,7 @@ async function start(){
     info.isMainFrame && info.requestingUrl===url && info.mediaTypes?.length===1 && info.mediaTypes[0]==='audio'
   callback(!!allowed)
  })
- win=new BrowserWindow({title:'Tramíndigo 3.8.1',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 4.0.0-dev.1',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())
@@ -61,7 +63,7 @@ async function start(){
  })
  win.on('close',e=>{if(ready&&!closing){e.preventDefault();wc.executeJavaScript('window.closePluma()')}})
  win.on('leave-full-screen',()=>wc.executeJavaScript("if(document.querySelector('#app.focus'))document.querySelector('#exitFocus').click()"))
- win.on('closed',()=>{core.stdin.end();app.quit()})
+ win.on('closed',()=>{core.stdin.end(closing?'{"id":0,"action":"sessionEnd"}\n':'');app.quit()})
  await win.loadURL(url)
  win.maximize();win.show()
 }

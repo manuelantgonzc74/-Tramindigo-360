@@ -1,3 +1,5 @@
+> **Rama de desarrollo 4.0.0-dev.1** · [Guía y límites de las pruebas](PRUEBAS-4.md). Usa copias de tus proyectos. La documentación que sigue describe la versión anterior.
+
 [Novedades y guía de actualización de la versión 3.7](PRUEBAS.md)
 
 # Tramíndigo 3.8.1

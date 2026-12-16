@@ -93,7 +93,7 @@ export function organize({b,modal,esc,render,save,folder,entry,chapterText,count
    ['Cambiar título',()=>modal('Cambiar título','<input id="rename38" required maxlength="200" value="'+esc(c.title)+'">',()=>{c.title=document.querySelector('#rename38').value.trim()||c.title})],
    ['Estado y etiqueta',()=>annotate(c)],
    ['Añadir capítulo después',()=>newChapter(f,c)],
-   ['Duplicar capítulo',()=>{const copy=structuredClone(c);copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],
+   ['Duplicar capítulo',()=>{const copy=structuredClone(c);delete copy.id4;copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],
    ['Subir capítulo',()=>step(-1),i===0],['Bajar capítulo',()=>step(1),i===siblings.length-1],
    ['Mover a carpeta…',()=>relocate(c)],
    ['Enviar a la papelera',()=>removeChapter(c)]]

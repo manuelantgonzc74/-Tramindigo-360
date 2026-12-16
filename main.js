@@ -1,3 +1,9 @@
+import {studio,validWorld,universe,writingMode,unmark} from './studio4'
+function workspace4(){
+ return studio({db,b,modal,d,esc,request,save,schedule,render,clean,validCollection,chapterText,flush,canSave:()=>!dirty&&!conflict&&!busy,openBook:(i,j)=>{
+  d.close();db.id=i;b=db.books[i];if(j!=null)b.index=j;page=0;render();schedule()
+ }})
+}
 import {printBook as compileBook} from './print38.js'
 import {organize,arrange,contextMenu} from './binder.js'
 import {voiceNotes,recording} from "./voice.js"
@@ -326,6 +332,8 @@ ${
   $('.chapters [data-a="chap'+b.index+'"]').className="current"
   planner().mount(page)
   bindBinMenu($(".bin38"))
+  const shared=universe(db,b)
+  Object.defineProperty(b,"sharedTerms4",{configurable:true,enumerable:false,get:()=>[String(shared?.words||''),...(shared?.cards||[]).map(c=>c.name+' '+(c.aliases||''))].join(' ').match(/[\p{L}\p{M}]+/gu)||[]})
   organize({b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
@@ -355,6 +363,7 @@ ${
       tick();
       schedule();
     };
+    writingMode($("#text"),db,b,c=>workspace4().card(c))
     stopRuler=mountRuler($("#text"),x,db,save)
     attachReview({editor:$("#text"), book:b, modal, esc, btn, save, request});
     $("#text").onpaste = (e) => {
@@ -438,6 +447,7 @@ document.onclick = (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a.startsWith('studio4-'))return workspace4()[a.slice(8)]()
   if(a==="print38")return compileBook({b,modal,esc,chapterText})
   if(a==='reset38'){
     if(confirm('¿Restablecer la posición de los menús, accesos, cinta y formato?')){
@@ -787,7 +797,7 @@ function schedule() {
   dirty = true;
   message("Guardando…");
   if (timer && !conflict) return;
-  if (!conflict) timer = setTimeout(flush, 850);
+  if (!conflict) timer = setTimeout(flush, Number.isInteger(db.seconds4)?Math.max(1,Math.min(30,db.seconds4))*1000:850);
   else message("Conflicto · Ver opciones", true);
 }
 async function flush() {
@@ -803,6 +813,7 @@ async function flush() {
     revision = result.rev;
     dirty = current !== serial;
     if (dirty) timer = setTimeout(flush, 150);
+    else if(result.copyFailed)message("Texto guardado · Falló la copia de seguridad",true)
     else message("✓ Guardado en el PC");
   } catch (e) {
     conflict = e.message === "409";
@@ -925,10 +936,13 @@ async function start() {
     b = db.books[db.id];
     render();
     await request("ready");
-    setTimeout(autoCheck,12000);setInterval(autoCheck,86400000)
+    // Test builds do not connect to the 3.x release channel.
     if (!stored) schedule();
     else message("✓ Guardado en el PC");
-    if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
+    const info4=await request("projectInfo").catch(()=>null)
+    if(info4?.startup)await workspace4().projects(true)
+    else if(info4?.unclean&&confirm('La sesión anterior se interrumpió. Se ha cargado el último guardado válido. ¿Consultar también el historial?'))await historyList()
+    else if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
     else if(db.tips!==false)planner().toast()
   } catch {
     app.innerHTML = '<div class="rescue"><h1>Biblioteca no disponible</h1><p>Copia la carpeta de datos antes de restaurar. Si el archivo principal está dañado, se conservará el original y se recuperará la última versión legible del historial.</p><button id="folderRecovery">Abrir carpeta</button><button id="repair">Restaurar desde historial</button></div>'
@@ -1006,6 +1020,7 @@ function menuBar() {
   return (
     '<div class="bar">' +
     group("Archivo", [
+      ["studio4-projects","Proyectos .tramindigo","Archive"],
       ["books", "Mis novelas", "BookOpen"],
       ["create", "Nueva novela", "Plus"],
       ["v3wizard","Creación guiada","NotebookPen"],
@@ -1022,6 +1037,10 @@ function menuBar() {
       ["folder", "Abrir carpeta", "Book"],
     ]) +
     group("Novela", [
+      ["studio4-series","Sagas literarias","BookOpen"],
+      ["studio4-world","Universo narrativo","MapPin"],
+      ["studio4-time","Cronología y continuidad","Timer"],
+      ["studio4-history","Versiones y tareas","NotebookPen"],
       ["page0", "Manuscrito", "BookOpen"],
       ["new", "Nuevo capítulo", "Plus"],
       !page&&["edit37","Dividir o unir capítulos","BookOpen"],
@@ -1067,6 +1086,9 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["studio4-review","Informe editorial","SpellCheck"],
+      ["studio4-writing","Estilo del manuscrito","Pencil"],
+      ["studio4-publish","Edición del libro","Book"],
       ["voice373","Notas de voz","Mic"],
       ["assistant", "IA local", "Sparkles"],
       ["find", "Buscar en la novela", "Search", "Ctrl+F"],
@@ -2134,7 +2156,7 @@ function validCollection(data){
  (x.comments==null||Array.isArray(x.comments)&&x.comments.every(v=>typeof v?.quote==='string'&&v.quote&&typeof v.text==='string'&&Number.isInteger(v.offset)))&&
  (x.indents==null||Array.isArray(x.indents)&&x.indents.length===3&&x.indents.every(Number.isFinite))
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
- data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
+ validWorld(data)&&data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
  !!n.lists[0][n.index]&&
  (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
@@ -2180,9 +2202,9 @@ function backupSettings(){
 }
 let installing381=false,updating=false,downloaded='',notice
 const newer=tag=>{
- if(!/^v3\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
+ if(!/^v4\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
  const parts=tag.slice(1).split('.').map(Number)
- return (version.split('.').map((n,i)=>parts[i]-Number(n)).find(n=>n!==0)||0)>0
+ return (version.split("-")[0].split('.').map((n,i)=>parts[i]-Number(n)).find(n=>n!==0)||0)>0
 }
 async function job(action,payload){
  if(updating)throw Error()

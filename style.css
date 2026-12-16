@@ -2689,3 +2689,25 @@ dialog:has(#print38) form{display:block}
 #empty381{justify-self:end;color:#cf475e}
 #empty381:disabled{opacity:.45;cursor:default}
 #install381[hidden]{display:none!important}
+dialog:has(.studio4){width:min(1040px,96vw);max-height:93vh}
+dialog:has(.studio4) form{display:block}
+.studio4{display:grid;gap:12px;overflow-wrap:anywhere}
+.studio4 h3{margin:10px 0 6px;font:600 18px Lora;color:var(--accent)}
+.studio4 .cols4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.studio4 label{display:block;margin:8px 0;font-size:13px}
+.studio4 :is(input:not([type=checkbox]),select,textarea){width:100%;display:block;margin-top:4px}
+.studio4 textarea{min-height:88px;resize:vertical}
+.studio4 button{display:inline-flex;white-space:normal;text-align:left;margin:2px;padding:8px 12px;border-radius:7px;background:var(--soft);color:var(--ink)}
+.studio4 button:is(.primary,:hover){background:var(--solid);color:white}
+.studio4 .nav4{display:flex;flex-wrap:wrap;padding:6px;border-bottom:1px solid var(--edge)}
+.studio4 .list4{max-height:48vh;overflow:auto}
+.studio4 section[hidden]{display:none}
+.studio4 .list4 section{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--edge);padding:6px 0}
+.studio4 .event4{padding:10px 14px;margin:8px 0;border-left:3px solid var(--accent);width:auto;min-height:0}
+#s4msg{color:var(--accent);font-weight:600}
+#s4changes{white-space:pre-wrap;max-height:42vh;overflow:auto;user-select:text;line-height:1.7}
+#s4changes ins{background:#bdf6d2;color:#164935}
+#s4changes del{background:#ffd9dd;color:#70222b}
+#text.styled4 :is(p,div){margin-block:var(--before4) var(--after4)}
+#text.mark4 :is(p,div)::after{content:'¶';opacity:.35}
+@media(max-width:740px){.studio4 .cols4{grid-template-columns:1fr}}

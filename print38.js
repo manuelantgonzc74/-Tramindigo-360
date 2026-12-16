@@ -1,3 +1,4 @@
+import {extras4,clearMarks,roman4} from './edition4'
 // SPDX-License-Identifier: GPL-3.0-only
 import {PDFDocument} from 'pdf-lib'
 import fontkit from '@pdf-lib/fontkit'
@@ -24,11 +25,15 @@ function layout(cfg,chapters,face){
  const {w,h,inside,outside,size,leading}=cfg
  const pages=[],width=w-inside-outside
  const ctx=document.createElement('canvas').getContext('2d')
- let page,y
+ let page,y,prelim=true,offset=0
  function next(blank=false){
   const x=pages.length%2?outside:inside
   page=[];pages.push(page);y=20*mm
-  if(!blank&&(!cfg.front||pages.length>1)&&cfg.numbers)put(String(pages.length),9,h-11*mm,'center')
+  if(!blank&&(!cfg.front||pages.length>1)&&cfg.numbers)put(cfg.roman&&prelim?roman4(pages.length):String(pages.length-offset),9,h-11*mm,'center')
+  if(!blank&&cfg.header&&!prelim){
+   ctx.font='9px '+face
+   if(ctx.measureText(cfg.header).width<=width)put(cfg.header,9,12*mm,'center')
+  }
   function put(text,pt,base,align){
    ctx.font=pt+'px '+face
    const measured=ctx.measureText(text).width
@@ -60,11 +65,40 @@ function layout(cfg,chapters,face){
   next();y=h*.36;block(cfg.title,24,32,true)
   if(cfg.author){y+=20;block(cfg.author,14,21,true)}
  }
- for(const c of chapters){
+ const extra=cfg.extra
+ for(const c of extra.front){
+  next();block(c.title,18,24,true);y+=14
+  c.text.split('\n').forEach(s=>block(s,size,leading))
+ }
+ const toc=[]
+ if(cfg.toc){
+  next();block('Índice',18,30,true)
+  for(const c of chapters){
+   if(y>h-20*mm)next()
+   ctx.font='11px '+face
+   let name=c.title.slice(0,180)
+   while(name.length&&ctx.measureText(name).width>width-48)name=name.slice(0,-1)
+   const x=pages.length%2?inside:outside
+   page.push({text:name+(name===c.title?'':'…'),x,y,pt:11})
+   const num={text:'',x:x+width-32,y,pt:11}
+   page.push(num);toc.push(num);y+=19
+  }
+ }
+ prelim=false
+ for(const [i,c] of chapters.concat(extra.back).entries()){
   if(cfg.right&&pages.length%2)next(true)
+  if(cfg.roman&&i===0)offset=pages.length
+  if(toc[i])toc[i].text=String(pages.length+1-offset)
   next();y=h*.20;block(c.title,19,26,true);y+=18
   const paras=c.text.replace(/\r/g,'').trim().split('\n')
-  paras.forEach((s,i)=>block(s,size,leading,false,i?size*1.35:0))
+  paras.forEach((s,i)=>{
+   if(s.trim()==='[[SALTO]]'){next();return}
+   const line=clearMarks(s)
+   if(y+leading>h-20*mm&&ctx.measureText(line).width>width)next()
+   block(line,size,leading,line==='* * *',i?size*1.35:0)
+  })
+  if(c.notes4){y+=16;block('Notas',size,leading);block(String(c.notes4),9,12)}
+
  }
  return pages
 }
@@ -97,6 +131,9 @@ export function printBook({b,modal,esc,chapterText}){
  <label><input type="checkbox" checked id="front38"> Portadilla</label>
  <label><input type="checkbox" checked id="right38"> Capítulos en página derecha</label>
  <label><input type="checkbox" checked id="num38"> Numerar páginas</label>
+ <label><input type="checkbox" id="toc38"> Índice automático</label>
+ <label><input type="checkbox" id="roman38"> Preliminares en romanos</label>
+ <label>Encabezado<input id="header38" maxlength="40"></label>
  <details open><summary>Capítulos incluidos</summary>${b.lists[0].map((c,i)=>'<label><input type="checkbox" checked data-include="'+i+'"> '+esc(c.title)+'</label>').join('')}</details>
  <small>Interior de texto sin cubierta ni sangrado. Se unifica el formato de los párrafos. Comprueba las medidas de tu imprenta.</small>
  </div>
@@ -142,8 +179,8 @@ export function printBook({b,modal,esc,chapterText}){
    const size=num('pt'),font=q('face').selectedIndex
    const face=await fontFor(font)
    if(id!==token)return
-   cfg={w,h,size,font,leading:size*Number(q('line').value),inside:num('gutter')*mm,outside:num('edge')*mm,front:q('front').checked,right:q('right').checked,numbers:q('num').checked,title:q('book').value.trim()||b.title,author:q('writer').value.trim()}
-   pages=layout(cfg,selected.map(c=>({title:c.title,text:chapterText(c)})),face)
+   cfg={w,h,size,font,extra:extras4(b),header:q('header').value,toc:q('toc').checked,roman:q('roman').checked,leading:size*Number(q('line').value),inside:num('gutter')*mm,outside:num('edge')*mm,front:q('front').checked,right:q('right').checked,numbers:q('num').checked,title:q('book').value.trim()||b.title,author:q('writer').value.trim()}
+   pages=layout(cfg,selected.map(c=>({title:c.title,text:chapterText(c),notes4:c.notes4})),face)
    index=0;draw();exportBtn.disabled=false
   }catch(e){if(id===token)hint.textContent=e.message}
  }

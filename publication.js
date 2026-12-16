@@ -1,3 +1,4 @@
+import {extras4,clearMarks} from './edition4'
 import {indents} from './ruler'
 import {zipSync,strToU8} from 'fflate'
 const xml=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -11,9 +12,18 @@ export function download(name,data,type='text/plain;charset=utf-8'){
 export function publish(book,kind,clean,font){
  const files={}
  const add=(path,content)=>files[path]=strToU8(content)
- const items=book.lists[0].map(c=>{
+ const m=book.edition4||{},extra=extras4(book)
+ const leaf=({title,text})=>({title,body:'<p>'+xml(text).replaceAll('\n','<br>')+'</p>'})
+ const items=[...extra.front.map(leaf),...book.lists[0],...extra.back.map(leaf)].map(c=>{
   const root=document.createElement('div')
   root.innerHTML=clean(c.body)
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+  let node;while((node=walk.nextNode()))node.data=clearMarks(node.data)
+  if(c.notes4){
+   const notes=document.createElement('p')
+   notes.textContent='Notas · '+c.notes4
+   root.append(notes)
+  }
   return {title:xml(c.title),root,indent:indents(c)}
  })
  const title=xml(book.title),author=xml(book.author||'Anónimo')
@@ -23,9 +33,12 @@ export function publish(book,kind,clean,font){
  files.mimetype=[strToU8(type),{level:0}]
  add('META-INF/container.xml','<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
  const html=(name,content)=>'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="es" lang="es"><head><title>'+name+'</title></head><body>'+content+'</body></html>'
+ const cover=typeof m.cover==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(m.cover)
+ if(cover)files['cover.jpg']=Uint8Array.from(atob(m.cover.split(',')[1]),c=>c.charCodeAt(0))
+ const metadata=(m.publisher?'<dc:publisher>'+xml(m.publisher)+'</dc:publisher>':'')+(m.rights?'<dc:rights>'+xml(m.rights)+'</dc:rights>':'')+(m.isbn?'<dc:identifier>urn:isbn:'+xml(m.isbn)+'</dc:identifier>':'')
  const uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
  const all=f=>items.map((c,i)=>f(c,i+1)).join('')
- add('book.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="es"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">tramindigo-'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:creator>'+author+'</dc:creator><dc:language>es</dc:language><meta property="dcterms:modified">'+new Date().toISOString().split('.')[0]+'Z</meta></metadata><manifest><item id="toc" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'+all((c,i)=>'<item id="c'+i+'" href="c'+i+'.xhtml" media-type="application/xhtml+xml"/>')+'</manifest><spine><itemref idref="toc"/>'+all((c,i)=>'<itemref idref="c'+i+'"/>')+'</spine></package>')
+ add('book.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="es"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">tramindigo-'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:creator>'+author+'</dc:creator><dc:language>es</dc:language>'+metadata+'<meta property="dcterms:modified">'+new Date().toISOString().split('.')[0]+'Z</meta></metadata><manifest>'+(cover?'<item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>':'')+'<item id="toc" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'+all((c,i)=>'<item id="c'+i+'" href="c'+i+'.xhtml" media-type="application/xhtml+xml"/>')+'</manifest><spine><itemref idref="toc"/>'+all((c,i)=>'<itemref idref="c'+i+'"/>')+'</spine></package>')
  add('nav.xhtml',html(title,'<h1>'+title+'</h1><p>'+author+'</p><nav epub:type="toc"><h2>Índice</h2><ol>'+all((c,i)=>'<li><a href="c'+i+'.xhtml">'+c.title+'</a></li>')+'</ol></nav>'))
  items.forEach(({root,title,indent:[l,f,r]},i)=>{
  if(l+f+r)root.style.cssText=`margin-left:${l}cm;margin-right:${r}cm;text-indent:${f}cm`

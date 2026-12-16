@@ -48,13 +48,17 @@ func handle(a string, p json.RawMessage) (any, error) {
 	return call(a, p)
 }
 func main() {
-	if len(os.Args) != 2 {
+	if len(os.Args) < 2 {
 		return
 	}
 	root = os.Args[1]
 	if e := migrationBackup(); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		return
+	}
+	sessionStart()
+	if len(os.Args) == 3 {
+		openingPath = os.Args[2]
 	}
 	in := json.NewDecoder(os.Stdin)
 	out := json.NewEncoder(os.Stdout)
@@ -65,6 +69,10 @@ func main() {
 			Data   json.RawMessage
 		}
 		if in.Decode(&msg) != nil {
+			return
+		}
+		if msg.Action == "sessionEnd" {
+			sessionEnd()
 			return
 		}
 		v, e := handle(msg.Action, msg.Data)

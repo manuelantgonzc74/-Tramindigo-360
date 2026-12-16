@@ -220,7 +220,7 @@ const editorial=[
  [/(?<!\p{L})(?:muy|realmente|sumamente|bastante|demasiado)\s+(?:muy|realmente|sumamente|bastante|demasiado)(?!\p{L})/giu,'Se acumulan intensificadores. Considera un adjetivo más preciso.']
 ]
 function lexicon(book){
- const personal=new Set((book.dictionary||[]).map(lower))
+ const personal=new Set([...(book.dictionary||[]),...(book.sharedTerms4||[])].map(lower))
  const names=new Set()
  for(const c of [...book.lists[2],...book.lists[3]])
   for(const t of c.title.match(/\p{Lu}[\p{L}\p{M}]+/gu)||[])names.add(t)

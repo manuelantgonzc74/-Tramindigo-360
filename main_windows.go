@@ -25,7 +25,7 @@ func alert(s string) {
 }
 func main() {
 	runtime.LockOSThread()
-	m, _ := windows.UTF16PtrFromString("Local\\TramíndigoDesktop1")
+	m, _ := windows.UTF16PtrFromString("Local\\TramíndigoDesktop4Dev")
 	lock, e := windows.CreateMutex(nil, false, m)
 	if e != nil {
 		alert("Tramíndigo ya está abierta o no se pudo iniciar.")
@@ -37,17 +37,21 @@ func main() {
 		alert("No se encontró la carpeta de usuario.")
 		return
 	}
-	root = filepath.Join(base, "Tramindigo", "Biblioteca")
+	root = filepath.Join(base, "Tramindigo4Dev", "Biblioteca")
 	if e = migrationBackup(); e != nil {
 		alert("No se pudo crear la copia inicial de seguridad. Comprueba los permisos y el espacio disponible. " + e.Error())
 		return
+	}
+	sessionStart()
+	if len(os.Args) == 2 {
+		openingPath = os.Args[1]
 	}
 	token := make([]byte, 32)
 	if _, e = rand.Read(token); e != nil {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.8.1 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4Dev", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.0.0-dev.1 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -101,6 +105,7 @@ func main() {
 			if _, err := launchVerified(); err != nil {
 				return nil, err
 			}
+			sessionEnd()
 			ready = false
 			w.Dispatch(w.Destroy)
 			return true, nil
@@ -112,6 +117,7 @@ func main() {
 			ready = true
 			return true, nil
 		case "exit":
+			sessionEnd()
 			ready = false
 			w.Dispatch(w.Destroy)
 			return true, nil
