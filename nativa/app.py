@@ -48,7 +48,7 @@ from tools4 import (
     export_book,
 )
 from voice import Voice
-from appearance import Cover, icon, Ruler
+from appearance import Cover, icon, Ruler, Background, PATTERNS
 
 ROOT = Path(__file__).resolve().parent
 RES = ROOT if (ROOT / "icono.png").exists() else ROOT.parent
@@ -68,8 +68,8 @@ def label(text, kind=""):
     return l
 
 
-def panel(parent=None, horizontal=False, margin=8):
-    w = QWidget(parent)
+def panel(parent=None, horizontal=False, margin=8, kind=QWidget):
+    w = kind(parent)
     layout = QHBoxLayout(w) if horizontal else QVBoxLayout(w)
     layout.setContentsMargins(margin, margin, margin, margin)
     return w, layout
@@ -151,6 +151,8 @@ class Main(QMainWindow):
                 ("Capítulo de referencia", "F6", self.reference),
                 ("Concentración", "F8", self.concentration),
                 ("Tema claro u oscuro", "Ctrl+Shift+D", self.toggle),
+                ("Patrón de la barra lateral", "", lambda: self.pattern("sidebar")),
+                ("Fondo del escritorio", "", lambda: self.pattern("desk")),
                 ("Paleta de color", "", self.choose_palette),
                 ("Aumentar texto", "Ctrl++", lambda: self.editor.zoomIn()),
                 ("Reducir texto", "Ctrl+-", lambda: self.editor.zoomOut()),
@@ -183,7 +185,7 @@ class Main(QMainWindow):
         central, root = panel(horizontal=True, margin=0)
         root.setSpacing(0)
         self.setCentralWidget(central)
-        self.sidebar, left = panel(margin=15)
+        self.sidebar, left = panel(margin=15, kind=Background)
         self.sidebar.setObjectName("sidebar")
         self.sidebar.setFixedWidth(258)
         root.addWidget(self.sidebar)
@@ -337,7 +339,7 @@ class Main(QMainWindow):
             ).triggered.connect(lambda checked=False, f=fn: f())
         self.split = QSplitter()
         main.addWidget(self.split, 1)
-        self.desk, desk = panel(margin=20)
+        self.desk, desk = panel(margin=20, kind=Background)
         self.desk.setObjectName("desk")
         self.split.addWidget(self.desk)
         sheet, page = panel(margin=0)
@@ -404,14 +406,24 @@ class Main(QMainWindow):
         main.addWidget(self.foot)
         self.menus()
 
+    def pattern(self, area):
+        i = choose(self, "Elegir fondo", list(PATTERNS))
+        if i >= 0:
+            self.lib.put("pattern_" + area, PATTERNS[i])
+            self.theme()
+
     def theme(self):
-        dark = self.lib.setting("dark") == "1"
+        dark = self.lib.setting("dark", "1") == "1"
         accent = COLORS.get(self.lib.setting("color"), COLORS["Índigo"])
         paper, ink, base, line, tint = (
             ("#252538", "#efeef7", "#151524", "#44425a", "#cabaff")
             if dark
             else ("#ffffff", "#2c2941", "#edecf4", "#dfddec", accent)
         )
+        self.sidebar.configure(
+            self.lib.setting("pattern_sidebar", PATTERNS[0]), "#201f38", True
+        )
+        self.desk.configure(self.lib.setting("pattern_desk", PATTERNS[1]), base, dark)
         self.setStyleSheet(f"""
         QWidget{{background:{base};color:{ink};font-family:'DM Sans','Segoe UI',sans-serif;font-size:14px}}
         QMenuBar,QMenu,QToolBar,QToolButton,QWidget#head,QWidget#head QLabel,QWidget#sheet,QTextEdit,QPlainTextEdit,QLineEdit,QListWidget,QTableWidget,QComboBox,QSpinBox{{background:{paper};color:{ink}}}
@@ -421,8 +433,8 @@ class Main(QMainWindow):
         QMenu::item{{padding:7px 24px}}
         QMenu::item:selected,QMenuBar::item:selected,QPushButton:hover,QToolButton:hover,QPushButton#accent,QListWidget::item:selected{{background:{accent};color:white}}
         QPushButton#record{{background:#b02e53;color:white}}
-        QWidget#sidebar,QWidget#sidebar QWidget{{background:#201f38;color:#f4f2ff;border:none}}
-        QWidget#sidebar QPushButton{{text-align:left;background:#201f38;padding:8px}}
+        QWidget#sidebar,QWidget#sidebar QWidget{{background:transparent;color:#f4f2ff;border:none}}
+        QWidget#sidebar QPushButton{{text-align:left;background:transparent;padding:8px}}
         QWidget#sidebar QPushButton:hover,QWidget#sidebar QComboBox,QWidget#sidebar QListWidget::item:selected{{background:{accent};color:white}}
         QListWidget::item{{padding:10px 6px;border-radius:6px}}
         QLabel#brand{{font: bold 24px 'Lora'}}
@@ -835,7 +847,7 @@ class Main(QMainWindow):
         self.editor.setFocus()
 
     def toggle(self):
-        self.lib.put("dark", int(self.lib.setting("dark") != "1"))
+        self.lib.put("dark", int(self.lib.setting("dark", "1") != "1"))
         self.theme()
 
     def choose_palette(self):
@@ -1058,7 +1070,10 @@ class Main(QMainWindow):
             "Guardar proyecto con notas de voz", "Copia de novela", "tramindigo"
         )
         if path:
-            self.lib.archive(self.bid, path)
+            try:
+                self.lib.archive(self.bid, path)
+            except ValueError as err:
+                QMessageBox.warning(self, "Copia no guardada", str(err))
 
     def restore(self):
         if not self.save():

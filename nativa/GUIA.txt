@@ -8,6 +8,7 @@ Instalación
 En Windows x64 abre el instalador para tu usuario. En Ubuntu 24.04 o posterior usa el instalador de paquetes para abrir el archivo deb. En macOS elige el ZIP según tu procesador y arrastra la app a Aplicaciones. Windows y macOS pueden bloquear los binarios porque carecen de firma de editor verificado. Comprueba el origen y los hashes. No desactives las protecciones del equipo.
 
 Escritura
+De inicio verás el tema oscuro, paleta Índigo, caligrafía lateral y letras detrás de la hoja. En Vista cambia cada fondo o selecciona Sin patrón. Pulsa la portada para recorrer seis ilustraciones y una opción lisa. Tus preferencias se guardan.
 En Mis novelas elige un proyecto. Pulsa + para crear un capítulo y las flechas para cambiar el orden. Pulsa la portada para recorrer las ilustraciones. Usa Vista para cambiar el tema o la paleta. Arrastra los marcadores de la regla para ajustar las sangrías.
 F4 abre la ficha del capítulo. Escribe una sinopsis, indica narrador, carpeta, estado y meta. Ctrl+1 muestra la pizarra. Ctrl+2 abre las fichas con imágenes. F6 permite consultar otro capítulo en paralelo, solo para lectura. F8 activa la concentración y Esc permite salir.
 Usa Sesión para organizar el tiempo de escritura. Revisa las sugerencias ortográficas antes de aceptarlas.

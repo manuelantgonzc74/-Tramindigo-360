@@ -53,6 +53,11 @@ with tempfile.TemporaryDirectory() as temp:
     QTest.qWait(150)
     if "--shots" in sys.argv:
         win.grab().save("Tramindigo-Nativa.png")
+    assert win.sidebar.pattern == "Caligrafía" and win.desk.pattern == "Letras"
+    assert win.lib.setting("dark", "1") == "1"
+    with patch.object(app, "choose", return_value=3):
+        win.pattern("desk")
+    assert win.sidebar.pattern == "Caligrafía" and win.desk.pattern == "Sin patrón"
     win.compare("<p>El faro volvió a encenderse.</p>")
     assert win.other.isReadOnly()
     win.reference()
@@ -148,6 +153,7 @@ with tempfile.TemporaryDirectory() as temp:
     win.editor.insertPlainText("Una pista")
     win.close()
     reopened = app.Main(home)
+    assert reopened.desk.pattern == "Sin patrón"
     assert reopened.editor.toPlainText() == "Una pista"
     reopened.chapters.setCurrentRow(0)
     assert "Mañana" in reopened.editor.toPlainText()

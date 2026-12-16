@@ -113,6 +113,26 @@ class Library:
             self.db.executemany("update chapters set pos=? where id=?", enumerate(ids))
 
     def archive(self, bid, path):
+        with atomic(path) as output:
+            self._write_archive(bid, output)
+            with zipfile.ZipFile(output) as z:
+                self.check_size(output, z)
+
+    @staticmethod
+    def check_size(path, z):
+        entries = z.infolist()
+        if (
+            os.path.getsize(path) > 512 * 1024**2
+            or len(entries) > 5000
+            or len(set(z.namelist())) != len(entries)
+            or sum(i.file_size for i in entries) > 768 * 1024**2
+            or z.getinfo("novela.json").file_size > 64 * 1024**2
+        ):
+            raise ValueError(
+                "La copia supera los límites o contiene entradas repetidas."
+            )
+
+    def _write_archive(self, bid, path):
         with (
             atomic(path) as temp,
             zipfile.ZipFile(temp, "w", zipfile.ZIP_DEFLATED) as z,
@@ -146,6 +166,12 @@ class Library:
                     z.writestr(name, card["photo"])
                     card["photo"] = name
                 item["cards"].append(card)
+            if any(
+                len(c["body"]) > 8000000
+                or any(len(v["body"]) > 8000000 for v in c["versions"])
+                for c in item["chapters"]
+            ):
+                raise ValueError("Capítulo demasiado extenso")
             z.writestr("novela.json", json.dumps(item, ensure_ascii=False))
 
     def restore(self, path, normalize):
@@ -154,13 +180,7 @@ class Library:
         with self.db:
             if zipfile.is_zipfile(path):
                 with zipfile.ZipFile(path) as z:
-                    if (
-                        len(z.infolist()) > 5000
-                        or sum(i.file_size for i in z.infolist()) > 768 * 1024**2
-                    ):
-                        raise ValueError()
-                    if z.getinfo("novela.json").file_size > 64 * 1024**2:
-                        raise ValueError()
+                    self.check_size(path, z)
                     item = json.loads(z.read("novela.json"))
                     if item.get("format") != "tramindigo-qt-1":
                         raise ValueError()
@@ -217,6 +237,14 @@ class Library:
             "insert into books(title,goal) values (?,?)",
             (string(b["title"]) + " (copia)", goal(b["goal"])),
         ).lastrowid
+        used = set()
+
+        def attachment(name, limit):
+            if z is None or name in used or z.getinfo(name).file_size > limit:
+                raise ValueError("Adjunto no válido")
+            used.add(name)
+            return z.read(name)
+
         for i, c in enumerate(b["chapters"]):
             stage = c.get("stage", "Idea")
             if stage not in STATES:
@@ -237,9 +265,7 @@ class Library:
                 ),
             ).lastrowid
             for v in c.get("voices", []):
-                if z.getinfo(v["file"]).file_size > 120000000:
-                    raise ValueError()
-                raw = z.read(v["file"])
+                raw = attachment(v["file"], 120000000)
                 check_audio(raw)
                 self.db.execute(
                     "insert into voices(chapter,title,stamp,audio) values (?,?,?,?)",
@@ -255,9 +281,7 @@ class Library:
                 raise ValueError()
             photo = None
             if card.get("photo"):
-                if z.getinfo(card["photo"]).file_size > 6_000_000:
-                    raise ValueError()
-                photo = z.read(card["photo"])
+                photo = attachment(card["photo"], 6000000)
             self.db.execute(
                 "insert into cards(book,kind,title,body,photo) values (?,?,?,?,?)",
                 (bid, card["kind"], string(card["title"]), string(card["body"]), photo),

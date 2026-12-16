@@ -47,7 +47,7 @@ class Cover(QWidget):
 
     def mousePressEvent(self, event):
         key = "cover" + str(self.win.bid)
-        self.win.lib.put(key, (int(self.win.lib.setting(key, "0")) + 1) % 6)
+        self.win.lib.put(key, (int(self.win.lib.setting(key, "0")) + 1) % 7)
         self.select()
 
     def paintEvent(self, event):
@@ -57,7 +57,10 @@ class Cover(QWidget):
         path = QPainterPath()
         path.addRoundedRect(QRectF(self.rect()), 12, 12)
         p.setClipPath(path)
-        p.drawPixmap(self.rect(), self.picture)
+        if self.picture.isNull():
+            p.fillRect(self.rect(), QColor("#353253"))
+        else:
+            p.drawPixmap(self.rect(), self.picture)
         grad = QLinearGradient(0, 28, 0, 110)
         grad.setColorAt(0, QColor(10, 10, 38, 0))
         grad.setColorAt(1, QColor(10, 10, 38, 245))
@@ -165,3 +168,57 @@ class Ruler(QWidget):
         f.setRightMargin(0)
         f.setTextIndent(0)
         cur.setBlockFormat(f)
+
+
+PATTERNS = ("Caligrafía", "Letras", "Constelación de puntos", "Sin patrón")
+
+
+class Background(QWidget):
+    def configure(self, pattern, base, dark):
+        self.pattern = pattern
+        self.tile = QPixmap(300, 204)
+        self.tile.fill(QColor(base))
+        p = QPainter(self.tile)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QColor("#dbd5ff" if dark else "#453779"))
+        p.setOpacity(0.12 if self.objectName() == "sidebar" else 0.18)
+        if pattern == PATTERNS[0]:
+            font = QFont("Lora", 12)
+            font.setItalic(True)
+            p.setFont(font)
+            for x, y, s in [
+                (9, 53, "Érase una vez…"),
+                (156, 95, "tinta y papel"),
+                (22, 158, "Capítulo"),
+                (175, 191, "entre líneas"),
+            ]:
+                p.save()
+                p.translate(x, y)
+                p.rotate(-13)
+                p.drawText(0, 0, s)
+                p.drawLine(0, 6, p.fontMetrics().horizontalAdvance(s), 9)
+                p.restore()
+        elif pattern == PATTERNS[1]:
+            for x, y, s, size in [
+                (7, 58, "Aa", 32),
+                (123, 35, "Ñ", 18),
+                (212, 80, "&", 44),
+                (16, 155, "¿?", 24),
+                (97, 131, "é", 35),
+                (165, 184, "« »", 23),
+                (265, 158, "Z", 21),
+            ]:
+                p.setFont(QFont("Lora", size))
+                p.drawText(x, y, s)
+        elif pattern == PATTERNS[2]:
+            for x in range(6, 300, 12):
+                for y in range(6, 204, 12):
+                    p.drawPoint(x, y)
+        p.end()
+        self.update()
+
+    def paintEvent(self, event):
+        if hasattr(self, "tile"):
+            p = QPainter(self)
+            p.drawTiledPixmap(self.rect(), self.tile)
+            p.end()
