@@ -1,0 +1,23 @@
+TRAMÍNDIGO 4 · ALFA 1
+Manuel Antonio González Cabrera · tramindigo.com
+
+Antes de empezar
+Conserva la versión 3.7.2 y una copia independiente de cada novela. Esta edición experimental guarda la biblioteca local por separado. Prueba la importación de JSON de la edición anterior con una copia y comprueba cada capítulo. La migración es parcial y puede perder formatos, adjuntos y ajustes. No guardes encima del original.
+
+Instalación
+En Windows x64 abre el instalador para tu usuario. En Ubuntu 24.04 o posterior usa el instalador de paquetes para abrir el archivo deb. En macOS elige el ZIP según tu procesador y arrastra la app a Aplicaciones. Windows y macOS pueden bloquear los binarios porque carecen de firma de editor verificado. Comprueba el origen y los hashes. No desactives las protecciones del equipo.
+
+Escritura
+En Mis novelas elige un proyecto. Pulsa + para crear un capítulo y las flechas para cambiar el orden. Pulsa la portada para recorrer las ilustraciones. Usa Vista para cambiar el tema o la paleta. Arrastra los marcadores de la regla para ajustar las sangrías.
+F4 abre la ficha del capítulo. Escribe una sinopsis, indica narrador, carpeta, estado y meta. Ctrl+1 muestra la pizarra. Ctrl+2 abre las fichas con imágenes. F6 permite consultar otro capítulo en paralelo, solo para lectura. F8 activa la concentración y Esc permite salir.
+Usa Sesión para organizar el tiempo de escritura. Revisa las sugerencias ortográficas antes de aceptarlas.
+
+Notas de voz
+Abre el capítulo y pulsa Notas de voz o Ctrl+Mayús+V. Autoriza el micrófono del sistema, indica un título y comienza a grabar. Comprueba el nivel y pulsa detener para guardar. Máximo 10 minutos por toma. Reproduce la nota y expórtala como WAV para compartirla. Si no se registra audio, revisa el dispositivo de entrada predeterminado y los permisos de privacidad. Las grabaciones ocupan espacio y forman parte de las copias de la novela. Obtén permiso de quienes grabes.
+
+Conservación
+Comprueba el indicador de guardado y crea copias .tramindigo desde Archivo. Guárdalas en otro disco y verifica la restauración antes de cambiar de equipo. Los documentos exportados sirven para leer o compartir el manuscrito. No sustituyen la copia del proyecto. Los datos locales y las copias no están cifrados. En Windows la biblioteca está en %LOCALAPPDATA%\Tramindigo-Nativa-Alfa. Cierra la aplicación antes de copiar su carpeta.
+
+GPL v3 · Código y dependencias
+https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.0.0-alpha.1/nativa
+Qt 6 y PySide6, python-docx, lxml, pyspellchecker, Lucide, Python y PyInstaller. Consulta LICENSE, Licencias.txt y los avisos incluidos en el paquete.

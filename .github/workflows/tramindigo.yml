@@ -1,56 +1,116 @@
-name: Tramíndigo Qt · Windows 11 · Pruebas
-on:
-  workflow_dispatch:
+name: Tramíndigo Qt
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  qt:
-    runs-on: windows-2025
-    timeout-minutes: 24
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Editor y dependencias Qt
-        shell: bash
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0 libpulse0
+      - name: Dependencies
         run: |
-          npm ci
-          npm run build
-          python -m pip install PySide6==6.10.2 pyinstaller==6.19.0
-      - name: Compilar y probar la biblioteca aislada
-        shell: bash
+          python -m pip install -r nativa/requirements.txt
+          node nativa/keys.mjs
+      - name: Qt integration
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python nativa/test4.py
+      - name: Bundle
         run: |
-          go test -tags qt -buildvcs=false ./...
-          go build -tags qt -trimpath -buildvcs=false -ldflags='-H windowsgui -s -w' -o qt/biblioteca.exe .
-          node testKeys372.mjs
-      - name: Probar edición nativa, borradores, archivos y recuperación
-        timeout-minutes: 4
-        run: python qt/test_app.py
-      - name: Empaquetar ventana y motor de Qt
-        shell: bash
+          icon=()
+          if [[ "$RUNNER_OS" == Windows ]]; then icon=(--icon pluma.ico); fi
+          if [[ "$RUNNER_OS" == macOS ]]; then icon=(--icon icono.png --osx-bundle-identifier com.tramindigo.nativealpha); python -m pip install pillow; fi
+          python -m PyInstaller --windowed --onedir --name Tramindigo --distpath bundle "${icon[@]}" \
+            --add-data nativa/art:art --add-data nativa/keys:keys --add-data nativa/GUIA.txt:. \
+            --add-data icono.png:. --add-data manual/DM.ttf:manual --add-data manual/Lora.ttf:manual \
+            --add-data ambient:ambient --add-data LICENSE:. --add-data Licencias.txt:. \
+            --collect-data spellchecker --copy-metadata pyspellchecker --copy-metadata python-docx \
+            --hidden-import PySide6.QtSvg --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.QtWebEngineWidgets \
+            --exclude-module PySide6.QtWebEngineQuick --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick nativa/app.py
+          mkdir out
+      - if: runner.os == 'macOS'
         run: |
-          python -m PyInstaller --clean --noconfirm --windowed --onedir --name Tramindigo-Qt --icon pluma.ico --distpath bundle --add-data "qt/bridge.js:." --add-data "icono.png:." --add-data "Manual-Tramindigo-3.7.0.pdf:." --add-binary "qt/biblioteca.exe:." qt/tramindigo.py
-          cd bundle/Tramindigo-Qt
-          cp ../../qt/LEEME.txt ../../LICENSE ../../Licencias.txt ../../Privacidad.txt .
-          cp -r ../../diccionario Diccionario
-          test -s Tramindigo-Qt.exe
-          test -s _internal/biblioteca.exe
-          test -s _internal/Manual-Tramindigo-3.7.0.pdf
-          find _internal -name QtWebEngineProcess.exe | grep QtWebEngineProcess
-          sha256sum Tramindigo-Qt.exe _internal/biblioteca.exe _internal/Manual-Tramindigo-3.7.0.pdf > SHA256SUMS.txt
+          app=bundle/Tramindigo.app
+          /usr/libexec/PlistBuddy -c 'Add :NSMicrophoneUsageDescription string Permite grabar notas de voz en los capítulos de tu novela.' "$app/Contents/Info.plist"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep "$app"
+          QT_QPA_PLATFORM=offscreen "$app/Contents/MacOS/Tramindigo" --self-test
+          ditto -c -k --keepParent "$app" "out/Tramindigo-4.0.0-alpha.1-macOS-$(uname -m).zip"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $p = Start-Process bundle\Tramindigo\Tramindigo.exe -ArgumentList '--self-test' -PassThru
+          if (!$p.WaitForExit(60000) -or $p.ExitCode -ne 0) { throw 'Startup failed' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" nativa\windows.iss
+      - if: runner.os == 'Linux'
+        run: |
+          QT_QPA_PLATFORM=offscreen timeout 60 bundle/Tramindigo/Tramindigo --self-test
+          mkdir -p pkg/{DEBIAN,opt,usr/share/applications}
+          mv bundle/Tramindigo pkg/opt/tramindigo-native
+          cp icono.png pkg/opt/tramindigo-native/
+          cat > pkg/DEBIAN/control <<END
+          Package: tramindigo-native-alpha
+          Version: 4.0.0~alpha1-1
+          Architecture: amd64
+          Maintainer: Manuel Antonio González Cabrera <manuelantgonzc74@users.noreply.github.com>
+          Depends: libc6 (>= 2.39), libegl1, libgl1, libxcb-cursor0, libxkbcommon-x11-0, libpulse0, libxcb-icccm4, libxcb-keysyms1, libxcb-shape0, libfontconfig1, libdbus-1-3, libxcb-xinerama0, libxcb-randr0, libxcb-render-util0
+          Description: Tramindigo Qt - Editor de novelas
+          END
+          cat > pkg/usr/share/applications/tramindigo-native.desktop <<END
+          [Desktop Entry]
+          Type=Application
+          Name=Tramíndigo Qt Alfa
+          Exec=/opt/tramindigo-native/Tramindigo
+          Icon=/opt/tramindigo-native/icono.png
+          Categories=Office;WordProcessor;
+          END
+          dpkg-deb --root-owner-group -Zgzip --build pkg out/Tramindigo-4.0.0-alpha.1-Ubuntu-amd64.deb
       - uses: actions/upload-artifact@v4
         with:
-          path: bundle/Tramindigo-Qt/
-          name: Tramindigo-Qt6-Prueba-Windows11-x64
-          retention-days: 14
+          name: ${{ matrix.os }}
+          path: out/*
           if-no-files-found: error
+          compression-level: 0
+  draft:
+    needs: build
+    if: github.repository == 'manuelantgonzc74/-Tramindigo-360' && github.ref == 'refs/heads/nativa/4.0.0-alpha.1'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd packages
+          test "$(ls Tramindigo-* | wc -l)" -eq 4
+          cp ../nativa/GUIA.txt .
+          sha256sum Tramindigo-* GUIA.txt > SHA256SUMS.txt
+          gh release create v4.0.0-alpha.1 --draft --prerelease --target "$GITHUB_SHA" --title 'Tramíndigo 4.0.0 Alfa 1 · Qt nativa y notas de voz' --notes-file ../nativa/RELEASE.md ./*
