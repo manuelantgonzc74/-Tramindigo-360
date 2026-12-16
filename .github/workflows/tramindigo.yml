@@ -18,32 +18,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - shell: pwsh
-        run: |
-          $exe="$env:RUNNER_TEMP\webview.exe"
-          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $exe
-          if ((Get-AuthenticodeSignature $exe).Status -ne "Valid") { throw "Invalid signature" }
-          Start-Process $exe -ArgumentList "/silent","/install" -Wait
-          Get-ChildItem "C:\Program Files (x86)\Microsoft\EdgeWebView\Application" -ErrorAction Continue
-          exit 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
       - shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -eo pipefail
-          file=Tramindigo-4.0.1-1-Ubuntu-amd64.deb
-          if [[ "$RUNNER_OS" == Windows ]]; then file=Tramindigo-4.0.1-Windows11.zip; fi
-          gh release download v4.0.1 -p "$file" -p SHA256SUMS.txt
-          grep -F "$file" SHA256SUMS.txt | sha256sum -c -
           npm ci --ignore-scripts
-          if [[ "$RUNNER_OS" == Windows ]];then
-            7z e "$file" '*.exe' -y
-            7z x Instalar-Tramindigo-4.0.1.exe -obin -y
-            node webshots.mjs
-          else
-            dpkg-deb -x "$file" bin
-            xvfb-run -a -s "-screen 0 1600x1000x24" node webshots.mjs
-          fi
+          npm run build
+          TRAM_PAGE_TEST=win38.html go test -buildvcs=false -run TestWebviewPage .
+          node webshots.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

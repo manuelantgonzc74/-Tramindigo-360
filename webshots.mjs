@@ -13,15 +13,11 @@ fs.mkdirSync(dir,{recursive:true})
 let app,p,child
 try{
 if(win){
- child=spawn(process.cwd()+'/bin/Tramindigo.exe',[],{env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1'}})
- iwin: for(let i=0;i<50;i++){
- await new Promise(r=>setTimeout(r,500))
- try{if((await fetch('http://127.0.0.1:9222/json/list').then(r=>r.json())).some(x=>x.type==='page'))break}catch{}
- }
- console.log("status",child.exitCode);execFileSync("powershell",["-Command","Get-Process Tramindigo,msedgewebview2 -ErrorAction SilentlyContinue | Select ProcessName,MainWindowTitle;exit 0"],{stdio:"inherit"})
- app=await chromium.connectOverCDP('http://127.0.0.1:9222')
- p=app.contexts()[0].pages()[0]
- await p.setViewportSize({width:1340,height:838})
+ app=await chromium.launch({channel:'msedge'})
+ p=await app.newPage({viewport:{width:1340,height:838}})
+ await p.exposeFunction('plumaAPI',(_,a,v)=>a==='load'?{rev:0,content:JSON.stringify(db)}:a==='save'?{rev:v.rev+1}:true)
+ await p.route('http://localhost:3000/test',r=>r.fulfill({path:'win38.html',contentType:'text/html'}))
+ await p.goto('http://localhost:3000/test')
 }else{
  app=await _electron.launch({executablePath:process.cwd()+'/bin/opt/tramindigo4/electron',timeout:35000})
  p=await app.firstWindow()
