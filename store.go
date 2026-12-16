@@ -68,6 +68,12 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	if action == "downloadUpdate" || action == "updateStatus" || action == "updates" {
+		return updateJob(action, payload)
+	}
+	if action == "voiceRead" || action == "voiceWrite" || action == "voiceDelete" {
+		return voiceFile(action, payload)
+	}
 	diskMu.Lock()
 	defer diskMu.Unlock()
 	var p struct {

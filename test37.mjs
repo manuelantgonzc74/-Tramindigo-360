@@ -17,7 +17,7 @@ await p.exposeFunction('plumaAPI',(_,a,v)=>{
   if(conflict||rev!==v.rev)return {conflict:true}
   db=v.library;return {rev:++rev}
  }
- if(a==='updates')return 'v3.7.2'
+ if(a==='updates')return 'v3.7.3'
  return true
 })
 const menu=async (name,key)=>{
@@ -103,7 +103,7 @@ await menu('Archivo','settings37')
 await p.fill('#minutes37','5');await p.click('dialog .primary')
 await save();assert.equal(db.backupMinutes,5)
 await menu('Ayuda','updates37')
-await p.click('#check37');await p.waitForSelector('#answer37:has-text("v3.7.2")');assert.match(await p.innerText('#answer37'),/No se detectó/);await p.keyboard.press('Escape')
+await p.click('#check37');await p.waitForSelector('#answer37:has-text("v3.7.3")');assert.match(await p.innerText('#answer37'),/No se detectó/);await p.keyboard.press('Escape')
 const chooser=p.waitForEvent('filechooser')
 await menu('Archivo','restore37')
 await (await chooser).setFiles({name:'copia.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...example,palette:'forest'}))})

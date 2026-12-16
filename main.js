@@ -1,3 +1,4 @@
+import {voiceNotes,recording} from "./voice.js"
 import {planning,validPlan} from './planning'
 import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
@@ -34,7 +35,7 @@ import {
   Users,
   MapPin,
   StickyNote,
-  Info, Volume2, Headphones, Palette,
+  Info, Volume2, Headphones, Palette, Mic,
   ChevronsUpDown,
   Plus,
   FileText,
@@ -74,7 +75,7 @@ const icons = {
   Users,
   MapPin,
   StickyNote,
-  Info, Volume2, Headphones, Palette,
+  Info, Volume2, Headphones, Palette, Mic,
   ChevronsUpDown,
   Plus,
   FileText,
@@ -438,6 +439,7 @@ document.onclick = (e) => {
   if(a.startsWith('tab37')){
     ribbonIndex=Number(a.slice(5));$('.ribbon37').outerHTML=ribbon();paint();return
   }
+  if(a==="voice373")return voiceNotes({book:b,chapter:chap(),modal,request,save,esc})
   if(a==='cork')return planner().cork()
   if(a==='folderAdd')return planner().folder()
   if(a==='mind')return planner().mind()
@@ -736,6 +738,8 @@ async function request(action, payload = {}) {
   return window.plumaAPI("PLUMA_TOKEN", action, payload);
 }
 window.closePluma = async () => {
+  if(updating&&!confirm("Hay una consulta o descarga en curso. ¿Salir y cancelarla?"))return
+  if(recording()){alert("Detén y guarda la grabación antes de salir.");return}
   if (busy) {
     setTimeout(window.closePluma, 100);
     return;
@@ -908,6 +912,7 @@ async function start() {
     b = db.books[db.id];
     render();
     await request("ready");
+    setTimeout(autoCheck,12000);setInterval(autoCheck,86400000)
     if (!stored) schedule();
     else message("✓ Guardado en el PC");
     if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
@@ -1047,6 +1052,7 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["voice373","Notas de voz","Mic"],
       ["assistant", "IA local", "Sparkles"],
       ["find", "Buscar en la novela", "Search", "Ctrl+F"],
       ["replace37","Buscar y reemplazar","Search"],
@@ -1073,7 +1079,7 @@ function menuBar() {
       ["updates37","Buscar actualizaciones","Info"],["about", "Acerca de Tramíndigo", "Info", "F1"]]) +
     '<div class="space"></div><button class="aiLaunch" data-a="assistant">' +
     ic("Sparkles") +
-    ' IA local</button>' + btn("Headphones","Ambientes de escritura · Ctrl + Mayús + M","ambience") + '<button data-a="timer"  id="clock"></button>' +
+    ' IA local</button>' + btn("Mic","Notas de voz","voice373") + btn("Headphones","Ambientes de escritura · Ctrl + Mayús + M","ambience") + '<button data-a="timer"  id="clock"></button>' +
     btn("Search", "Buscar en la novela", "find") +
     btn(
       db.dark ? "Sun" : "Moon",
@@ -2032,6 +2038,7 @@ function applyColors(tone,key){
  const root=document.documentElement,dark=tone==='black'||tone==='night'
  const [id,,solid,light,rail]=pigments.find(v=>v[0]===key)||pigments[0]
  root.classList.toggle('night',dark)
+ request("titleTheme",{dark}).catch(()=>{})
  root.classList.toggle('warm',tone==='warm')
  root.dataset.tone=tone
  root.dataset.palette=id
@@ -2155,19 +2162,77 @@ function backupSettings(){
  db.backupMinutes=+pick('minutes37');db.backupCount=+pick('count37')
  })
 }
-function checkUpdates(){
- modal('Actualizaciones','<p>Esta consulta opcional contacta con GitHub. No envía manuscritos ni instala archivos.</p><button type="button" id="check37">Consultar ahora</button><p id="answer37"></p>')
- const out=$('#answer37')
- $('#check37').onclick=async()=>{
- out.textContent='Consultando…'
- try{const v=await request('updates')
- const parts=String(v).match(/^v?(\d+)\.(\d+)\.(\d+)/)
- if(!parts)throw Error()
- const here=version.split('-')[0].split('.').map(Number)
- const delta=here.map((n,i)=>Number(parts[i+1])-n).find(n=>n!==0)||0
- out.textContent='Versión instalada: '+version+'. Publicación: '+v+'. '+(delta>0||(delta===0&&version.includes('-')&&!v.includes('-'))?'Hay una actualización en tramindigo.com.':'No se detectó una versión posterior.')
- }catch{out.textContent='No se pudo consultar GitHub. Comprueba tu conexión.'}
+let updating=false,downloaded='',notice
+const newer=tag=>{
+ if(!/^v3\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
+ const parts=tag.slice(1).split('.').map(Number)
+ return (version.split('.').map((n,i)=>parts[i]-Number(n)).find(n=>n!==0)||0)>0
+}
+async function job(action,payload){
+ if(updating)throw Error()
+ updating=true
+ try{
+  const initial=await request(action,payload)
+  if(typeof initial==='string')return initial
+  if(initial!==true)throw Error()
+  for(let i=0;i<2000;i++){
+   await new Promise(resolve=>setTimeout(resolve,500))
+   const result=await request('updateStatus')
+   if(typeof result!=='string')throw Error()
+   if(result)return result
+  }
+  throw Error()
+ }finally{updating=false}
+}
+async function autoCheck(){
+ if(db.auto373===false||updating||downloaded)return
+ try{
+  const tag=await job('updates')
+  if(!newer(tag)||db.auto373===false)return
+  notice?.remove()
+  notice=document.createElement('div')
+  notice.style.cssText='position:fixed;right:20px;bottom:55px;z-index:3000;background:var(--solid);color:white;padding:14px;border-radius:10px;max-width:320px;box-shadow:0 4px 22px #0003'
+  notice.setAttribute('role','status')
+  notice.innerHTML='<b>Te recomendamos actualizar a '+esc(tag)+'</b><div><button>Ver actualización</button><button>Más tarde</button></div>'
+  notice.querySelector('button').onclick=()=>{notice.remove();checkUpdates(tag)}
+  notice.querySelector('button:last-child').onclick=()=>notice.remove()
+  document.body.append(notice)
+ }catch{}
+}
+function checkUpdates(known){
+ notice?.remove()
+ modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
+ const out=$('#answer37'),check=$('#check37'),get=$('#download373'),folder=$('#folder373'),auto=$('#auto373')
+ auto.checked=db.auto373!==false
+ auto.onchange=()=>{db.auto373=auto.checked;schedule()}
+ folder.onclick=()=>request('updateFolder').catch(()=>out.textContent='Abre Biblioteca/Actualizaciones desde la carpeta de novelas.')
+ function done(){
+  out.textContent='Descarga verificada · '+downloaded+'. Guarda tu novela y cierra Tramíndigo. Abre el paquete en Biblioteca/Actualizaciones. Si es ZIP, extráelo antes de instalar.'
+  folder.hidden=false;get.hidden=true
  }
+ function show(tag){
+  out.textContent='Publicación · '+tag+'. '+(newer(tag)?'Te recomendamos actualizar.':'No se detectó una versión posterior.')
+  get.hidden=!newer(tag)
+  get.onclick=async()=>{
+   check.disabled=get.disabled=true
+   out.textContent='Descargando y verificando SHA-256… Puedes seguir escribiendo.'
+   try{
+    downloaded=await job('downloadUpdate',{tag})
+    done()
+   }catch{out.textContent='No se pudo descargar o verificar el paquete. Comprueba tu conexión y el espacio disponible.'}
+   finally{check.disabled=get.disabled=false}
+  }
+ }
+ check.onclick=async()=>{
+  check.disabled=true;get.hidden=folder.hidden=true
+  out.textContent='Consultando…'
+  try{show(await job('updates'))}
+  catch{out.textContent='No se pudo consultar GitHub. Comprueba la conexión o espera a que termine la operación actual.'}
+  finally{check.disabled=false}
+ }
+ if(downloaded)done()
+ else if(known)show(known)
+ else if(updating)out.textContent='Hay una operación en curso. Vuelve a abrir este panel cuando termine.'
 }
 function trashDialog(){
  const trash=b.trash||[]

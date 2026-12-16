@@ -32,8 +32,12 @@ async function start(){
  })
  const page=await call('page')
  protocol.handle('tramindigo',req=>req.url===url?new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8',"Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'"}}):new Response('',{status:404}))
- session.defaultSession.setPermissionRequestHandler((wc,permission,callback)=>callback(false))
- win=new BrowserWindow({title:'Tramíndigo 3.7.2',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ session.defaultSession.setPermissionRequestHandler((sender,permission,callback,info)=>{
+  const allowed=permission==='media' && sender===win?.webContents && sender.getURL()===url &&
+    info.isMainFrame && info.requestingUrl===url && info.mediaTypes?.length===1 && info.mediaTypes[0]==='audio'
+  callback(!!allowed)
+ })
+ win=new BrowserWindow({title:'Tramíndigo 3.7.3',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())
@@ -43,6 +47,9 @@ async function start(){
  ipcMain.handle('tramindigo',async(e,a,p)=>{
  if(e.sender!==wc||e.senderFrame!==wc.mainFrame||e.senderFrame.url!==url)throw Error('Acceso denegado')
  switch(a){
+ case 'voiceBackend':return 'electron'
+ case 'titleTheme':require('electron').nativeTheme.themeSource=p.dark?'dark':'light';win.setBackgroundColor(p.dark?'#242435':'#ffffff');return true
+ case 'updateFolder':return shell.openPath(path.join(library,'Actualizaciones'))
  case 'folder':return shell.openPath(library)
  case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-3.7.0.pdf')))throw Error('Manual');return true
  case 'fullscreen':win.setFullScreen(!!p.on);return true

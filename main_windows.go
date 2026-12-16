@@ -47,7 +47,7 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.7.2 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.7.3 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -60,6 +60,12 @@ func main() {
 			return nil, errors.New("Acceso denegado")
 		}
 		switch action {
+		case "voiceBackend":
+			return "windows", nil
+		case "titleTheme":
+			return titleTheme(uintptr(w.Window()), payload)
+		case "voiceStart", "voiceStop", "voiceCancel":
+			return microphone(action)
 		case "repair":
 			return true, repairLibrary()
 		case "manual":
@@ -88,8 +94,8 @@ func main() {
 			return assistant(action, payload)
 		case "legacy":
 			return "", nil
-		case "updates":
-			return latestVersion()
+		case "updateFolder":
+			return nil, exec.Command(filepath.Join(os.Getenv("WINDIR"), "explorer.exe"), filepath.Join(root, "Actualizaciones")).Start()
 		case "folder":
 			return nil, exec.Command(filepath.Join(os.Getenv("WINDIR"), "explorer.exe"), root).Start()
 		case "ready":

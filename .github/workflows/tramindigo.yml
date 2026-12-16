@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15-intel]
+        os: [ubuntu-24.04, windows-2025, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -66,6 +66,7 @@ jobs:
           node testR5.mjs
           node test36.mjs
           node test37.mjs
+          node test373.mjs
           node testPlanning.mjs
       - name: Empaquetar Linux y macOS
         if: runner.os != 'Windows'
@@ -86,3 +87,35 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+  draft:
+    if: github.ref == 'refs/heads/release/3.7.3' && github.repository_id == '1497259776'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir verified
+          for folder in packages/*; do
+            (cd "$folder"; sha256sum -c SHA256SUMS.txt)
+            find "$folder" -type f \( -name '*.zip' -o -name '*.deb' \) -exec cp {} verified/ \;
+          done
+          cd verified
+          test "$(ls Tramindigo-* | wc -l)" -eq 4
+          unzip -tq *Windows11.zip
+          unzip -tq *macOS-arm64.zip
+          unzip -tq *macOS-x64.zip
+          dpkg-deb --info *.deb
+          cp ../Manual-Tramindigo-3.7.0.pdf ../Guia-3.7.3.md .
+          sha256sum * > SHA256SUMS.txt
+          gh release create v3.7.3 --draft --prerelease --target "$GITHUB_SHA" --title 'Tramíndigo 3.7.3 · Notas de voz y actualizaciones desde GitHub' --notes-file Guia-3.7.3.md ./*

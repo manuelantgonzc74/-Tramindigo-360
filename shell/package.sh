@@ -11,7 +11,7 @@ ln -s /opt/tramindigo/electron "$d/usr/bin/tramindigo"
 convert linux/resources/icon.png -resize 512x512 "$d/usr/share/icons/hicolor/512x512/apps/tramindigo.png"
 cat > "$d/DEBIAN/control" <<'DOC'
 Package: tramindigo
-Version: 3.7.2-1
+Version: 3.7.3-1
 Section: editors
 Priority: optional
 Architecture: amd64
@@ -31,13 +31,13 @@ Terminal=false
 Categories=Office;WordProcessor;
 DOC
 chmod 644 "$d"/DEBIAN/control "$d"/usr/share/applications/* "$d"/usr/share/icons/hicolor/512x512/apps/*
-(cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-3.7.2-1-Ubuntu-amd64.deb")
+(cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-3.7.3-1-Ubuntu-amd64.deb")
 for arch in arm64 x64; do
 (
 cd mac-$arch
 find Tramindigo.app -type d -exec chmod 755 {} +
 cat > LEEME.txt <<'DOC'
-Tramíndigo 3.7.2 · macOS · Código abierto
+Tramíndigo 3.7.3 · macOS · Código abierto
 Abre el ZIP en tu Mac y arrastra Tramindigo.app a Aplicaciones.
 Usa la edición arm64 si tu Mac tiene chip de Apple o x64 si tiene Intel.
 Esta versión tiene firma local ad hoc, sin Developer ID ni notarización.
@@ -50,8 +50,8 @@ se transfieren aparte copiando la carpeta Ambientes. No hay sincronización auto
 El manual está en Ayuda. Los atajos del editor usan Control y pueden requerir Fn.
 DOC
 chmod 644 LEEME.txt
-zip -qry -3 "$out/Tramindigo-3.7.2-macOS-$arch.zip" Tramindigo.app LEEME.txt
-unzip -tq "$out/Tramindigo-3.7.2-macOS-$arch.zip"
+zip -qry -3 "$out/Tramindigo-3.7.3-macOS-$arch.zip" Tramindigo.app LEEME.txt
+unzip -tq "$out/Tramindigo-3.7.3-macOS-$arch.zip"
 ) &
 done
 wait
