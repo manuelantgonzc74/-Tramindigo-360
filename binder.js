@@ -99,34 +99,9 @@ export function organize({b,modal,esc,render,save,folder,entry,chapterText,count
    ['Enviar a la papelera',()=>removeChapter(c)]]
  }
  function menu(e,node,c,f){
-  e.preventDefault()
-  const pop=document.createElement('div')
-  pop.className='context38';pop.setAttribute('role','menu')
-  pop.setAttribute('popover','auto')
-  const name=document.createElement('strong')
   const members=c?[c]:items.filter(v=>v.folder===f.id)
-  name.textContent=(c?c.title:f.name)+' · '+members.reduce((n,v)=>n+count(chapterText(v)),0)+' palabras'
-  pop.append(name)
-  for(const [title,run,disabled] of actions(c,f)){
-   const button=document.createElement('button')
-   button.type='button';button.textContent=title;button.disabled=!!disabled;button.setAttribute('role','menuitem')
-   button.onclick=()=>{pop.hidePopover();run()}
-   pop.append(button)
-  }
-  document.body.append(pop)
-  pop.ontoggle=()=>{if(!pop.matches(':popover-open'))pop.remove()}
-  pop.showPopover()
-  const r=node.getBoundingClientRect()
-  pop.style.left=Math.max(6,Math.min(e.clientX||r.left,innerWidth-pop.offsetWidth-8))+'px'
-  pop.style.top=Math.max(6,Math.min(e.clientY||r.bottom,innerHeight-pop.offsetHeight-8))+'px'
-  const buttons=[...pop.querySelectorAll('button:enabled')]
-  buttons[0].focus()
-  pop.onkeydown=ev=>{
-   if(ev.key==='Escape'){pop.hidePopover();node.focus()}
-   if(['ArrowDown','ArrowUp'].includes(ev.key)){
-    ev.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(ev.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
-   }
-  }
+  const title=(c?c.title:f.name)+' · '+members.reduce((n,v)=>n+count(chapterText(v)),0)+' palabras'
+  contextMenu(e,node,title,actions(c,f))
  }
  let drag
  function bind(node,c,f){
@@ -221,3 +196,33 @@ export function arrange(db,schedule){
  if(active)section('.ribbon37 > div:nth-child(2) > button',active.dataset.a,action)
  section('.tools > button[data-a^=fmt]','format',action)
 }
+
+export function contextMenu(e,node,heading,options){
+  e.preventDefault()
+  const pop=document.createElement('div')
+  pop.className='context38';pop.setAttribute('role','menu')
+  pop.setAttribute('popover','auto')
+  const name=document.createElement('strong')
+  name.textContent=heading
+  pop.append(name)
+  for(const [title,run,disabled] of options){
+   const button=document.createElement('button')
+   button.type='button';button.textContent=title;button.disabled=!!disabled;button.setAttribute('role','menuitem')
+   button.onclick=()=>{pop.hidePopover();run()}
+   pop.append(button)
+  }
+  ;(node.closest("dialog")||document.body).append(pop)
+  pop.ontoggle=()=>{if(!pop.matches(':popover-open'))pop.remove()}
+  pop.showPopover()
+  const r=node.getBoundingClientRect()
+  pop.style.left=Math.max(6,Math.min(e.clientX||r.left,innerWidth-pop.offsetWidth-8))+'px'
+  pop.style.top=Math.max(6,Math.min(e.clientY||r.bottom,innerHeight-pop.offsetHeight-8))+'px'
+  const buttons=[...pop.querySelectorAll('button:enabled')]
+  buttons[0].focus()
+  pop.onkeydown=ev=>{
+   if(ev.key==='Escape'){pop.hidePopover();node.focus()}
+   if(['ArrowDown','ArrowUp'].includes(ev.key)){
+    ev.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(ev.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
+   }
+  }
+ }

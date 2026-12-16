@@ -1,6 +1,6 @@
 import fitz
 from PIL import Image
-d=fitz.open('../Manual-Tramindigo-3.8.0.pdf')
+d=fitz.open('../Manual-Tramindigo-3.8.1.pdf')
 assert len(d)==len(d.get_toc())==59
 assert set(range(3,60))=={int(l['page'])+(l['kind']==1) for i in [1,35] for l in d[i].get_links()[1:]}
 print(len(d),len(d.get_toc()),sum(len(p.get_links()) for p in d))

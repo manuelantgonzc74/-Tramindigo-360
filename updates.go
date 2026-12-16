@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-const currentRelease = "v3.8.0"
+const currentRelease = "v3.8.1"
 const releaseAPI = "https://api.github.com/repositories/1497259776/releases?per_page=30"
 const releaseBase = "https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/"
 
@@ -163,6 +163,12 @@ func downloadUpdate(payload json.RawMessage) (string, error) {
 	dir := filepath.Join(root, "Actualizaciones")
 	if os.MkdirAll(dir, 0700) != nil || writePackage(dir, a, res.Body) != nil {
 		return "", updateError
+	}
+	if runtime.GOOS == "windows" {
+		pendingInstaller.Lock()
+		pendingInstaller.asset = a
+		pendingInstaller.tag = r.Tag
+		pendingInstaller.Unlock()
 	}
 	return a.Name, nil
 }

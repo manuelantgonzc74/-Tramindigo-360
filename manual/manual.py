@@ -15,8 +15,8 @@ pm.registerFontFamily('DM',normal='DM',bold='DB')
 W,H=A4
 from reportlab import rl_config
 rl_config.useA85=0
-c=Canvas('../Manual-Tramindigo-3.8.0.pdf',pagesize=A4)
-c.setTitle('Tramíndigo 3.8.0 | Manual de usuario de escritorio')
+c=Canvas('../Manual-Tramindigo-3.8.1.pdf',pagesize=A4)
+c.setTitle('Tramíndigo 3.8.1 | Manual de usuario de escritorio')
 c.setAuthor('Manuel Antonio González Cabrera')
 ink='#24213F';purple='#6045B6';muted='#55536C';light='#F1EFFB';white='#FFFFFF';gold='#FFDC96';edge='#DBD9E9'
 logo='../icono.png'
@@ -43,7 +43,7 @@ titles+=["Organizar desde la barra lateral","Recuperar capítulos y carpetas","P
 def bookmark(n):
  c.bookmarkPage(str(n));c.addOutlineEntry(titles[n-1],str(n),level=0)
 def head(n,section,sub):
- bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.8.0','DB',10,purple)
+ bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.8.1','DB',10,purple)
  box(40,59,515,1,edge);text(40,85,section.upper(),'DB',10,purple)
  title=titles[n-1];text(40,123,title,'Lora',min(28,510/pm.stringWidth(title,'Lora',1)))
  end=para(40,139,515,sub,12,muted)
@@ -72,7 +72,7 @@ def side(n,section,sub,img,rows,topic,extra,note,w=250,sz=11.6):
  end=para(40,y+26,515,extra,11.8)
  print(n,round(end));tip(note);c.showPage()
 bookmark(1);box(0,0,W,H,ink);box(0,0,W,9,'#9F87F1');icon(40,48,74)
-text(132,78,'TRAMÍNDIGO    /    3.8.0','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
+text(132,78,'TRAMÍNDIGO    /    3.8.1','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
 text(40,201,'Manual de usuario','Lora',46,white)
 para(42,229,490,'De la primera frase a la copia de seguridad. Aprende a planificar, escribir y revisar tu novela en tu PC.',16,'#E0DEF7')
 shot('Paralelo37',40,334,515)
@@ -274,7 +274,7 @@ for i in range(37,60):
  y=184+(i-37)*22
  text(45,y+16,str(i),'DB',11,purple);text(83,y+16,titles[i-1],'DM',12)
  box(40,y+23,515,.6,edge);link(i,40,y,515,27)
-tip('Las capturas usan novelas ficticias. Las páginas 3 a 49 conservan imágenes de versiones anteriores. Las páginas 50 a 59 explican las novedades de la edición 3.8.0. Los controles del sistema pueden variar según el equipo.')
+tip('Las capturas usan novelas ficticias. Las páginas 3 a 49 conservan imágenes de versiones anteriores. Las páginas 50 a 59 explican las novedades de la edición 3.8.1. Los controles del sistema pueden variar según el equipo.')
 c.showPage()
 def guide(n,img,sub,cap,a,b,d,note):
  wide(n,'11   /   Tramíndigo 3.7',sub,img+'37',cap,[v.split('|',1) for v in [a,b,d]],note)
@@ -342,7 +342,7 @@ guide(49,'Consejos','Consulta ejercicios de escritura y comprueba qué versión 
 'Prueba un ejercicio.|En Ayuda › ¿Sabías que? Consejos, pulsa Otro consejo para cambiar la propuesta.',
 'Elige cuándo verlo.|Desmarca Al iniciar para ocultar los consejos al abrir la aplicación. Vuelve al mismo menú para activarlos.',
 'Consulta novedades.|En Ayuda › Buscar actualizaciones pulsa Consultar ahora. Para configurar los avisos y descargar un paquete, ve a la página 54.',
-'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.8.0 no está notarizada por Apple.')
+'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.8.1 no está notarizada por Apple.')
 
 side(50,'12   /   Voz','Guarda una idea mientras escribes. El nombre del capítulo activo queda junto a la nota para que puedas recuperar el contexto más tarde.','Voz',[
 ('Abre la grabadora.','Entra en la novela y elige <b>Herramientas › Notas de voz</b> o pulsa el micrófono de la barra superior.'),
@@ -374,14 +374,14 @@ side(53,'13   /   Apariencia y sonido','En <b>Herramientas › Sonidos</b> puede
 ('Elige los avisos.','Activa Fin de sesión o Victoria al alcanzar una meta. Ajusta el volumen de los avisos por separado y pulsa Guardar.')],
 'Escribir con menos estímulos','Si quieres oír solo el final de una sesión, desactiva Sonido al escribir y conserva el aviso del temporizador. Para añadir lluvia o cafetería, consulta la página 32.',
 '<b>Para grabar una voz más limpia</b>, usa auriculares o silencia los sonidos del teclado y los ambientes antes de pulsar Grabar.',222,11.6)
-wide(54,'14   /   Actualizaciones','Entra en <b>Ayuda › Buscar actualizaciones</b> para consultar tu versión y decidir cuándo descargar una edición posterior de la serie 3.x.','Actualizar','Ejemplo simulado. La versión 3.8.0 de la imagen ilustra un aviso de actualización.',[
+wide(54,'14   /   Actualizaciones','Entra en <b>Ayuda › Buscar actualizaciones</b> para consultar tu versión y decidir cuándo descargar una edición posterior de la serie 3.x.','Actualizar','Ejemplo simulado. La versión 3.8.1 de la imagen ilustra un aviso de actualización.',[
 ('Configura los avisos.','La casilla activa la búsqueda al abrir y cada 24 horas mientras la aplicación siga abierta. Desmárcala para consultar solo a petición.'),
 ('Consulta GitHub.','Pulsa <b>Consultar ahora</b>. Si aparece una recomendación automática, elige Ver actualización o Más tarde.'),
-('Descarga el paquete.','Pulsa <b>Descargar actualización</b> y espera la confirmación. Puedes seguir escribiendo. La instalación se explica en la página 55.')],
+('Descarga el paquete.','En Windows elige <b>Descargar e instalar</b> o <b>Solo descargar</b>. En Linux y macOS pulsa Descargar actualización. Consulta la página 55.')],
 '<b>Privacidad.</b> La búsqueda requiere Internet. GitHub recibe datos de conexión, incluida tu IP. Tramíndigo mantiene los manuscritos y las grabaciones en el equipo.')
 head(55,'14   /   Actualizaciones','La descarga queda en <b>Biblioteca/Actualizaciones</b> cuando el tamaño y la huella SHA-256 coinciden con los datos publicados por GitHub.')
-y=steps([('Prepara la instalación.','Pulsa <b>Abrir carpeta de actualizaciones</b>. Guarda tu novela, haz una copia de la biblioteca y de Voces, y cierra Tramíndigo.'),
-('Windows 11 x64.','Extrae el ZIP completo en una carpeta. Abre el instalador .exe y sigue el asistente.'),
+y=steps([('Antes de actualizar.','Haz una copia de la biblioteca y de Voces. Si prefieres instalar manualmente, pulsa Abrir carpeta de actualizaciones, guarda y cierra la aplicación.'),
+('Windows 11 x64.','Desde la 3.8.1, elige Descargar e instalar y confirma. Mantén el panel abierto. Tras verificar y guardar, se inicia el asistente y se cierra Tramíndigo. Si eliges Solo descargar o usas una versión anterior, extrae el ZIP y abre el instalador.'),
 ('Ubuntu de 64 bits.','Abre el paquete .deb con el instalador de paquetes del sistema y confirma la actualización.'),
 ('macOS.','Usa arm64 para Apple Silicon o x64 para Intel. Descomprime el ZIP y copia Tramíndigo en Aplicaciones. Conserva tus copias de seguridad.'),
 ('Comprueba la versión.','Vuelve a abrir la aplicación y consulta <b>Ayuda › Acerca de Tramíndigo</b>. Comprueba que puedes leer la novela y reproducir las notas de voz.')],40,185,515,11.8)
@@ -398,7 +398,7 @@ wide(57,'15   /   Manuscrito','La papelera está en la barra izquierda, encima d
 ('Retira un capítulo.','Abre su menú contextual y pulsa Enviar a la papelera. Confirma el título. Si retiras el último, se crea un capítulo vacío.'),
 ('Decide qué conservar.','En el menú de una carpeta puedes quitar solo la agrupación o enviar la carpeta y sus capítulos a la papelera.'),
 ('Recupera.','Pulsa Papelera y elige Recuperar o Recuperar carpeta. Si después de eliminar cambiaste el orden, revisa las posiciones recuperadas.')],
-'<b>Precaución.</b> Quitar solo la agrupación conserva el texto y elimina la carpeta sin pasar por la papelera. Haz una copia de tu biblioteca antes de reorganizar una novela extensa.')
+'<b>Borrado definitivo.</b> Haz clic derecho en Papelera para vaciarla. Dentro, haz clic derecho en una fila o pulsa ··· para eliminar solo ese elemento. Confirma con cuidado. Las carpetas incluyen todos sus capítulos. Las copias anteriores permanecen intactas.')
 head(58,'15   /   Manuscrito','Mueve los controles que más utilizas para tenerlos a mano. El orden se guarda con la configuración de la biblioteca.')
 steps([('Elige una zona.','Puedes ordenar los nombres de los menús, los accesos rápidos de la derecha, las pestañas de la cinta, los botones de cada pestaña y las herramientas de formato.'),
 ('Arrastra.','Mantén pulsado el botón izquierdo sobre el control y llévalo hasta otro de su grupo. Suelta cuando veas el contorno de destino. Los controles se intercambian de posición dentro de su zona.'),

@@ -47,7 +47,7 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.8.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 3.8.1 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -73,7 +73,7 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.8.0.pdf"))
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-3.8.1.pdf"))
 			if err != nil {
 				return nil, err
 			}
@@ -94,6 +94,16 @@ func main() {
 			return assistant(action, payload)
 		case "legacy":
 			return "", nil
+		case "installVerified":
+			if !ready {
+				return nil, updateError
+			}
+			if _, err := launchVerified(); err != nil {
+				return nil, err
+			}
+			ready = false
+			w.Dispatch(w.Destroy)
+			return true, nil
 		case "updateFolder":
 			return nil, exec.Command(filepath.Join(os.Getenv("WINDIR"), "explorer.exe"), filepath.Join(root, "Actualizaciones")).Start()
 		case "folder":
@@ -127,4 +137,18 @@ func main() {
 	}
 	w.SetHtml(page)
 	w.Run()
+}
+
+func launchVerified() (*exec.Cmd, error) {
+	path, err := prepareInstaller()
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command(path)
+	cmd.Dir = filepath.Dir(path)
+	if err = cmd.Start(); err != nil {
+		os.RemoveAll(cmd.Dir)
+		return nil, err
+	}
+	return cmd, nil
 }

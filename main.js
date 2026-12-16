@@ -1,5 +1,5 @@
 import {printBook as compileBook} from './print38.js'
-import {organize,arrange} from './binder.js'
+import {organize,arrange,contextMenu} from './binder.js'
 import {voiceNotes,recording} from "./voice.js"
 import {planning,validPlan} from './planning'
 import {diffWordsWithSpace} from 'diff'
@@ -325,6 +325,7 @@ ${
   $("nav").children[page].className = "active";
   $('.chapters [data-a="chap'+b.index+'"]').className="current"
   planner().mount(page)
+  bindBinMenu($(".bin38"))
   organize({b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
@@ -749,6 +750,7 @@ async function request(action, payload = {}) {
   return window.plumaAPI("PLUMA_TOKEN", action, payload);
 }
 window.closePluma = async () => {
+  if(installing381)return
   if(updating&&!confirm("Hay una consulta o descarga en curso. ¿Salir y cancelarla?"))return
   if(recording()){alert("Detén y guarda la grabación antes de salir.");return}
   if (busy) {
@@ -1949,7 +1951,7 @@ function help3(a){
  case 'relations':return relations()
  case 'unlink':if(confirm('¿Quitar este vínculo?')){b.relations.splice(i,1);save();relations()}return
  case 'analytics':return analytics()
- case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.8.0.pdf desde el paquete de instalación.'))
+ case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.8.1.pdf desde el paquete de instalación.'))
  case 'school':return modal('Escuela de escritura',lessons.map(([k,v])=>'<details class="profile"><summary>'+k+'</summary><p>'+v+'</p></details>').join(''))
  case 'terms':case 'changes':case 'privacy':return modal({terms:'Licencia de uso',changes:'Novedades',privacy:'Privacidad'}[key],'<div class="legal">'+esc({terms,changes,privacy}[key])+'</div>')
  case 'feedback':modal('Errores y sugerencias',picker('category','Tipo',['Error','Sugerencia'])+'<p>Explica los pasos, qué esperabas y qué ocurrió. No incluyas manuscritos ni datos privados. Se creará un archivo local para compartir con quien te facilitó la aplicación.</p><textarea required placeholder="Describe lo ocurrido…"></textarea>',()=>download('Informe-Tramindigo.txt','Tramíndigo '+version+' · Windows x64\n'+(pick('category')==='0'?'Error':'Sugerencia')+'\n'+body()));d.querySelector('.primary').textContent='Descargar informe';return
@@ -2176,7 +2178,7 @@ function backupSettings(){
  db.backupMinutes=+pick('minutes37');db.backupCount=+pick('count37')
  })
 }
-let updating=false,downloaded='',notice
+let installing381=false,updating=false,downloaded='',notice
 const newer=tag=>{
  if(!/^v3\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
  const parts=tag.slice(1).split('.').map(Number)
@@ -2215,30 +2217,64 @@ async function autoCheck(){
 }
 function checkUpdates(known){
  notice?.remove()
- modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
+ modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="install381" class="primary">Descargar e instalar</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
  const out=$('#answer37'),check=$('#check37'),get=$('#download373'),folder=$('#folder373'),auto=$('#auto373')
+ const install=$('#install381')
+ let windows=false
+ request('voiceBackend').then(v=>{
+  windows=v==='windows'
+  install.hidden=!windows||get.hidden
+  if(windows)get.textContent='Solo descargar'
+ }).catch(()=>{})
  auto.checked=db.auto373!==false
  auto.onchange=()=>{db.auto373=auto.checked;schedule()}
  folder.onclick=()=>request('updateFolder').catch(()=>out.textContent='Abre Biblioteca/Actualizaciones desde la carpeta de novelas.')
  function done(){
   out.textContent='Descarga verificada · '+downloaded+'. Guarda tu novela y cierra Tramíndigo. Abre el paquete en Biblioteca/Actualizaciones. Si es ZIP, extráelo antes de instalar.'
-  folder.hidden=false;get.hidden=true
+  folder.hidden=false;get.hidden=install.hidden=true
  }
  function show(tag){
   out.textContent='Publicación · '+tag+'. '+(newer(tag)?'Te recomendamos actualizar.':'No se detectó una versión posterior.')
   get.hidden=!newer(tag)
-  get.onclick=async()=>{
+  install.hidden=!windows||get.hidden
+  get.onclick=()=>start(false)
+  install.onclick=()=>start(true)
+  async function start(launch){
+   if(updating||installing381)return
+   if(launch&&!confirm('¿Descargar e instalar '+tag+'? Tras verificar el paquete se guardará la novela, se abrirá el asistente y se cerrará Tramíndigo.'))return
+   install.disabled=true
    check.disabled=get.disabled=true
-   out.textContent='Descargando y verificando SHA-256… Puedes seguir escribiendo.'
+   out.textContent=launch?'Descargando y verificando… Mantén este panel abierto para iniciar el instalador.':'Descargando y verificando SHA-256… Puedes seguir escribiendo.'
    try{
     downloaded=await job('downloadUpdate',{tag})
     done()
+    if(launch){
+     if(recording()||!out.isConnected||!d.open){
+      alert('El paquete se descargó. Para proteger tu trabajo, abre el instalador manualmente desde la carpeta de actualizaciones.')
+      return
+     }
+     installing381=true
+     const prevent=e=>e.preventDefault()
+     d.addEventListener('cancel',prevent)
+     d.inert=true
+     try{
+      while(busy)await new Promise(resolve=>setTimeout(resolve,80))
+      if(dirty)await flush()
+      if(dirty||busy||conflict||recording()||!out.isConnected||!d.open)throw Error()
+      out.textContent='Abriendo el instalador…'
+      await request('installVerified')
+     }catch{
+      out.textContent='No se inició la instalación. Comprueba el guardado y vuelve a descargar para verificar el paquete.'
+     }finally{
+      d.inert=false;d.removeEventListener('cancel',prevent);installing381=false
+     }
+    }
    }catch{out.textContent='No se pudo descargar o verificar el paquete. Comprueba tu conexión y el espacio disponible.'}
-   finally{check.disabled=get.disabled=false}
+   finally{check.disabled=get.disabled=install.disabled=false}
   }
  }
  check.onclick=async()=>{
-  check.disabled=true;get.hidden=folder.hidden=true
+  check.disabled=true;get.hidden=folder.hidden=install.hidden=true
   out.textContent='Consultando…'
   try{show(await job('updates'))}
   catch{out.textContent='No se pudo consultar GitHub. Comprueba la conexión o espera a que termine la operación actual.'}
@@ -2248,11 +2284,46 @@ function checkUpdates(known){
  else if(known)show(known)
  else if(updating)out.textContent='Hay una operación en curso. Vuelve a abrir este panel cuando termine.'
 }
+function binCount(){
+ return (b.trash?.length||0)+(b.folderBin?.length||0)
+}
+function discardTrash(list,record,label){
+ const all=!list
+ if(all&&!binCount())return
+ const message=all?'¿Vaciar la papelera de «'+b.title+'»? Se eliminarán '+binCount()+' elementos, incluido el contenido de las carpetas.':'¿Eliminar definitivamente «'+label+'»?'
+ if(!confirm(message+' No podrás recuperarlo desde la papelera.'))return
+ if(all){b.trash=[];b.folderBin=[]}
+ else{
+  const i=list.indexOf(record)
+  if(i<0)return
+  list.splice(i,1)
+ }
+ $('.bin38 small').textContent=binCount()
+ schedule()
+ if(d.open)trashDialog()
+}
+function bindBinMenu(node,list,record,label,restore){
+ const open=e=>contextMenu(e,node,label||'Papelera de la novela',list?
+  [['Recuperar',()=>restore.click()],['Eliminar definitivamente',()=>discardTrash(list,record,label)]]:
+  [['Abrir papelera',trashDialog],['Vaciar papelera',()=>discardTrash(),!binCount()]])
+ node.oncontextmenu=open
+ node.onkeydown=e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))open(e)}
+ if(list)node.querySelector('.more381').onclick=open
+}
 function trashDialog(){
  const trash=b.trash||[],bin=b.folderBin||[]
- const folders=bin.map((t,i)=>'<div>Carpeta · '+esc(t.folder.name)+' ('+t.records.length+') <button type="button" data-bin="'+i+'">Recuperar carpeta</button></div>').join('')
- const rows=trash.map((t,i)=>'<div>'+esc(names[t.group])+' · '+esc(t.item.title)+'<button type="button" data-restore="'+i+'">Recuperar</button></div>').join('')
- modal('Papelera de la novela','<div class="studio">'+(folders+rows||'No hay elementos eliminados.')+'</div>')
+ const row=(name,attr,action)=>'<div tabindex="0" class="trash381"><span>'+esc(name)+'</span><button type="button" '+attr+'>'+action+'</button><button type="button" class="more381" aria-label="Opciones">···</button></div>'
+ const folders=bin.map((t,i)=>row('Carpeta · '+t.folder.name+' ('+t.records.length+' capítulos)','data-bin="'+i+'"','Recuperar carpeta')).join('')
+ const rows=trash.map((t,i)=>row(names[t.group]+' · '+t.item.title,'data-restore="'+i+'"','Recuperar')).join('')
+ modal('Papelera de la novela','<div class="studio">'+(folders+rows||'No hay elementos eliminados.')+'<button type="button" id="empty381" '+(binCount()?'':'disabled')+'>Vaciar papelera</button></div>')
+ $('#empty381').onclick=()=>discardTrash()
+ for(const restore of d.querySelectorAll('[data-bin],[data-restore]')){
+  const folder=restore.hasAttribute('data-bin')
+  const list=folder?bin:trash
+  const record=list[Number(restore.dataset.bin??restore.dataset.restore)]
+  const label=folder?record.folder.name+' ('+record.records.length+' capítulos)':record.item.title
+  bindBinMenu(restore.parentElement,list,record,label,restore)
+ }
  for(const button of d.querySelectorAll('[data-bin]'))button.onclick=()=>{
    const [t]=bin.splice(+button.dataset.bin,1),active=chap()
    const list=b.folders??=[]

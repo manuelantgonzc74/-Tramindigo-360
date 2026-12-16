@@ -1,19 +1,20 @@
 [Novedades y guía de actualización de la versión 3.7](PRUEBAS.md)
 
-# Tramíndigo 3.8.0
+# Tramíndigo 3.8.1
 
 Un taller de escritura local para planificar, escribir y revisar novelas en español. Creado en República Dominicana por **Manuel Antonio González Cabrera**, escritor y autor, como un aporte a quienes aman escribir.
 
 **Enlaces oficiales** · [Tramíndigo](https://tramindigo.com/) · [Sitio web de Manuel Antonio González Cabrera](https://manuelantoniogonzalezcabrera.com/) · [Blog del autor](https://blog.manuelantoniogonzalezcabrera.com/)
 
-[Manual de usuario](Manual-Tramindigo-3.8.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases) · [Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
+[Manual de usuario](Manual-Tramindigo-3.8.1.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases) · [Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
 
 Organiza capítulos, escenas, tramas, personajes y lugares. Compara borradores, consulta otros capítulos, revisa el estilo y exporta tus obras. La IA local es opcional. Antes de actualizar, guarda una copia desde **Archivo → Copia de la biblioteca**. Guarda aparte los sonidos importados.
 
 ## Novedades
-Nueva organización por clic derecho y arrastre, papelera en la barra lateral, etiquetas y estados, controles superiores reordenables y compilación de interiores en PDF. [Guía 3.8.0](Guia-3.8.0.md)
+Elimina elementos o vacía la papelera desde el menú contextual. Desde esta versión, Windows puede abrir el instalador después de verificar la descarga. [Guía 3.8.1](Guia-3.8.1.md)
+Nueva organización por clic derecho y arrastre, papelera en la barra lateral, etiquetas y estados, controles superiores reordenables y compilación de interiores en PDF. [Guía 3.8.1](Guia-3.8.1.md)
 
-Consulta el [manual ilustrado de 59 páginas](Manual-Tramindigo-3.8.0.pdf) para grabar notas de voz, respaldar la carpeta Voces, cambiar la apariencia y descargar actualizaciones desde Ayuda.
+Consulta el [manual ilustrado de 59 páginas](Manual-Tramindigo-3.8.1.pdf) para grabar notas de voz, respaldar la carpeta Voces, cambiar la apariencia y descargar actualizaciones desde Ayuda.
 
 En **Vista → Fondos y patrones**, elige un motivo o una imagen para la barra lateral y el escritorio. En **Novela → Menciones en la novela**, selecciona un personaje o lugar para consultar sus apariciones por capítulo.
 

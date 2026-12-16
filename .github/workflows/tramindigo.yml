@@ -55,6 +55,9 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows11.zip out/
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-3.8.1.exe"
+          go test -buildvcs=false -count=1 -run TestWindowsWizard .
+          if ($LASTEXITCODE) { exit 1 }
       - name: Probar editor y sonidos
         if: runner.os == 'Linux'
         working-directory: src
@@ -68,6 +71,7 @@ jobs:
           node test37.mjs
           node test373.mjs
           node test380.mjs
+          node test381.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
           node testPlanning.mjs
@@ -91,7 +95,7 @@ jobs:
           compression-level: 0
           retention-days: 14
   draft:
-    if: github.ref == 'refs/heads/release/3.8.0' && github.repository_id == '1497259776'
+    if: github.ref == 'refs/heads/release/3.8.1' && github.repository_id == '1497259776'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -119,11 +123,11 @@ jobs:
           unzip -tq *macOS-arm64.zip
           unzip -tq *macOS-x64.zip
           dpkg-deb --info *.deb
-          cp ../Manual-Tramindigo-3.8.0.pdf ../Guia-3.8.0.md .
+          cp ../Manual-Tramindigo-3.8.1.pdf ../Guia-3.8.1.md .
           set -o pipefail
-          manual=Manual-Tramindigo-3.8.0.pdf
+          manual=Manual-Tramindigo-3.8.1.pdf
           unzip -p *Windows11.zip "$manual" | cmp - "$manual"
-          unzip -p *Windows11.zip Instalar-Tramindigo-3.8.0.exe > ../setup.exe
+          unzip -p *Windows11.zip Instalar-Tramindigo-3.8.1.exe > ../setup.exe
           7z e -so ../setup.exe "$manual" | cmp - "$manual"
           for pkg in *macOS*.zip; do
             unzip -p "$pkg" "Tramindigo.app/Contents/Resources/$manual" | cmp - "$manual"
@@ -131,4 +135,4 @@ jobs:
           dpkg-deb -x *.deb ../deb-test
           cmp "../deb-test/opt/tramindigo/resources/$manual" "$manual"
           sha256sum * > SHA256SUMS.txt
-          gh release create v3.8.0 --draft --prerelease --target "$GITHUB_SHA" --title 'Tramíndigo 3.8.0 · Organización del manuscrito y libro impreso' --notes-file Guia-3.8.0.md ./*
+          gh release create v3.8.1 --draft --prerelease --target "$GITHUB_SHA" --title 'Tramíndigo 3.8.1 · Papelera e instalación asistida en Windows' --notes-file Guia-3.8.1.md ./*
