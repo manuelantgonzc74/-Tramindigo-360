@@ -29,7 +29,7 @@ if(!win)await app.evaluate(({BrowserWindow})=>{const w=BrowserWindow.getAllWindo
 const shot=async key=>{
  await p.mouse.move(10,7)
  await p.waitForTimeout(1000)
- await p.screenshot({path:dir+'/'+dir+'-'+key+'.png'})
+ execFileSync('import',['-window','root',dir+'/'+dir+'-'+key+'.png'])
 }
 await shot('01-Claro')
 await p.locator('.bar > [data-a=theme]').click()
