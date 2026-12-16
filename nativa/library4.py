@@ -23,7 +23,7 @@ def atomic(path):
     os.close(fd)
     try:
         yield tmp
-        with open(tmp, "rb") as f:
+        with open(tmp, "r+b") as f:
             os.fsync(f.fileno())
         os.replace(tmp, path)
     finally:

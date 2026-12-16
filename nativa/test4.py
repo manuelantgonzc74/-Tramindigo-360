@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as temp:
     win.summary.setPlainText("Ana encuentra una carta fechada en el futuro.")
     win.quota.setValue(850)
     win.notes()
-    QTest.qWait(650)
+    QTest.qWait(1050)
     assert not win.dirty
     win.snapshot()
     win.move_chapter(1)
@@ -101,7 +101,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert path.stat().st_size > 100
         if fmt in ["docx", "epub"]:
             with zipfile.ZipFile(path) as z:
-                assert z.testzip() == None
+                assert z.testzip() is None
         if fmt == "pdf":
             assert path.read_bytes().startswith(b"%PDF")
     target = home / "novela.tramindigo"

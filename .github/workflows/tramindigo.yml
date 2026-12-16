@@ -32,7 +32,11 @@ jobs:
       - name: Qt integration
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python nativa/test4.py
+        run: |
+          python -X utf8 nativa/test4.py 2>&1 | tee integration.log || {
+            tail -20 integration.log | while read -r line; do echo "::error::$line"; done
+            exit 1
+          }
       - name: Bundle
         run: |
           icon=()
