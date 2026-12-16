@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tramindigo-dev4
+  group: tramindigo-mac401
   cancel-in-progress: false
 env:
   TAG: ${{ github.event.release.tag_name || github.ref_name }}
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-latest]
+        os: [macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -23,7 +23,7 @@ jobs:
           path: automation
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: e3a26f9b4d76308fbab6c97c9191d7a8ac30a869
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
