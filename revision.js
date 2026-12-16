@@ -1,13 +1,10 @@
 import nspell from "nspell";
 import packed from "./es.txt?raw";
-import dominican from "./es-DO.txt?raw";
-import spain from "./es-ES.txt?raw";
-import mexico from "./es-MX.txt?raw";
 let dictionary,loaded;
-async function spanish(book) {
-  const selected=[packed,dominican,spain,mexico][book.style4?.locale]||packed;
+async function spanish(book,request) {
+  const selected=[1,2,3].includes(book.style4?.locale)?book.style4.locale:0;
   if (!dictionary||loaded!==selected) {
-    const raw=Uint8Array.from(atob(selected), c=>c.charCodeAt(0));
+    const raw=Uint8Array.from(atob(selected?await request("regional4",{locale:selected}):packed), c=>c.charCodeAt(0));
     const stream = new Blob([raw])
       .stream()
       .pipeThrough(new DecompressionStream("gzip"));
@@ -365,7 +362,7 @@ export async function review(opts){
  const marker=d.querySelector('#checking')
  await new Promise(resolve=>setTimeout(resolve,30))
  let dict
- try{dict=await spanish(book)}catch{marker.textContent='No se pudo abrir el diccionario. Comprueba WebView2.';return}
+ try{dict=await spanish(book,opts.request)}catch{marker.textContent='No se pudo abrir el diccionario. Comprueba WebView2.';return}
  if(!marker.isConnected||!d.open)return
  const lex=lexicon(book),queue=[],lines=paragraphs(editor)
  let changed=0,lt=false,notice='',history=[]
@@ -529,7 +526,7 @@ export function attachReview(opts){
   document.body.append(menu);place()
   if(!line||!wordRange)return
   let dict
-  try{dict=await spanish(book)}catch{return}
+  try{dict=await spanish(book,opts.request)}catch{return}
   if(!menu.isConnected)return
   const options=scan(line,dict,lexicon(book)).filter(x=>{
    const r=span(line,x.pos,x.word.length)

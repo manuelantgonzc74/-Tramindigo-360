@@ -69,6 +69,9 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	if action == "regional4" {
+		return regional4(payload)
+	}
 	if action == "downloadUpdate" || action == "updateStatus" || action == "updates" {
 		return nil, errors.New("Actualizaciones desactivadas en la edición de desarrollo")
 	}
