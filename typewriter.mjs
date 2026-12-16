@@ -1,41 +1,74 @@
-// Damped resonances excited by filtered noise. No recordings or network requests.
+// Original impact synthesis. Times in seconds, mode frequencies in Hz.
 export function sample(kind,rate,variant=0,profile='classic',bell=false){
  const pc=profile==='pc', carriage=!pc&&kind==='return', ring=carriage&&bell
- const out=new Float32Array(Math.ceil(rate*(ring?.65:carriage?.32:pc?.105:.155)))
- let seed=2149+variant*2473+kind.length*311
+ const out=new Float32Array(Math.ceil(rate*(ring?.78:carriage?.38:pc?.118:.2)))
+ let seed=73219+variant*92983+kind.length*173
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
- const pitch=(.95+.10*rand())*({space:.72,erase:.9,return:.77}[kind]||1)
- // Body and keycap modes share the same short impact.
- function hit(at,level,freq,decay,brightness){
-  const offset=Math.round(rate*at),k=2*Math.PI*freq/rate
-  let low=0,mid=0,dc=0
-  const a=1-Math.exp(-k*brightness),b=1-Math.exp(-k*.35)
-  for(let j=0;j<rate*decay*7&&offset+j<out.length;j++){
-   const t=j/rate,x=j*k
-   low+=a*(rand()*2-1-low);mid+=a*(low-mid);dc+=b*(mid-dc)
-   const body=.28*Math.sin(x)+.16*Math.sin(x*1.61)+.09*Math.sin(x*2.76)
-   out[offset+j]+=level*(1-Math.exp(-t/.00065))*Math.exp(-t/decay)*(body+1.8*(mid-dc)*Math.exp(-t/(decay*1.4)))
+ const space=kind==='space', erase=kind==='erase'
+ const pitch=(1+.075*(rand()-.5))*({space:.72,erase:.88,return:.79}[kind]||1)
+ // A short contact burst excites damped, inharmonic case and key modes.
+ function strike(at,level,scale,modes,cutoff,ms){
+  const start=Math.round(at*rate),a=1-Math.exp(-2*Math.PI*cutoff/rate)
+  let low=0,base=0
+  for(let j=0;j<rate*ms*.006&&start+j<out.length;j++){
+   low+=a*(rand()*2-1-low)
+   base+=(low-base)*Math.min(1,1600/rate)
+   out[start+j]+=level*(low-base)*Math.exp(-1000*j/(ms*rate))
+  }
+  for(const [hz,gain,life] of modes){
+   const w=2*Math.PI*hz*scale/rate,decay=Math.exp(-1000/(life*rate))
+   const b=2*decay*Math.cos(w),c=decay*decay
+   let u=0,v=-Math.sin(w)*gain*level
+   for(let j=start;j<Math.min(out.length,start+rate*life*.007);j++){
+    const next=b*u-c*v
+    out[j]+=next;v=u;u=next
+   }
   }
  }
+ const shell=[[138,.25,22],[221,.23,13],[383,.16,14],[697,.09,10],[1211,.04,18]]
+ const metal=[[473,.18,8],[952,.16,6],[1547,.16,10],[2537,.12,8],[3651,.07,13],[5149,.04,4]]
+ const cap=[[352,.28,7],[583,.26,5],[1063,.17,4],[1884,.19,3],[3213,.13,2]]
  if(pc){
-  hit(0,.64,358*pitch,.007,4.6)
-  hit(.003,.28,196*pitch,.012,3)
-  hit(.037+rand()*.009,.24,586*pitch,.005,4.2)
+  const bottom=.004+rand()*.002,up=.048+rand()*.023
+  strike(0,.29,pitch,cap,7200,1)
+  strike(bottom,.85,pitch,cap,3900,2.4)
+  strike(bottom+.0008,.61,1,shell,1350,3)
+  if(kind!=='key')strike(bottom+.002,.38,pitch*.93,cap,4100,2)
+  strike(up,.49,pitch*1.38,cap,6300,1.8)
+  strike(up+.0018,.2,1,shell,1800,2)
  }else if(carriage){
-  hit(0,.59,182,.019,6)
-  for(let j=0;j<13;j++)hit(.033+j*.009+j*j*.00034,.07+.045*rand(),340+rand()*70,.006,4)
-  hit(.212,.55,145,.015,5);hit(.229,.2,357,.008,5)
-  if(ring)for(let i=0;i<out.length;i++){
-   const t=i/rate,x=2*Math.PI*1320*t
-   out[i]+=.046*(1-Math.exp(-t*380))*Math.exp(-t*9)*(Math.sin(x)+.32*Math.sin(x*2.38))
+  strike(0,.69,1,shell,3200,7)
+  strike(.011,.46,.82,metal,5000,3)
+  for(let j=0;j<23;j++){
+   const at=.028+j*.0068+j*j*.00017
+   strike(at,.09+.085*rand(),.7+rand()*.1,metal,3800,4)
   }
+  strike(.277,.87,1,shell,2100,5)
+  strike(.283,.47,.94,metal,4500,3)
+  strike(.307,.29,.87,shell,2200,4)
+  if(ring)strike(.002,.22,1,[[1453,.43,142],[1458,.26,134],[3389,.15,86],[5172,.08,45]],5200,1)
  }else{
-  hit(0,.31,427*pitch,.007,5)
-  hit(.011+rand()*.004,.75,220*pitch,.014,8.5)
-  hit(.016,.32,675*pitch,.009,4.2)
-  hit(.024,.14,1050*pitch,.017,2.6)
-  hit(.052+rand()*.012,.25,332*pitch,.01,5)
+  const at=.011+rand()*.006
+  strike(0,.34,pitch,cap,3700,2.8)
+  strike(.004,.22,pitch,metal,4900,2)
+  if(!space&&!erase){
+   strike(at,.99,1,shell,3150,4.1)
+   strike(at+.0006,.86,pitch,metal,7100,2.7)
+   strike(at+.003,.33,pitch*1.12,metal,5500,1.6)
+  }else{
+   strike(at,.84,pitch,shell,2050,5)
+   strike(at+.003,.47,erase?1.11:.62,metal,3900,3)
+  }
+  strike(at+.012,.4,erase?1.18:.92,metal,5300,2)
+  strike(at+.019,.28,1,shell,2400,3)
+  strike(.059+rand()*.02,.3,pitch,metal,4800,2.6)
  }
+ // Early desk reflections and soft limiting, with a short fade to silence.
+ for(const [delay,gain] of [[.0023,.15],[.0067,-.105],[.013,.06]]){
+  const n=Math.round(rate*delay)
+  for(let i=out.length-1;i>=n;i--)out[i]+=out[i-n]*gain
+ }
+ for(let i=0;i<out.length;i++)out[i]=.8*Math.tanh(out[i])*Math.min(1,(out.length-1-i)/(.006*rate))
  return out
 }
 let context
@@ -45,7 +78,7 @@ export function playKey(kind,volume,profile='classic',bell=false){
  try{
   const ctx=context??=new AudioContext({latencyHint:'interactive'})
   if(ctx.state==='suspended')ctx.resume().catch(()=>{})
-  const n=kind==='key'?Math.floor(Math.random()*9):0,id=[profile,kind,n,!!bell].join('-')
+  const n=Math.floor(Math.random()*(kind==='key'?12:3)),id=[profile,kind,n,kind==='return'&&profile!=='pc'&&!!bell].join('-')
   if(!cache.has(id)){
    const data=sample(kind,ctx.sampleRate,n,profile,bell),buf=ctx.createBuffer(1,data.length,ctx.sampleRate)
    buf.copyToChannel(data,0);cache.set(id,buf)

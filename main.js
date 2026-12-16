@@ -1711,7 +1711,7 @@ function soundDialog(){
     <button type="button" data-a="hear-${kind}" aria-label="Probar ${title}">▶ Probar</button></div>`
   const keys=Number.isFinite(db.keyVolume)?db.keyVolume:32
   modal("Sonidos",`<div class="soundLine"><label><input id="keySound" type="checkbox" ${db.keySound?'checked':''}> Sonido al escribir</label><button type="button" id="tryKeys">▶ Probar</button></div>
-   <select id="keyProfile" aria-label="Sonido del teclado"><option value="classic">Máquina de escribir antigua</option><option value="pc">Teclado de computadora</option></select>
+   <select id="keyProfile" aria-label="Sonido del teclado"><option value="classic">Máquina antigua · estilo Olivetti</option><option value="pc">Teclado mecánico</option></select>
    <label id="bellLine"><input type="checkbox" id="keyBell" ${db.keyBell?'checked':''}> Campanilla al pulsar Intro</label>
    <label for="keyVolume">Volumen del teclado · <output id="keyLevel">${keys}%</output></label>
    <input type="range" id="keyVolume" min="0" max="100" value="${keys}">
@@ -1735,8 +1735,8 @@ function soundDialog(){
    preview.disabled=true
    ;["key","key","space","key","erase","key","return"].forEach((kind,i)=>timers.push(setTimeout(()=>{
     if(preview.isConnected&&d.open)playKey(kind,+keyboard.value,profile.value,bell.checked)
-   },i*124)))
-   timers.push(setTimeout(()=>preview.disabled=false,1450))
+   },[0,117,203,370,532,681,851][i])))
+   timers.push(setTimeout(()=>preview.disabled=false,1650))
   }
   $("#volume").oninput=e=>$("#level").textContent=e.target.value+"%"
 }

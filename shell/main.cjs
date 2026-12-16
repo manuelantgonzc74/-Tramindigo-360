@@ -33,7 +33,7 @@ async function start(){
  const page=await call('page')
  protocol.handle('tramindigo',req=>req.url===url?new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8',"Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob: data:; frame-src 'self' about:; base-uri 'none'; form-action 'none'"}}):new Response('',{status:404}))
  session.defaultSession.setPermissionRequestHandler((wc,permission,callback)=>callback(false))
- win=new BrowserWindow({title:'Tramíndigo 3.7.1',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 3.7.2',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())

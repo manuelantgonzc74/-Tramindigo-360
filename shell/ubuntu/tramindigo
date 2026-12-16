@@ -3,7 +3,7 @@ set -eu
 umask 077
 app=/opt/tramindigo/electron
 if [ "${1:-}" = "--diagnostico" ]; then
-  printf 'Tramíndigo · DEB 3.7.1-1\n'
+  printf 'Tramíndigo · DEB 3.7.2-1\n'
   grep '^PRETTY_NAME=' /etc/os-release || :
   uname -m
   printf 'Sesión: %s\n' "${XDG_SESSION_TYPE:-desconocida}"

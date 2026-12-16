@@ -1,3 +1,12 @@
+# Tramíndigo 3.7.2 · Sonidos de escritura
+
+En Herramientas → Sonidos, activa Sonido al escribir, elige un perfil y pulsa Probar. Ajusta el volumen y pulsa Guardar.
+
+- Máquina antigua · estilo Olivetti recrea el golpe contra el rodillo, el mecanismo de avance y el retorno del carro. La campanilla al pulsar Intro es opcional.
+- Teclado mecánico recrea el clic, el fondo de la pulsación y el rebote de la tecla.
+
+Ambos perfiles usan síntesis local, sin grabaciones ni descargas. Se conservan el volumen y la selección anterior. Teclado mecánico sustituye al antiguo perfil de computadora. El manual 3.7.0 muestra los nombres anteriores.
+
 # Tramíndigo 3.7.1 · Corrección del panel lateral
 
 Notas y Consulta se ajustan al espacio del manuscrito con la cinta visible u oculta. Los botones de guardado y exportación permanecen accesibles. Esta revisión conserva la biblioteca y el manual de la 3.7.0.
