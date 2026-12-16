@@ -54,11 +54,11 @@ jobs:
           license=Licencia-Tramindigo-4.0.1.txt
           cp "../$license" .
           for z in *macOS*.zip;do
-            unzip -p "$z" "*/Contents/Resources/$license" | cmp - "$license"
+            unzip -p "$z" "*/Contents/Resources/$license" | sed "s/\\r$//" | cmp - "$license"
           done
-          unzip -p *Windows*.zip "$license" | cmp - "$license"
-          7z e -so setup.exe "$license" | cmp - "$license"
-          dpkg-deb --fsys-tarfile ./*.deb | tar -xOf - "./opt/tramindigo4/resources/$license" | cmp - "$license"
+          unzip -p *Windows*.zip "$license" | sed "s/\\r$//" | cmp - "$license"
+          7z e -so setup.exe "$license" | sed "s/\\r$//" | cmp - "$license"
+          dpkg-deb --fsys-tarfile ./*.deb | tar -xOf - "./opt/tramindigo4/resources/$license" | sed "s/\\r$//" | cmp - "$license"
           echo "Licencia verificada en las cuatro plataformas"
           sha256sum *.zip *.deb *.pdf "$license" >SHA256SUMS.txt
       - name: Adjuntar paquetes verificados al borrador
