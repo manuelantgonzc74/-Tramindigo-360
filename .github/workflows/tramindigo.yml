@@ -57,4 +57,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v4.0.0-beta.1 --target 622396c43c600994d029745ede8c6d53f281840d --draft --prerelease --title 'Tramíndigo 4.0.0 beta 1' --notes 'Beta de escritorio' *.zip *.deb *.pdf SHA256SUMS.txt
+          gh release upload v4.0.0-beta.1 *.zip *.deb *.pdf SHA256SUMS.txt
