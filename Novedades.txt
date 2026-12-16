@@ -1,3 +1,7 @@
+# Tramíndigo 4.0.1 · Numeración de capítulos
+
+Escribe capítulos fuera de orden, elige o crea su carpeta y modifica la numeración con clic derecho. Para volver a la numeración automática deja vacío el campo de número. La inclusión de números en los títulos exportados es opcional.
+
 # Tramíndigo 4.0.0
 
 Archivos .tramindigo con icono de la aplicación, guardado directo, Guardar como, recientes y recuperación. Incluye sagas, revisión granular y diccionarios regionales. Usa Ayuda para consultar versiones. La instalación de actualizaciones es manual.

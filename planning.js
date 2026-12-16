@@ -1,3 +1,4 @@
+import {numberAt} from './numbering'
 // SPDX-License-Identifier: GPL-3.0-only
 import {resize} from './patterns'
 const advice=[
@@ -29,9 +30,10 @@ export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count
  const chapters=b.lists[0],folders=b.folders||[]
  const q=s=>d.querySelector(s)
  function rail(){
+   const numbered=folders.length||chapters.some(c=>c.number401)
    const rows=f=>chapters.map((c,i)=>{
      if(f?c.folder!==f.id:folders.some(v=>v.id===c.folder))return ''
-     return btn('FileText','Capítulo '+(i+1),'chap'+i,'<span>'+(folders.length?(i+1)+'. ':'')+esc(c.title)+'</span>')
+     return btn('FileText','Capítulo '+numberAt(c,i),'chap'+i,'<span>'+(numbered?numberAt(c,i)+'. ':'')+esc(c.title)+'</span>')
    }).join('')
    return folders.map((f,i)=>'<details data-folder="'+i+'" '+(f.folded?'':'open')+'><summary><span>'+esc(f.name)+'</span><button title="Editar carpeta" data-folder-edit="'+i+'">···</button></summary>'+rows(f)+'</details>').join('')+rows()
  }
@@ -45,7 +47,7 @@ export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count
  }
  function folder(existing){
    modal(existing?'Organizar carpeta':'Nueva carpeta','<div class="studio"><label>Nombre<input id="folderName" required pattern=".*\\S.*" maxlength="80" placeholder="Primera parte" value="'+esc(existing?.name)+'"></label><small>MARCA LOS CAPÍTULOS QUE QUIERES AGRUPAR</small><div class="folderList">'+
-   chapters.map((c,i)=>'<label><input type="checkbox" value="'+i+'" '+(existing&&c.folder===existing.id?'checked':'')+'> '+(i+1)+'. '+esc(c.title)+'</label>').join('')+'</div><p>La carpeta organiza la barra lateral. La numeración y la exportación conservan el orden del manuscrito.</p>'+
+   chapters.map((c,i)=>'<label><input type="checkbox" value="'+i+'" '+(existing&&c.folder===existing.id?'checked':'')+'> '+numberAt(c,i)+'. '+esc(c.title)+'</label>').join('')+'</div><p>La carpeta organiza la barra lateral. La numeración y la exportación conservan el orden del manuscrito.</p>'+
    (existing?'<button type="button" id="ungroup">Eliminar carpeta y conservar capítulos</button>':'')+'</div>',()=>{
      const f=existing||{id:id()}
      f.name=q('#folderName').value.trim();f.folded=false
@@ -83,7 +85,7 @@ export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count
      schedule();draw()
    }
    function draw(){
-     cards.innerHTML=chapters.map((c,i)=>'<div class="index37"><div draggable="true"><b>⠿ &nbsp; '+String(i+1).padStart(2,'0')+'</b><span>'+count(chapterText(c))+' palabras</span></div><h3>'+esc(c.title)+'</h3><textarea aria-label="Sinopsis del capítulo '+(i+1)+'" placeholder="¿Qué sucede aquí?">'+esc(c.synopsis??c.note)+'</textarea><select aria-label="Carpeta">'+options(c)+'</select><div><button type="button" title="Adelantar" '+(!i?'disabled':'')+'>←</button><button type="button" title="Retrasar" '+(i===chapters.length-1?'disabled':'')+'>→</button><button type="button">Escribir ↗</button></div></div>').join('')
+     cards.innerHTML=chapters.map((c,i)=>'<div class="index37"><div draggable="true"><b>⠿ &nbsp; '+String(numberAt(c,i)).padStart(2,'0')+'</b><span>'+count(chapterText(c))+' palabras</span></div><h3>'+esc(c.title)+'</h3><textarea aria-label="Sinopsis del capítulo '+numberAt(c,i)+'" placeholder="¿Qué sucede aquí?">'+esc(c.synopsis??c.note)+'</textarea><select aria-label="Carpeta">'+options(c)+'</select><div><button type="button" title="Adelantar" '+(!i?'disabled':'')+'>←</button><button type="button" title="Retrasar" '+(i===chapters.length-1?'disabled':'')+'>→</button><button type="button">Escribir ↗</button></div></div>').join('')
      Array.from(cards.children).forEach((card,i)=>{
        const c=chapters[i], [up,down,open]=card.querySelectorAll('button')
        card.querySelector('textarea').oninput=e=>{c.synopsis=e.target.value;schedule()}

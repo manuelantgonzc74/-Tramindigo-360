@@ -1,3 +1,4 @@
+import {heading} from './numbering'
 import {extras4,clearMarks,roman4} from './edition4'
 // SPDX-License-Identifier: GPL-3.0-only
 import {PDFDocument} from 'pdf-lib'
@@ -134,7 +135,7 @@ export function printBook({b,modal,esc,chapterText}){
  <label><input type="checkbox" id="toc38"> Índice automático</label>
  <label><input type="checkbox" id="roman38"> Preliminares en romanos</label>
  <label>Encabezado<input id="header38" maxlength="40"></label>
- <details open><summary>Capítulos incluidos</summary>${b.lists[0].map((c,i)=>'<label><input type="checkbox" checked data-include="'+i+'"> '+esc(c.title)+'</label>').join('')}</details>
+ <details open><summary>Capítulos incluidos</summary>${b.lists[0].map((c,i)=>'<label><input type="checkbox" checked data-include="'+i+'"> '+esc(heading(b,c,i))+'</label>').join('')}</details>
  <small>Interior de texto sin cubierta ni sangrado. Se unifica el formato de los párrafos. Comprueba las medidas de tu imprenta.</small>
  </div>
  <div class="viewer38"><div id="spread38"></div>
@@ -180,7 +181,7 @@ export function printBook({b,modal,esc,chapterText}){
    const face=await fontFor(font)
    if(id!==token)return
    cfg={w,h,size,font,extra:extras4(b),header:q('header').value,toc:q('toc').checked,roman:q('roman').checked,leading:size*Number(q('line').value),inside:num('gutter')*mm,outside:num('edge')*mm,front:q('front').checked,right:q('right').checked,numbers:q('num').checked,title:q('book').value.trim()||b.title,author:q('writer').value.trim()}
-   pages=layout(cfg,selected.map(c=>({title:c.title,text:chapterText(c),notes4:c.notes4})),face)
+   pages=layout(cfg,selected.map(c=>({title:heading(b,c,b.lists[0].indexOf(c)),text:chapterText(c),notes4:c.notes4})),face)
    index=0;draw();exportBtn.disabled=false
   }catch(e){if(id===token)hint.textContent=e.message}
  }

@@ -1,3 +1,4 @@
+import {numberAt,heading,chapterDialog} from './numbering'
 import {studio,validWorld,universe,writingMode,unmark} from './studio4'
 function workspace4(){
  return studio({db,b,modal,d,esc,request,save,schedule,render,clean,validCollection,chapterText,flush,canSave:()=>!dirty&&!conflict&&!busy,openBook:(i,j)=>{
@@ -315,16 +316,16 @@ function render() {
 <div class="chapters">${planner().rail()}</div>
 <button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${(b.trash?.length||0)+(b.folderBin?.length||0)}</small></button>
 <div class="goal"><section>${ic("Target")} Objetivo de escritura ${btn("Pencil", "Editar objetivo", "goal")}</section><progress max="${b.goal}"></progress><div id="progress"></div></div></aside>
-<main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + (b.index + 1) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
+<main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + numberAt(chap(),b.index) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
   !page
     ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
-<div class="manuscriptPane"><div class="scroll"><article><section><small>CAPÍTULO ${b.index + 1}</small>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
+<div class="manuscriptPane"><div class="scroll"><article><section><small>CAPÍTULO ${numberAt(chap(),b.index)}</small>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
 <footer><button data-a="diary" id="today"></button><span id="words"></span><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
           (v, i) =>
-            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? i + 1 + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? (v.synopsis??v.note) : v.body)}</p>${page===4?'<div class="pictures" data-gallery="'+i+'"></div>':''}</div>`,
+            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? numberAt(v,i) + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? (v.synopsis??v.note) : v.body)}</p>${page===4?'<div class="pictures" data-gallery="'+i+'"></div>':''}</div>`,
         )
         .join("")}</div></div>`
 }</main>`;
@@ -334,7 +335,7 @@ ${
   bindBinMenu($(".bin38"))
   const shared=universe(db,b)
   Object.defineProperty(b,"sharedTerms4",{configurable:true,enumerable:false,get:()=>[String(shared?.words||''),...(shared?.cards||[]).map(c=>c.name+' '+(c.aliases||''))].join(' ').match(/[\p{L}\p{M}]+/gu)||[]})
-  organize({b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
+  organize({addChapter,b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
   paint();
@@ -382,7 +383,7 @@ ${
     };
     $("h1").oninput = (e) => {
       x.title = e.target.textContent.trim() || "Sin título";
-      $('.chapters .current span').textContent = (b.folders?.length ? (b.index+1)+'. ' : '')+x.title;
+      $('.chapters .current span').textContent = (b.folders?.length||b.lists[0].some(c=>c.number401) ? numberAt(x,b.index)+'. ' : '')+x.title;
       save();
     };
     $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
@@ -421,11 +422,8 @@ const field = (v) =>
     '<textarea placeholder="Escribe aquí…">' + esc(v) + "</textarea>",
   val = () => $("dialog input").value.trim(),
   body = () => $("dialog textarea").value;
-function addChapter() {
-  modal("Nuevo capítulo", field(""), () => {
-    b.index = b.lists[0].push(entry(val())) - 1;
-    page = 0;
-  });
+function addChapter(current,folder,after) {
+  chapterDialog({b,modal,esc,entry,onSelect:()=>{page=0}},current,folder,after)
 }
 document.onmousedown = (e) => {
   if(!page&&!d.open)rememberSelection();
@@ -447,6 +445,7 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==="number401")return addChapter(chap())
   if(a.startsWith('file4-'))return files4(a.slice(6))
   if(file4&&["restore37",'history','settings37','restore','import'].includes(a))return alert('Vuelve a la biblioteca desde Archivo para usar esta función. Para revisar el documento usa Novela > Versiones y tareas.')
   if(file4&&(a==="create"||a==="v3wizard")){await files4("home");if(file4)return}
@@ -723,7 +722,7 @@ document.onclick = async (e) => {
       esc(b.title) +
       "</h1>" +
       b.lists[0]
-        .map((v) => "<h2>" + esc(v.title) + "</h2>" + layout(v,clean(v.body)))
+        .map((v,i) => "<h2>" + esc(heading(b,v,i)) + "</h2>" + layout(v,clean(v.body)))
         .join("");
     let link = document.createElement("a");
     link.href = URL.createObjectURL(
@@ -999,7 +998,7 @@ function printBook(word) {
     esc(b.title) +
     "</h1>" +
     b.lists[0]
-      .map((v) => "<h2>" + esc(v.title) + "</h2>" + layout(v,clean(v.body)))
+      .map((v,i) => "<h2>" + esc(heading(b,v,i)) + "</h2>" + layout(v,clean(v.body)))
       .join("") +
     "</body></html>";
   if (word) {
@@ -1139,6 +1138,7 @@ function menuBar() {
       ["folder", "Abrir carpeta", "Book"],
     ]) +
     group("Novela", [
+      ["number401","Cambiar número del capítulo…","Pencil"],
       ["studio4-series","Sagas literarias","BookOpen"],
       ["studio4-world","Universo narrativo","MapPin"],
       ["studio4-time","Cronología y continuidad","Timer"],
@@ -1648,7 +1648,7 @@ function assistant() {
     ["Notas del capítulo", chap().note],
     ["Guía de continuidad", [b.plot,...b.lists[0].map(x=>x.title+" · "+x.note),...scenes().map(({s})=>s.date+" · "+s.title+" · "+s.body),...b.lists[2].map(x=>x.title+" · "+detailsFor(x)),...b.lists[3].map(x=>x.title+" · "+x.body)].filter(Boolean).join("\n")],
     ["Personajes", b.lists[2].map((v) => v.title + " — " + detailsFor(v)).join("\n")],
-    ["Mapa de tramas", scenes().map(({s,i})=>[i+1,s.strand,s.pov,s.date,s.title,s.body,s.turn].filter(Boolean).join(" · ")).join("\n")],
+    ["Mapa de tramas", scenes().map(({s,i})=>[numberAt(b.lists[0][i],i),s.strand,s.pov,s.date,s.title,s.body,s.turn].filter(Boolean).join(" · ")).join("\n")],
     ["Último borrador y capítulo actual",chap().drafts?.[0]?"Antes\n"+plain(chap().drafts[0].html)+"\nAhora\n"+plain(chap().body):""],
   ];
   const opt = (name, i) =>
@@ -1912,7 +1912,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-3.6.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.0.1.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -1990,7 +1990,7 @@ const phases=['Pendiente','En borrador','Revisada']
 const scenes=()=>b.lists[0].flatMap((c,i)=>(c.scenes||[]).map((s,j)=>({c,i,j,s})))
 function board(timeline=false){
  const cards=scenes()
- const draw=({c,i,j,s})=>'<div class="scene"><small>'+esc(s.date||'Sin fecha')+' · '+(i+1)+'</small><b>'+esc(s.title)+'</b><small>'+esc([s.strand,s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.body)+'</p><span>'+esc(c.title)+'</span><div>'+command('scene:'+i+':'+j,'Editar')+command('open:'+i,'Escribir')+'</div></div>'
+ const draw=({c,i,j,s})=>'<div class="scene"><small>'+esc(s.date||'Sin fecha')+' · '+numberAt(c,i)+'</small><b>'+esc(s.title)+'</b><small>'+esc([s.strand,s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.body)+'</p><span>'+esc(c.title)+'</span><div>'+command('scene:'+i+':'+j,'Editar')+command('open:'+i,'Escribir')+'</div></div>'
  const ordered=[...cards].sort((a,b)=>(a.s.date||'9999').localeCompare(b.s.date||'9999'))
  const html=timeline?'<div class="chronology">'+ordered.map(draw).join('')+'</div>':
  '<div class="columns">'+phases.map((label,k)=>'<div><b>'+label+'</b>'+cards.filter(x=>x.s.stage===k).map(draw).join('')+'</div>').join('')+'</div>'
@@ -2120,7 +2120,7 @@ function threads(){
    if(!line.has(card.i))line.set(card.i,[])
    line.get(card.i).push(card)
   }
-  $('#map31').innerHTML=groups.size?'<p>Selecciona una escena para editarla o un capítulo para escribir. El guion indica que no hay escenas en ese cruce.</p><div class="grid31"><table><thead><tr><th>'+ (key==='pov'?'Voz':'Trama')+'</th>'+b.lists[0].map((c,i)=>'<th>'+command('open:'+i,(i+1)+' · '+c.title)+'</th>').join('')+'</tr></thead><tbody>'+[...groups].map(([name,line])=>'<tr><th>'+esc(name)+'</th>'+b.lists[0].map((_,i)=>'<td>'+(line.get(i)?.map(({s,j})=>'<div class="tile31 state'+s.stage+'">'+command('scene:'+i+':'+j,s.title)+'<small>'+esc([phases[s.stage],key==='pov'?s.strand:s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.turn)+'</p></div>').join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>No hay escenas con este filtro. Añade una escena y asígnale una trama y una voz.</p>'
+  $('#map31').innerHTML=groups.size?'<p>Selecciona una escena para editarla o un capítulo para escribir. El guion indica que no hay escenas en ese cruce.</p><div class="grid31"><table><thead><tr><th>'+ (key==='pov'?'Voz':'Trama')+'</th>'+b.lists[0].map((c,i)=>'<th>'+command('open:'+i,numberAt(c,i)+' · '+c.title)+'</th>').join('')+'</tr></thead><tbody>'+[...groups].map(([name,line])=>'<tr><th>'+esc(name)+'</th>'+b.lists[0].map((_,i)=>'<td>'+(line.get(i)?.map(({s,j})=>'<div class="tile31 state'+s.stage+'">'+command('scene:'+i+':'+j,s.title)+'<small>'+esc([phases[s.stage],key==='pov'?s.strand:s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.turn)+'</p></div>').join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>No hay escenas con este filtro. Añade una escena y asígnale una trama y una voz.</p>'
  }
  $('#dimension').onchange=$('#phaseFilter').onchange=draw;draw()
 }
@@ -2157,7 +2157,7 @@ function pulse(){
   return {c,i,words,long,dialogue,avg:phrases.length?Math.round(words/phrases.length):0}
  })
  const max=Math.max(1,...rows.map(x=>x.words)),total=rows.reduce((n,r)=>n+r.words,0)
- modal('Ritmo por capítulo','<div class="studio"><p>'+total+' palabras · '+Math.ceil(total/220)+' min de lectura · '+rows.filter(r=>!r.words).length+' capítulos vacíos</p><p>El diálogo se estima por párrafos que empiezan con raya o comillas. Las oraciones de más de 35 palabras son pistas de revisión, no errores.</p>'+rows.map(({c,i,words,long,avg,dialogue})=>'<div class="rhythm31"><div class="actions">'+command('open:'+i,(i+1)+' · '+c.title)+'</div><div class="bar31"><div style="width:'+words/max*100+'%"></div></div><span>'+words+' palabras · '+avg+' por oración · '+Math.round(100*dialogue/(words||1))+' % diálogo</span>'+(long.length?'<details><summary>'+long.length+' oraciones largas</summary>'+long.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+'</div>').join('')+'</div>')
+ modal('Ritmo por capítulo','<div class="studio"><p>'+total+' palabras · '+Math.ceil(total/220)+' min de lectura · '+rows.filter(r=>!r.words).length+' capítulos vacíos</p><p>El diálogo se estima por párrafos que empiezan con raya o comillas. Las oraciones de más de 35 palabras son pistas de revisión, no errores.</p>'+rows.map(({c,i,words,long,avg,dialogue})=>'<div class="rhythm31"><div class="actions">'+command('open:'+i,numberAt(c,i)+' · '+c.title)+'</div><div class="bar31"><div style="width:'+words/max*100+'%"></div></div><span>'+words+' palabras · '+avg+' por oración · '+Math.round(100*dialogue/(words||1))+' % diálogo</span>'+(long.length?'<details><summary>'+long.length+' oraciones largas</summary>'+long.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+'</div>').join('')+'</div>')
 }
 
  
@@ -2226,7 +2226,7 @@ function mentions36(){
    if(!n)return
    total+=n
    const start=first.index,end=start+first[0].length
-   rows.push('<section>'+command('open:'+i,(i+1)+'. '+c.title+' · '+n)+'<p>'+(start>50?'…':'')+esc(text.slice(Math.max(0,start-50),start))+'<mark>'+esc(first[0])+'</mark>'+esc(text.slice(end,end+75))+(end+75<text.length?'…':'')+'</p></section>')
+   rows.push('<section>'+command('open:'+i,numberAt(c,i)+'. '+c.title+' · '+n)+'<p>'+(start>50?'…':'')+esc(text.slice(Math.max(0,start-50),start))+'<mark>'+esc(first[0])+'</mark>'+esc(text.slice(end,end+75))+(end+75<text.length?'…':'')+'</p></section>')
   })
   $('#total36').textContent='Menciones: '+total+' · Capítulos: '+rows.length
   $('#hits36').innerHTML=rows.join('')||'<p>Sin coincidencias. Prueba con un nombre más corto.</p>'
@@ -2504,7 +2504,7 @@ function openDesk(continuous){
  function mount(parent,i){
    const c=chapters[i],paper=document.createElement('div')
    paper.className='sheet37'
-   paper.innerHTML='<small>CAPÍTULO '+(i+1)+'</small><h2>'+esc(c.title)+'</h2><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+esc(c.title)+'">'+clean(c.body)+'</div>'
+   paper.innerHTML='<small>CAPÍTULO '+numberAt(c,i)+'</small><h2>'+esc(c.title)+'</h2><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+esc(c.title)+'">'+clean(c.body)+'</div>'
    const editor=paper.lastChild
    const [left,first,right]=indents(c)
    editor.style.paddingInline=left+'cm '+right+'cm'

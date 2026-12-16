@@ -1,3 +1,4 @@
+import {heading} from './numbering'
 import {extras4,clearMarks} from './edition4'
 import {indents} from './ruler'
 import {zipSync,strToU8} from 'fflate'
@@ -14,7 +15,7 @@ export function publish(book,kind,clean,font){
  const add=(path,content)=>files[path]=strToU8(content)
  const m=book.edition4||{},extra=extras4(book)
  const leaf=({title,text})=>({title,body:'<p>'+xml(text).replaceAll('\n','<br>')+'</p>'})
- const items=[...extra.front.map(leaf),...book.lists[0],...extra.back.map(leaf)].map(c=>{
+ const items=[...extra.front.map(leaf),...book.lists[0].map((c,i)=>({...c,title:heading(book,c,i)})),...extra.back.map(leaf)].map(c=>{
   const root=document.createElement('div')
   root.innerHTML=clean(c.body)
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)

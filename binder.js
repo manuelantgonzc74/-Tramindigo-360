@@ -3,7 +3,7 @@ const states=['Sin estado','Por escribir','Borrador','En revisión','Terminado']
 const colors=['Sin etiqueta','Violeta','Azul','Verde','Ámbar','Rosa']
 const dots=['','#bb9cff','#70c5ff','#78e1ae','#ffc66d','#ff95bc']
 const swap=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]}
-export function organize({b,modal,esc,render,save,folder,entry,chapterText,count}){
+export function organize({addChapter,b,modal,esc,render,save,folder,entry,chapterText,count}){
  const rail=document.querySelector('.chapters'),items=b.lists[0],groups=b.folders||[]
  const current=items[b.index]
  function finish(active=current){
@@ -36,15 +36,7 @@ export function organize({b,modal,esc,render,save,folder,entry,chapterText,count
    document.querySelector('dialog').close();assign(c,f)
   }
  }
- function newChapter(f,after){
-  modal('Nuevo capítulo','<label>Título<input id="new38" required maxlength="180"></label>',()=>{
-   const c=entry(document.querySelector('#new38').value.trim()||'Sin título')
-   if(f){c.folder=f.id;f.folded=false}
-   const i=after?items.indexOf(after):items.findLastIndex(v=>v.folder===f?.id)
-   b.index=i<0?items.length:i+1
-   items.splice(b.index,0,c)
-  })
- }
+ function newChapter(f,after){addChapter(null,f,after)}
  function moveGroup(f,to){
   const from=groups.indexOf(f)
   if(from===to||!groups[to])return
@@ -91,9 +83,10 @@ export function organize({b,modal,esc,render,save,folder,entry,chapterText,count
   const step=n=>{swap(items,items.indexOf(c),items.indexOf(siblings[i+n]));finish()}
   return [
    ['Cambiar título',()=>modal('Cambiar título','<input id="rename38" required maxlength="200" value="'+esc(c.title)+'">',()=>{c.title=document.querySelector('#rename38').value.trim()||c.title})],
+   ['Cambiar número…',()=>addChapter(c)],
    ['Estado y etiqueta',()=>annotate(c)],
    ['Añadir capítulo después',()=>newChapter(f,c)],
-   ['Duplicar capítulo',()=>{const copy=structuredClone(c);delete copy.id4;copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],
+   ['Duplicar capítulo',()=>{const copy=structuredClone(c);delete copy.id4;delete copy.number401;copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],
    ['Subir capítulo',()=>step(-1),i===0],['Bajar capítulo',()=>step(1),i===siblings.length-1],
    ['Mover a carpeta…',()=>relocate(c)],
    ['Enviar a la papelera',()=>removeChapter(c)]]

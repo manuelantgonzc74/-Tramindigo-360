@@ -2712,3 +2712,4 @@ dialog:has(.studio4) form{display:block}
 #text.mark4 :is(p,div)::after{content:'¶';opacity:.35}
 @media(max-width:740px){.studio4 .cols4{grid-template-columns:1fr}}
 .recent4{overflow-wrap:anywhere;white-space:normal;display:block;width:100%;text-align:left;padding:10px}dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.numbering401 [hidden]{display:none!important}.numbering401 label{display:block;margin:10px 0}.numbering401 input[type=checkbox]{width:auto;margin-right:6px}#preview401{color:var(--accent);font-weight:600}
