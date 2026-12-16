@@ -13,9 +13,11 @@ for key,weight in [('DM',440),('DB',720),('Lora',0)]:
  pm.registerFont(TTFont(key,key+".ttf"))
 pm.registerFontFamily('DM',normal='DM',bold='DB')
 W,H=A4
-c=Canvas('../Manual-Tramindigo-3.7.0.pdf',pagesize=A4)
-c.setTitle('Tramíndigo 3.7.0 | Manual de usuario de escritorio')
-c.setAuthor('Tramíndigo')
+from reportlab import rl_config
+rl_config.useA85=0
+c=Canvas('../Manual-Tramindigo-3.7.4.pdf',pagesize=A4)
+c.setTitle('Tramíndigo 3.7.4 | Manual de usuario de escritorio')
+c.setAuthor('Manuel Antonio González Cabrera')
 ink='#24213F';purple='#6045B6';muted='#55536C';light='#F1EFFB';white='#FFFFFF';gold='#FFDC96';edge='#DBD9E9'
 logo='../icono.png'
 def box(x,y,w,h,col,r=0):
@@ -36,10 +38,11 @@ titles+=['Tramas y narradores','Borradores del capítulo','Ritmo y reescritura']
 titles+=['Corregir con clic derecho','Una revisión de estilo','Ambientes de escritura']
 titles+=['Elegir una plantilla','Temas y paletas','Fondos y menciones']
 titles+=['Novedades de la versión 3.7','Cinta de opciones','Carpetas de capítulos','Pizarra de capítulos','Mapa mental','Imágenes en las notas','Dos capítulos en paralelo','Manuscrito continuo','Comentarios del capítulo','Buscar y reemplazar','Dividir y unir capítulos','Papelera de la novela','Copias y restauración','Consejos y actualizaciones']
+titles+=['Grabar una nota de voz','Guardar y trasladar el audio','Temas y barra de título','Sonidos al escribir','Buscar actualizaciones','Instalar la nueva versión']
 def bookmark(n):
  c.bookmarkPage(str(n));c.addOutlineEntry(titles[n-1],str(n),level=0)
 def head(n,section,sub):
- bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.7.0','DB',10,purple)
+ bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.7.4','DB',10,purple)
  box(40,59,515,1,edge);text(40,85,section.upper(),'DB',10,purple)
  title=titles[n-1];text(40,123,title,'Lora',min(28,510/pm.stringWidth(title,'Lora',1)))
  end=para(40,139,515,sub,12,muted)
@@ -68,7 +71,7 @@ def side(n,section,sub,img,rows,topic,extra,note,w=250,sz=11.6):
  end=para(40,y+26,515,extra,11.8)
  print(n,round(end));tip(note);c.showPage()
 bookmark(1);box(0,0,W,H,ink);box(0,0,W,9,'#9F87F1');icon(40,48,74)
-text(132,78,'TRAMÍNDIGO    /    3.7.0','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
+text(132,78,'TRAMÍNDIGO    /    3.7.4','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
 text(40,201,'Manual de usuario','Lora',46,white)
 para(42,229,490,'De la primera frase a la copia de seguridad. Aprende a planificar, escribir y revisar tu novela en tu PC.',16,'#E0DEF7')
 shot('Paralelo37',40,334,515)
@@ -93,9 +96,9 @@ for i,label in enumerate(['30   Corregir con clic derecho','31   Una revisión d
 for i,label in enumerate(['33   Elegir una plantilla','34   Temas y paletas','35   Fondos y menciones']):
  x=40+i*172
  text(x,704,label,'DB',10,purple);link(33+i,x,690,168,19)
-box(40,726,515,48,light,9)
-text(54,756,'Novedades de la versión 3.7   ›   Abrir la guía de las páginas 36 a 49','DB',12,purple)
-link(36,40,726,515,48)
+for i,label in enumerate(['36   Guía de la serie 3.7','50   Voz y copias de audio','52   Apariencia y sonido','54   Buscar e instalar actualizaciones']):
+ x=40+(i%2)*265;y=720+31*(i//2)
+ box(x,y,249,27,light,6);text(x+10,y+18,label,'DB',10,purple);link([36,50,52,54][i],x,y,249,27)
 c.showPage()
 wide(3,'01   /   Primeros pasos','Windows 11 x64 utiliza WebView2. En Linux y Mac el motor viene incluido. El editor funciona sin Internet. La inteligencia artificial es opcional.','blank','Tras pulsar Abrir editor. El manuscrito está en blanco y el contador marca cero palabras.',[
 ('Instala la aplicación.','Abre el instalador de Windows, el paquete DEB de Linux o la aplicación para tu Mac. Consulta la licencia en Ayuda. Si actualizas, haz una copia y cierra la app antes.'),
@@ -229,7 +232,7 @@ wide(28,'07   /   Planificación y ritmo','Abre el capítulo que quieres revisar
 ('Crea una copia.','Escribe un nombre y pulsa Guardar nuevo borrador. Cierra el cuadro y reescribe el capítulo.'),
 ('Compara.','Vuelve a Borradores y elige la versión anterior. Se resaltan párrafos distintos. Los cambios de orden y formato no se marcan.'),
 ('Recupera.','Confirma la recuperación del texto y su formato. Se crea una copia del texto sustituido. Las escenas y el título se mantienen.')],
-'<b>Protege tu trabajo.</b> Los borradores se guardan en la biblioteca. Crea también una copia JSON en otro disco. Al iniciar con una biblioteca válida, la 3.7.0 conserva una copia inicial en Respaldo-inicial-3.5.0.json.')
+'<b>Protege tu trabajo.</b> Los borradores se guardan en la biblioteca. Crea también una copia JSON en otro disco. Al iniciar con una biblioteca válida, la aplicación conserva una copia inicial en Respaldo-inicial-3.5.0.json.')
 wide(29,'07   /   Planificación y ritmo','En Herramientas › Ritmo por capítulo compara la extensión de tus capítulos y localiza pasajes que quieras leer en voz alta.','pulse','La barra más larga corresponde al capítulo con mayor número de palabras.',[
 ('Interpreta las cifras.','El porcentaje de diálogo es aproximado. Cuenta palabras de párrafos que comienzan con raya o comillas, incluidas las acotaciones.'),
 ('Revisa el ritmo.','Despliega oraciones largas para ver frases de más de 35 palabras. Selecciona un título para ir al capítulo y pulsa F7 para revisar.'),
@@ -266,12 +269,11 @@ wide(35,'10   /   Personalización','En Vista › Fondos y patrones puedes decor
 ('Localiza menciones.','En Novela › Menciones en la novela, selecciona una ficha de personaje o lugar. Añade un alias y guárdalo y pulsa el capítulo para abrirlo.')],'<b>Privacidad.</b> Las imágenes se guardan en la biblioteca. Para quitarlas selecciona Eliminar imagen en cada zona antes de compartir una copia.')
 
 head(36,'11   /   Guía rápida','Pulsa un tema para abrirlo. Para volver a esta lista, usa el marcador de la página 36 o el enlace del índice general.')
-for i in range(37,50):
- y=189+(i-37)*30
+for i in range(37,56):
+ y=184+(i-37)*26
  text(45,y+16,str(i),'DB',11,purple);text(83,y+16,titles[i-1],'DM',12)
  box(40,y+23,515,.6,edge);link(i,40,y,515,27)
-para(40,596,515,'<b>Si vienes de 3.6.0</b>, guarda una copia de la biblioteca y de tus audios en otra unidad. Cierra la aplicación antes de actualizar. La 3.7.0 usa la misma carpeta de datos. Si escribiste en la beta, exporta allí las novelas que quieras trasladar e impórtalas en la edición pública.',11.4)
-tip('Las capturas muestran ejemplos ficticios del editor en Chromium. Las páginas anteriores conservan imágenes de las versiones 3.1 a 3.6. Las páginas siguientes muestran la 3.7.0. Los diálogos del sistema pueden variar según tu equipo.')
+tip('Las capturas usan novelas ficticias. Las páginas 3 a 49 conservan imágenes de versiones anteriores. Las páginas 50 a 55 explican las novedades de la edición 3.7.4. Los controles del sistema pueden variar según el equipo.')
 c.showPage()
 def guide(n,img,sub,cap,a,b,d,note):
  wide(n,'11   /   Tramíndigo 3.7',sub,img+'37',cap,[v.split('|',1) for v in [a,b,d]],note)
@@ -338,6 +340,52 @@ guide(48,'Copias','Usa Archivo › Copias automáticas para definir la frecuenci
 guide(49,'Consejos','Consulta ejercicios de escritura y comprueba qué versión tienes instalada desde el menú Ayuda.','Puedes leer un consejo nuevo sin cerrar ni reiniciar el editor.',
 'Prueba un ejercicio.|En Ayuda › ¿Sabías que? Consejos, pulsa Otro consejo para cambiar la propuesta.',
 'Elige cuándo verlo.|Desmarca Al iniciar para ocultar los consejos al abrir la aplicación. Vuelve al mismo menú para activarlos.',
-'Consulta novedades.|En Ayuda › Buscar actualizaciones pulsa Consultar ahora. La consulta requiere conexión a GitHub y no instala archivos.',
-'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.7.0 no está notarizada por Apple.')
+'Consulta novedades.|En Ayuda › Buscar actualizaciones pulsa Consultar ahora. Para configurar los avisos y descargar un paquete, ve a la página 54.',
+'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.7.4 no está notarizada por Apple.')
+
+side(50,'12   /   Voz','Guarda una idea mientras escribes. El nombre del capítulo activo queda junto a la nota para que puedas recuperar el contexto más tarde.','Voz',[
+('Abre la grabadora.','Entra en la novela y elige <b>Herramientas › Notas de voz</b> o pulsa el micrófono de la barra superior.'),
+('Ponle un título.','Prueba con «Final alternativo». Pulsa <b>Grabar</b> y autoriza el micrófono si el sistema lo solicita.'),
+('Termina la toma.','Pulsa <b>Detener y guardar</b>. A los tres minutos la grabación termina automáticamente.')],
+'Escuchar una idea','Pulsa <b>Escuchar</b> junto al título. Usa los controles del reproductor para detenerte o volver atrás. Puedes consultar las notas desde cualquier capítulo de esa novela.',
+'<b>Prueba de sonido.</b> Graba una frase y escúchala antes de empezar. Si no se oye, revisa el micrófono predeterminado, el volumen y los permisos de privacidad del sistema.',254,11.2)
+head(51,'12   /   Voz','Las grabaciones se guardan en el equipo. El archivo JSON conserva referencias a los audios. Necesitas ambos para escucharlos en otra instalación.')
+y=steps([('Localiza la carpeta.','En <b>Notas de voz</b>, pulsa <b>Abrir carpeta de novelas</b>. Dentro de Biblioteca encontrarás la carpeta <b>Voces</b>. Los archivos usan nombres internos. Evita cambiarlos.'),
+('Prepara una copia.','Usa <b>Archivo › Copia de la biblioteca</b>. Espera a que termine el guardado, cierra Tramíndigo y copia la carpeta Voces completa junto al JSON en otra unidad.'),
+('Traslada la novela.','En el equipo de destino, localiza Biblioteca y cierra la aplicación. Copia los archivos de audio en su carpeta Voces sin borrar los que ya existan. Abre Tramíndigo e importa el JSON.'),
+('Verifica el resultado.','Abre la novela, busca la grabación por título y pulsa Escuchar. Conserva la copia original hasta haber comprobado el texto y la voz.')],40,194,515,12)
+text(40,y+30,'Cómo se guardan las notas','Lora',17,purple)
+para(40,y+48,515,'Windows genera archivos WAV. Linux y macOS generan WebM. Si falla el guardado, comprueba el espacio libre e intenta guardar de nuevo antes de descartar la toma. Los audios se guardan sin cifrar. Pide permiso si grabas a otra persona.',12)
+tip('<b>Antes de eliminar.</b> Al confirmar Eliminar se borra el audio del disco. Las copias antiguas que apunten a ese archivo también perderán acceso a él si no guardaste Voces por separado.')
+c.showPage()
+head(52,'13   /   Apariencia','La barra de título de la ventana sigue el tema del editor. Puedes cambiar la iluminación sin perder la paleta de colores que elegiste.')
+for x,img,caption in [(40,'Claro','Tema claro'),(306,'Oscuro','Tema oscuro')]:
+ y=shot(img,x,196,249)
+ text(x,y+23,caption,'DB',11,purple)
+steps([('Cambia de tema.','Pulsa el icono de sol o luna de la barra superior para alternar entre claro y oscuro. Comprueba el cambio en el editor y en el marco de la ventana.'),
+('Ajusta la paleta.','En Vista abre el selector de temas y paletas. Prueba una combinación. Pulsa <b>Aplicar apariencia</b> para conservarla o <b>Cancelar</b> para volver al diseño anterior.'),
+('Personaliza los fondos.','Abre <b>Vista › Fondos y patrones</b> para decorar la barra lateral o el escritorio detrás de la hoja. Consulta las páginas 34 y 35.')],40,397,515,12)
+tip('Las capturas muestran el área del editor. El marco exterior lo dibuja el sistema operativo. En Linux, algunos gestores de ventanas conservan su propio color de barra de título.')
+c.showPage()
+side(53,'13   /   Apariencia y sonido','En <b>Herramientas › Sonidos</b> puedes elegir qué escuchar mientras escribes y ajustar los avisos de sesión y de objetivos.','Sonidos374',[
+('Activa Sonido al escribir.','Selecciona <b>Máquina antigua · estilo Olivetti</b> o <b>Teclado mecánico</b>. Pulsa Probar para escuchar el perfil.'),
+('Ajusta el volumen.','Empieza con un nivel bajo. En la máquina antigua puedes activar la campanilla al pulsar Intro.'),
+('Elige los avisos.','Activa Fin de sesión o Victoria al alcanzar una meta. Ajusta el volumen de los avisos por separado y pulsa Guardar.')],
+'Escribir con menos estímulos','Si quieres oír solo el final de una sesión, desactiva Sonido al escribir y conserva el aviso del temporizador. Para añadir lluvia o cafetería, consulta la página 32.',
+'<b>Para grabar una voz más limpia</b>, usa auriculares o silencia los sonidos del teclado y los ambientes antes de pulsar Grabar.',222,11.6)
+wide(54,'14   /   Actualizaciones','Entra en <b>Ayuda › Buscar actualizaciones</b> para consultar tu versión y decidir cuándo descargar una edición posterior de la serie 3.x.','Actualizar','Ejemplo simulado. La versión 3.8.0 de la imagen ilustra un aviso de actualización.',[
+('Configura los avisos.','La casilla activa la búsqueda al abrir y cada 24 horas mientras la aplicación siga abierta. Desmárcala para consultar solo a petición.'),
+('Consulta GitHub.','Pulsa <b>Consultar ahora</b>. Si aparece una recomendación automática, elige Ver actualización o Más tarde.'),
+('Descarga el paquete.','Pulsa <b>Descargar actualización</b> y espera la confirmación. Puedes seguir escribiendo. La instalación se explica en la página 55.')],
+'<b>Privacidad.</b> La búsqueda requiere Internet. GitHub recibe datos de conexión, incluida tu IP. Tramíndigo mantiene los manuscritos y las grabaciones en el equipo.')
+head(55,'14   /   Actualizaciones','La descarga queda en <b>Biblioteca/Actualizaciones</b> cuando el tamaño y la huella SHA-256 coinciden con los datos publicados por GitHub.')
+y=steps([('Prepara la instalación.','Pulsa <b>Abrir carpeta de actualizaciones</b>. Guarda tu novela, haz una copia de la biblioteca y de Voces, y cierra Tramíndigo.'),
+('Windows 11 x64.','Extrae el ZIP completo en una carpeta. Abre el instalador .exe y sigue el asistente.'),
+('Ubuntu de 64 bits.','Abre el paquete .deb con el instalador de paquetes del sistema y confirma la actualización.'),
+('macOS.','Usa arm64 para Apple Silicon o x64 para Intel. Descomprime el ZIP y copia Tramíndigo en Aplicaciones. Conserva tus copias de seguridad.'),
+('Comprueba la versión.','Vuelve a abrir la aplicación y consulta <b>Ayuda › Acerca de Tramíndigo</b>. Comprueba que puedes leer la novela y reproducir las notas de voz.')],40,185,515,11.8)
+text(40,y+22,'Si la descarga falla','Lora',16,purple)
+para(40,y+39,515,'Comprueba tu conexión y el espacio disponible. Vuelve a consultar y descarga de nuevo. Desde la versión 3.7.2 o anterior, descarga el paquete directamente en <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>.',11.5)
+tip('La verificación SHA-256 comprueba la integridad del archivo. El instalador de Windows carece de firma de editor y la aplicación de macOS no está notarizada. Mantén activas las protecciones del sistema.')
+c.showPage()
 c.save()

@@ -2653,3 +2653,5 @@ dialog:has(.photo37){width:min(94vw,960px)}
 .idea37{position:absolute;width:190px;height:118px;padding:7px;border-radius:10px}
 .idea37 b{cursor:move;flex:1;touch-action:none;user-select:none;font-size:20px}
 .idea37 textarea{height:70px;resize:none}
+
+#voice373 [hidden], #download373[hidden], #folder373[hidden] { display:none !important; }

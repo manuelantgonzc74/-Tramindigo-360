@@ -36,7 +36,7 @@ try {
   await p.getByText("Ayuda",{exact:true}).click();
   await p.click(".bar details[open] [data-a=about]");
   await p.waitForSelector(".about svg");
-  if (!(await p.innerText(".identity")).includes("3.7.3")) throw Error("version");
+  if (!(await p.innerText(".identity")).includes("3.7.4")) throw Error("version");
   await p.screenshot({path:"Acerca.png"});
   await p.keyboard.press("Escape");
   await p.keyboard.press("F1");

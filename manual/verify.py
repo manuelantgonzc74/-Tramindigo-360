@@ -1,11 +1,11 @@
 import fitz
 from PIL import Image
-d=fitz.open('../Manual-Tramindigo-3.7.0.pdf')
-assert len(d)==len(d.get_toc())==49
-assert set(range(3,50))=={int(l['page'])+(l['kind']==1) for i in [1,35] for l in d[i].get_links()[1:]}
+d=fitz.open('../Manual-Tramindigo-3.7.4.pdf')
+assert len(d)==len(d.get_toc())==55
+assert set(range(3,56))=={int(l['page'])+(l['kind']==1) for i in [1,35] for l in d[i].get_links()[1:]}
 print(len(d),len(d.get_toc()),sum(len(p.get_links()) for p in d))
 print([l.get('page') for l in d[1].get_links()])
-im=Image.new('RGB',(6*160,9*228),'#ddd')
+im=Image.new('RGB',(6*160,10*228),'#ddd')
 for i,p in enumerate(d):
  pix=p.get_pixmap(matrix=fitz.Matrix(.26,.26))
  im.paste(Image.frombytes('RGB',(pix.width,pix.height),pix.samples),(160*(i%6),228*(i//6)))

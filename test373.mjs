@@ -37,9 +37,13 @@ try{
  assert.equal(db.books[0].voices[0].title,'Mi idea')
  await p.getByText('Ayuda',{exact:true}).first().click()
  await p.click('[data-a=updates37]')
+ assert.equal(await p.isVisible('#download373'),false)
+ assert.equal(await p.isVisible('#folder373'),false)
  await p.click('#check37')
  await p.click('#download373')
  await p.waitForSelector('#folder373:visible')
+ assert.equal(await p.isVisible('#download373'),false)
+ assert.match(await p.innerText('#answer37'),/Descarga verificada/)
  assert.deepEqual(errors,[])
  console.log('OK 3.7.3')
 }finally{await browser.close()}
