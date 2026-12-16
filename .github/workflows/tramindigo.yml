@@ -2,34 +2,21 @@ name: Tramíndigo
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  actions: read
+  contents: write
 jobs:
-  screenshots:
-    runs-on: macos-latest
-    timeout-minutes: 10
+  copy:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Abrir el paquete publicado y capturar la ventana
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sw_vers
-          arch=$(uname -m)
-          file=Tramindigo-4.0.1-macOS-${arch/x86_64/x64}.zip
-          gh release download v4.0.1 -p "$file" -p SHA256SUMS.txt
-          grep -F "$file" SHA256SUMS.txt | shasum -a 256 -c -
-          unzip -qn "$file"
-          codesign --verify --deep --strict Tramindigo4.app
-          npm ci --ignore-scripts
-          swiftc window.swift -o window
-          node shots.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
+          run-id: 49888455830
+          github-token: ${{ github.token }}
+          path: shots
           name: mac401
-          path: shots/*.png
+      - run: |
+          ls -l shots/
+          git add shots/*.png
+          git -c user.name="Tramindigo QA" -c user.email="manuelantgonzc74@users.noreply.github.com" commit -m "Vista previa de macOS con datos ficticios"
+          git push origin HEAD:refs/heads/qa/capturas-mac401
