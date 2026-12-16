@@ -438,6 +438,7 @@ document.onclick = (e) => {
   if(a.startsWith('tab37')){
     ribbonIndex=Number(a.slice(5));$('.ribbon37').outerHTML=ribbon();paint();return
   }
+  if(a==='nativeQt')return openQtEditor?.()
   if(a==='cork')return planner().cork()
   if(a==='folderAdd')return planner().folder()
   if(a==='mind')return planner().mind()
@@ -1018,6 +1019,7 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      window.qt?.webChannelTransport&&!page&&["nativeQt","Editor nativo Qt","Pencil","F6"],
       ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
       ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
       ["all37","Manuscrito continuo","BookOpen"],
@@ -2348,5 +2350,44 @@ function replaceDialog(){
    if(!updates.length||!confirm('¿Reemplazar '+updates.reduce((a,x)=>a+x.hits,0)+' coincidencias en '+updates.length+' capítulos?'))return
    for(const {c,html} of updates){snapshot('Antes de reemplazar',c);c.body=html}
    d.close();render();save()
+ }
+}
+
+// Only the experimental Qt shell provides this bridge.
+let openQtEditor
+if(window.qt?.webChannelTransport){
+ let target, original
+ openQtEditor=()=>{
+   if(page || d.open || focus || document.querySelector('dialog[open]'))return
+   target=chap()
+   original=target.body
+   request('nativeEdit',{title:target.title,body:clean(original),book:b.title,
+     dark:document.body.classList.contains('night')||['night','graphite'].includes(document.documentElement.dataset.tone),
+     font:font()}).catch(()=>alert('No se pudo abrir el editor Qt.'))
+ }
+ document.addEventListener('keydown',e=>{
+   if(e.key==='F6'){e.preventDefault();if(!e.repeat)openQtEditor()}
+ })
+ window.qtApply=(html)=>{
+   if(!target||target!==chap()||page||target.body!==original||d.open)return false
+   const doc=new DOMParser().parseFromString(html,'text/html')
+   for(const el of doc.body.querySelectorAll('span')){
+     const style=el.style
+     let node=el
+     for(const [name,on] of [['strong',parseInt(style.fontWeight)>=600],['i',style.fontStyle==='italic'],['u',style.textDecoration.includes('underline')],['strike',style.textDecoration.includes('line-through')]]){
+       if(on){const wrap=doc.createElement(name);node.replaceWith(wrap);wrap.append(node);node=wrap}
+     }
+   }
+   for(const el of doc.body.querySelectorAll('*')){
+     const align=el.getAttribute('align')||el.style.textAlign
+     el.removeAttribute('style')
+     if(['center','right','justify','left'].includes(align))el.style.textAlign=align
+   }
+   const result=clean(doc.body.innerHTML)
+   snapshot('Antes de editar en Qt',target)
+   $('#text').innerHTML=result
+   $('#text').dispatchEvent(new Event('input'))
+   target=null
+   return true
  }
 }

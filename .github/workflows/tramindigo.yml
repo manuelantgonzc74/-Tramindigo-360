@@ -1,88 +1,56 @@
-name: Tramíndigo
+name: Tramíndigo Qt · Windows 11 · Pruebas
 on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: tramindigo-beta37
-  cancel-in-progress: false
-env:
-  TAG: ${{ github.event.release.tag_name || github.ref_name }}
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+  qt:
+    runs-on: windows-2025
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          path: automation
-      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
-          ref: ${{ github.sha }}
-          path: src
-          persist-credentials: false
+          go-version-file: go.mod
+          cache: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: src/go.mod
-          cache: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Preparar editor y probar el núcleo
-        working-directory: src
+      - name: Editor y dependencias Qt
         shell: bash
         run: |
-          mkdir out
           npm ci
           npm run build
-          go test -buildvcs=false ./...
-      - name: Compilar instalador Windows
-        if: runner.os == 'Windows'
-        working-directory: src
-        shell: pwsh
-        run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
-          node compilar.mjs --instalador
-          if ($LASTEXITCODE) { exit 1 }
-          python empaquetar31.py
-          if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows11.zip out/
-      - name: Probar editor y sonidos
-        if: runner.os == 'Linux'
-        working-directory: src
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick xvfb xauth
-          export CHROMIUM="$(command -v google-chrome)"
-          npm test
-          node testR5.mjs
-          node test36.mjs
-          node test37.mjs
-          node testPlanning.mjs
-      - name: Empaquetar Linux y macOS
-        if: runner.os != 'Windows'
-        working-directory: src
-        run: |
-          python3 -m pip install 'Pillow>=11,<13'
-          bash ../automation/ci/unix.sh
-      - name: Adjuntar instrucciones y sumas
+          python -m pip install PySide6==6.10.2 pyinstaller==6.19.0
+      - name: Compilar y probar la biblioteca aislada
         shell: bash
         run: |
-          cp src/PRUEBAS.md src/out/
-          cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.deb']))"
+          go test -tags qt -buildvcs=false ./...
+          go build -tags qt -trimpath -buildvcs=false -ldflags='-H windowsgui -s -w' -o qt/biblioteca.exe .
+          node testKeys372.mjs
+      - name: Probar edición nativa, borradores, archivos y recuperación
+        timeout-minutes: 4
+        run: python qt/test_app.py
+      - name: Empaquetar ventana y motor de Qt
+        shell: bash
+        run: |
+          python -m PyInstaller --clean --noconfirm --windowed --onedir --name Tramindigo-Qt --icon pluma.ico --distpath bundle --add-data "qt/bridge.js:." --add-data "icono.png:." --add-data "Manual-Tramindigo-3.7.0.pdf:." --add-binary "qt/biblioteca.exe:." qt/tramindigo.py
+          cd bundle/Tramindigo-Qt
+          cp ../../qt/LEEME.txt ../../LICENSE ../../Licencias.txt ../../Privacidad.txt .
+          cp -r ../../diccionario Diccionario
+          test -s Tramindigo-Qt.exe
+          test -s _internal/biblioteca.exe
+          test -s _internal/Manual-Tramindigo-3.7.0.pdf
+          find _internal -name QtWebEngineProcess.exe | grep QtWebEngineProcess
+          sha256sum Tramindigo-Qt.exe _internal/biblioteca.exe _internal/Manual-Tramindigo-3.7.0.pdf > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: instaladores-${{ runner.os }}
-          path: src/out/
-          if-no-files-found: error
-          compression-level: 0
+          path: bundle/Tramindigo-Qt/
+          name: Tramindigo-Qt6-Prueba-Windows11-x64
           retention-days: 14
+          if-no-files-found: error

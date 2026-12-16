@@ -1,0 +1,12 @@
+TRAMÍNDIGO · QT 6 · PRUEBA HÍBRIDA PARA WINDOWS 11 x64
+
+1. Extrae TODO el ZIP en una carpeta nueva. Abre Tramindigo-Qt.exe junto a la carpeta _internal. Es una compilación de prueba sin firma comercial. No desactives las protecciones del sistema.
+2. Se abre maximizada. Los datos se guardan en %LOCALAPPDATA%\Tramindigo-Qt-Pruebas\Biblioteca. Comprueba la ubicación con Archivo → Abrir carpeta. Esta edición no migra tu biblioteca de producción.
+3. Usa una novela ficticia o importa un duplicado JSON desde Archivo → Importar novelas. Mantén aparte el original y los audios personales.
+4. La vista completa usa Qt WebEngine con el editor de 3.7.2. Desde un capítulo pulsa F6 o Vista → Editor nativo Qt para comparar con QTextEdit.
+5. Prueba Ctrl+B, Ctrl+I y Ctrl+U en la ventana nativa. Ctrl+S o Aplicar y volver transfiere los cambios al editor completo y conserva un borrador previo. Espera a ver Guardado en el PC. La ventana nativa no guarda automáticamente antes de aplicar. Esc permite descartar los cambios.
+6. Comprueba Archivo → Borradores del capítulo. Los saltos, las listas y los estilos pueden cambiar al convertir el formato de Qt. Usa la vista completa para la edición avanzada, los sonidos, la revisión y la planificación.
+7. Exportar PDF abre un diálogo para guardar el archivo. Para imprimir en papel abre el PDF en tu lector. El manual 3.7.0 describe la interfaz compartida. La IA y LanguageTool requieren sus servicios locales.
+8. Para comparar, prueba la misma copia del manuscrito en ambas aplicaciones. Revisa acentos, sangrías, imágenes, guardado y exportación. Evita trabajar con tu única copia.
+
+Prueba basada en Tramíndigo 3.7.2 de Manuel Antonio González Cabrera, GPL v3. Qt y PySide6 conservan sus licencias. Código de esta prueba en https://github.com/manuelantgonzc74/-Tramindigo-360/tree/pruebas/qt6-escritorio

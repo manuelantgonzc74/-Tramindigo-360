@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows || qt
 
 package main
 
@@ -18,13 +18,16 @@ func handle(a string, p json.RawMessage) (any, error) {
 	switch a {
 	case "page":
 		platform := "Linux x64"
+		if runtime.GOOS == "windows" {
+			platform = "Windows x64"
+		}
 		if runtime.GOOS == "darwin" {
 			platform = "macOS Intel"
 			if runtime.GOARCH == "arm64" {
 				platform = "macOS Apple Silicon"
 			}
 		}
-		return strings.NewReplacer("Windows x64", platform, "WebView2", "Electron").Replace(pageHTML), nil
+		return strings.NewReplacer("Windows x64", platform, "WebView2", hostEngine).Replace(pageHTML), nil
 	case "repair":
 		return true, repairLibrary()
 	case "proof32":

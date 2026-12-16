@@ -1,3 +1,5 @@
+//go:build !qt
+
 package main
 
 import (
