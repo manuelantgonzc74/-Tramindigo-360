@@ -3,18 +3,19 @@ const path=require('node:path'),fs=require('node:fs'),{spawn}=require('node:chil
 const resources=process.resourcesPath
 const url='tramindigo://local/editor'
 app.setName('Tramíndigo')
-const profile=path.join(app.getPath('appData'),'Tramindigo4Dev')
+const profile=path.join(app.getPath('appData'),'Tramindigo4')
 fs.mkdirSync(profile,{recursive:true})
 app.setPath('userData',profile)
 const library=path.join(profile,'Biblioteca')
 let launch=process.argv.slice(1).find(v=>v.toLowerCase().endsWith('.tramindigo'))
-app.on('open-file',(e,file)=>{e.preventDefault();launch=file})
+let pendingFile
+app.on('open-file',(e,file)=>{e.preventDefault();if(core)pendingFile=file;else launch=file})
 let win,core,ready=false,closing=false,seq=0
 const pend=new Map()
 protocol.registerSchemesAsPrivileged([{scheme:'tramindigo',privileges:{standard:true,secure:true}}])
 if(!app.requestSingleInstanceLock())app.quit()
 else {
-app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}})
+app.on('second-instance',(_,argv)=>{pendingFile=argv.find(f=>f.toLowerCase().endsWith('.tramindigo'));if(win){if(win.isMinimized())win.restore();win.focus()}})
 app.whenReady().then(start).catch(e=>{dialog.showErrorBox('Tramíndigo',e.message);app.exit(1)})
 }
 function call(action,data={}){
@@ -39,7 +40,7 @@ async function start(){
     info.isMainFrame && info.requestingUrl===url && info.mediaTypes?.length===1 && info.mediaTypes[0]==='audio'
   callback(!!allowed)
  })
- win=new BrowserWindow({title:'Tramíndigo 4.0.0-beta.1',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 4.0.0',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())
@@ -49,11 +50,25 @@ async function start(){
  ipcMain.handle('tramindigo',async(e,a,p)=>{
  if(e.sender!==wc||e.senderFrame!==wc.mainFrame||e.senderFrame.url!==url)throw Error('Acceso denegado')
  switch(a){
+ case "pending4":{
+  if(!pendingFile)return false
+  const file=pendingFile;pendingFile=null
+  return call("pending4",{path:file})
+ }
+ case "docSelect":throw Error("Acceso denegado")
+ case "docPick":{
+ const opts={filters:[{name:"Tramíndigo",extensions:["tramindigo"]}]}
+ const choice=p.save?await dialog.showSaveDialog(win,{...opts,defaultPath:String(p.name).replace(/[^\p{L}\p{N} ._-]/gu,"_").slice(0,100)+".tramindigo"}):await dialog.showOpenDialog(win,{...opts,properties:["openFile"]})
+ if(choice.canceled)return false
+ let file=p.save?choice.filePath:choice.filePaths[0]
+ if(p.save&&!file.toLowerCase().endsWith(".tramindigo"))file+=".tramindigo"
+ return call("docSelect",{path:file})
+ }
  case 'voiceBackend':return 'electron'
  case 'titleTheme':require('electron').nativeTheme.themeSource=p.dark?'dark':'light';win.setBackgroundColor(p.dark?'#242435':'#ffffff');return true
  case 'updateFolder':return shell.openPath(path.join(library,'Actualizaciones'))
  case 'folder':return shell.openPath(library)
- case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-4.0.0-beta.1.pdf')))throw Error('Manual');return true
+ case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-4.0.0.pdf')))throw Error('Manual');return true
  case 'fullscreen':win.setFullScreen(!!p.on);return true
  case 'ready':ready=true;return true
  case 'exit':closing=true;setImmediate(()=>win.destroy());return true

@@ -432,7 +432,7 @@ document.onmousedown = (e) => {
   if (e.target.closest('[data-a^="fmt"],[data-a=assistant]'))
     e.preventDefault();
 };
-document.onclick = (e) => {
+document.onclick = async (e) => {
   if (
     document.body.classList.contains("toggle") &&
     !e.target.closest("aside,dialog") &&
@@ -447,6 +447,9 @@ document.onclick = (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a.startsWith('file4-'))return files4(a.slice(6))
+  if(file4&&["restore37",'history','settings37','restore','import'].includes(a))return alert('Vuelve a la biblioteca desde Archivo para usar esta función. Para revisar el documento usa Novela > Versiones y tareas.')
+  if(file4&&(a==="create"||a==="v3wizard")){await files4("home");if(file4)return}
   if(a.startsWith('studio4-'))return workspace4()[a.slice(8)]()
   if(a==="print38")return compileBook({b,modal,esc,chapterText})
   if(a==='reset38'){
@@ -742,6 +745,83 @@ document.onclick = (e) => {
   render();
   save();
 };
+let file4='',home4=null,fileBusy=false,desktop4=false
+function fileStatus(){
+ document.title=file4?file4.split(/[\\/]/).pop()+' · Tramíndigo':'Tramíndigo'
+ message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
+}
+function docData(){
+ const books=file4?db.books:[b]
+ return {books,id:books.indexOf(b),sagas4:(db.sagas4||[]).filter(s=>books.some(n=>n.saga4===s.id))}
+}
+async function settleFile(){
+ while(busy)await new Promise(r=>setTimeout(r,60))
+ await flush()
+ if(dirty||conflict||busy)throw Error('pending')
+}
+async function files4(op,index=-1,pass=''){
+ if(fileBusy)return
+ if(recording())return alert("Termina la grabación antes de cambiar de archivo.")
+ if(op==='recent'){
+  const paths=await request('docRecent')
+  modal('Archivos recientes',paths.length?paths.map((v,i)=>'<button type="button" class="recent4" data-file="'+i+'">'+esc(v)+'</button>').join(''):'<p>Aún no has abierto archivos.</p>')
+  d.querySelectorAll('[data-file]').forEach(el=>el.onclick=()=>{d.close();files4('open',+el.dataset.file)})
+  return
+ }
+ fileBusy=true
+ const prior=app.inert
+ app.inert=true
+ try{
+  if(op==='as'&&file4){
+   clearTimeout(timer);timer=null
+   while(busy)await new Promise(r=>setTimeout(r,50))
+  }else await settleFile()
+  if(op==='save'&&file4){fileStatus();return}
+  if(op==='home'){
+   if(file4){
+    await request('docClose');file4='';db=home4;home4=null;b=db.books[db.id]
+    page=0;focus=false;d.close();render();fileStatus()
+   }
+   return
+  }
+  const writing=op==='as'||op==='save'
+  if(index===-1&&op!=='startup'&&op!=='unlock'){
+   if(!await request('docPick',{save:writing,name:b.title}))return
+  }
+  const current=serial
+  let data,path
+  if(writing){
+   data=docData()
+   if(!validCollection(data))throw Error()
+   const r=await request('docAs',{library:data})
+   path=r.path
+  }else{
+   const details=await request('docChoose',{index,startup:op==='startup'})
+   path=details.path
+   if(details.encrypted&&op!=='unlock'){
+    modal('Abrir proyecto cifrado','<label>Contraseña<input type="password" id="unlock4" autocomplete="off" required></label><p>Los audios de trabajo se extraen en la carpeta local del equipo.</p>',null)
+    const form=d.querySelector('form')
+    form.insertAdjacentHTML('beforeend','<button class="primary" type="submit">Abrir</button>')
+    form.onsubmit=e=>{e.preventDefault();const key=$('#unlock4').value;d.close();files4('unlock',-1,key)}
+    return
+   }
+   const read=await request('docRead',{pass})
+   data=read.library
+   if(!validCollection(data)||serial!==current)throw Error()
+   for(const book of data.books)for(const chapter of book.lists[0])chapter.body=clean(chapter.body)
+   await request('docAttach',{path:read.hash,pass})
+  }
+  if(!path)throw Error()
+  if(!file4)home4=db
+  file4=path
+  db={...structuredClone({...home4,books:[],sagas4:[]}),books:structuredClone(data.books),sagas4:structuredClone(data.sagas4||[]),id:data.id}
+  b=db.books[db.id];page=0;focus=false;dirty=false;clearTimeout(timer);timer=null
+  d.close();render();fileStatus()
+ }catch(e){
+  alert(e.message==='pending'?'Quedan cambios pendientes. Guarda una copia con Guardar como antes de continuar.':(op==='as'||op==='save')?'No se creó el archivo. Elige un nombre nuevo terminado en .tramindigo y comprueba los permisos y el espacio.':'No se pudo abrir el archivo. Comprueba su ubicación, integridad y contraseña.')
+ }finally{fileBusy=false;app.inert=prior;if(dirty&&!timer&&!conflict)timer=setTimeout(flush,1200)}
+}
+
 let revision,
   dirty = false,
   busy = false,
@@ -749,18 +829,19 @@ let revision,
   conflict = false,
   serial = 0;
 const status = document.createElement("button");
-status.id = "sync";
+status.id = "sync";status.setAttribute("aria-live","polite");
 document.body.append(status);
 function message(text, error = false) {
   status.textContent = text;
   status.classList.toggle("warning", error);
-  status.title = "Estado y opciones de guardado";
+  status.title = file4||"Estado y opciones de guardado";
 }
 async function request(action, payload = {}) {
+  if(action==="voiceDelete"&&home4?.books.some(n=>n.voices?.some(v=>v.key===payload.key)))return true
   return window.plumaAPI("PLUMA_TOKEN", action, payload);
 }
 window.closePluma = async () => {
-  if(installing381)return
+  if(installing381||fileBusy)return
   if(updating&&!confirm("Hay una consulta o descarga en curso. ¿Salir y cancelarla?"))return
   if(recording()){alert("Detén y guarda la grabación antes de salir.");return}
   if (busy) {
@@ -772,7 +853,10 @@ window.closePluma = async () => {
   else options();
 };
 addEventListener("keydown", (e) => {
-  if (e.key === "F7" && !page && !d.open) {
+  if(desktop4&&(e.ctrlKey||e.metaKey)&&!d.open&&['s','o'].includes(e.key.toLowerCase())){
+   e.preventDefault();files4(e.key.toLowerCase()==='o'?'open':e.shiftKey?'as':'save');return
+  }
+  if (e.key === "F7"  && !page && !d.open) {
     e.preventDefault();
     review({ editor: $("#text"), book: b, modal, esc, btn, save, request });
     return;
@@ -808,6 +892,13 @@ async function flush() {
   const current = serial;
   try {
     if(!validCollection(db))throw Error("Datos incompletos")
+    if(file4){
+      await request('docWrite',{library:docData()})
+      dirty=current!==serial
+      if(dirty)timer=setTimeout(flush,150)
+      else fileStatus()
+      return
+    }
     const result = await request("save", { rev: revision, library: db });
     if(result.conflict)throw Error("409");if(!Number.isSafeInteger(result.rev))throw Error();
     revision = result.rev;
@@ -818,7 +909,7 @@ async function flush() {
   } catch (e) {
     conflict = e.message === "409";
     message(
-      conflict ? "Conflicto · Ver opciones" : "Sin guardar · Ver opciones",
+      file4?"Archivo sin guardar · Ver opciones":conflict ? "Conflicto · Ver opciones" : "Sin guardar · Ver opciones",
       true,
     );
   } finally {
@@ -829,6 +920,7 @@ function backup(){download("Biblioteca-Tramindigo-"+Date.now()+".json",JSON.stri
 function options() {
   modal(
     "Guardado local",
+    (file4?'<p class="recent4">'+esc(file4)+'</p>'+btn("Download","Guardar como…","file4-as","Guardar como"):'')+
     "<p>" +
       (dirty
         ? "Hay cambios pendientes. Comprueba el espacio en disco y descarga una copia antes de salir."
@@ -940,7 +1032,12 @@ async function start() {
     if (!stored) schedule();
     else message("✓ Guardado en el PC");
     const info4=await request("projectInfo").catch(()=>null)
-    if(info4?.startup)await workspace4().projects(true)
+    desktop4=info4?.documents===true
+    if(desktop4)setInterval(async()=>{
+     if(fileBusy||busy||recording()||(d.open&&!$('#resume35')))return
+     if(await request('pending4').catch(()=>false)){d.close();await files4('startup')}
+    },1500)
+    if(info4?.startup)await files4('startup')
     else if(info4?.unclean&&confirm('La sesión anterior se interrumpió. Se ha cargado el último guardado válido. ¿Consultar también el historial?'))await historyList()
     else if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
     else if(db.tips!==false)planner().toast()
@@ -1020,6 +1117,11 @@ function menuBar() {
   return (
     '<div class="bar">' +
     group("Archivo", [
+      ["file4-open","Abrir .tramindigo","BookOpen"],
+      ["file4-save","Guardar","Archive"],
+      ["file4-as","Guardar como…","Download"],
+      ["file4-recent","Recientes","Timer"],
+      ...(file4?[["file4-home","Volver a la biblioteca","Book"]]:[]),
       ["studio4-projects","Proyectos .tramindigo","Archive"],
       ["books", "Mis novelas", "BookOpen"],
       ["create", "Nueva novela", "Plus"],
@@ -1868,6 +1970,7 @@ function wizard(mode='guided',fresh=false){
  b.plot=[pick('conflict'),pick('ending')].filter(Boolean).join('\n\n')
  if(name==='Copo de nieve')b.lists[4].push(entry('Desarrolla tu premisa','Escribe una frase. Amplíala a un párrafo con tres cambios decisivos. Desarrolla cada cambio en una escena desde el punto de vista de un personaje.'))
  page=0;focus=false
+ if(desktop4)setTimeout(()=>files4('as'),0)
  })
  const update=i=>{
   $('#scheme').value=i
@@ -2238,6 +2341,17 @@ async function autoCheck(){
  }catch{}
 }
 function checkUpdates(known){
+ if(desktop4){
+  modal('Buscar actualizaciones','<p>Tramíndigo '+version+' · Canal estable</p><p>Consulta GitHub sin enviar el manuscrito. GitHub recibirá tu dirección IP. La instalación es manual.</p><button type="button" id="stable4">Comprobar ahora</button><p role="status" id="release4"></p><label>Descargas oficiales<input readonly value="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest"></label>')
+  const button=$('#stable4'),out=$('#release4')
+  button.onclick=async()=>{
+   button.disabled=true;out.textContent='Consultando…'
+   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Abre el enlace en tu navegador.':'Tienes la última versión estable de la serie 4.'}
+   catch{out.textContent='No se pudo consultar GitHub. Vuelve a intentarlo más tarde.'}
+   finally{button.disabled=false}
+  }
+  return
+ }
  notice?.remove()
  modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="install381" class="primary">Descargar e instalar</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
  const out=$('#answer37'),check=$('#check37'),get=$('#download373'),folder=$('#folder373'),auto=$('#auto373')
@@ -2380,7 +2494,7 @@ function openDesk(continuous){
  document.body.append(box)
  const panes=box.lastChild
  const badge=box.querySelector('span')
- const sync=()=>badge.textContent=status.textContent
+ const sync=()=>{badge.textContent=status.textContent;badge.title=status.title}
  const observer=new MutationObserver(sync)
  observer.observe(status,{childList:true,subtree:true});sync()
  box.querySelector('button').onclick=()=>box.close()

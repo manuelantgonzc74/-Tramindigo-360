@@ -69,17 +69,23 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	if action == "stableInfo" {
+		return stableInfo()
+	}
 	if action == "regional4" {
 		return regional4(payload)
 	}
 	if action == "downloadUpdate" || action == "updateStatus" || action == "updates" {
-		return nil, errors.New("Actualizaciones desactivadas en la edición de desarrollo")
+		return nil, errors.New("Usa la página oficial de versiones para descargar")
 	}
 	if action == "voiceRead" || action == "voiceWrite" || action == "voiceDelete" {
 		return voiceFile(action, payload)
 	}
 	diskMu.Lock()
 	defer diskMu.Unlock()
+	if strings.HasPrefix(action, "doc") {
+		return documentAction(action, payload)
+	}
 	if strings.HasPrefix(action, "project") {
 		return project4(action, payload)
 	}

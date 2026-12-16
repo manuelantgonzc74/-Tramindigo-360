@@ -208,3 +208,37 @@ func updateJob(action string, payload json.RawMessage) (any, error) {
 	}()
 	return true, nil
 }
+
+// Stable 4 only checks the public release feed. Installers are obtained manually.
+var stableTag = regexp.MustCompile(`^v4\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
+
+func stableInfo() (string, error) {
+	res, e := githubClient(12 * time.Second).Get(releaseAPI)
+	if e != nil {
+		return "", updateError
+	}
+	defer res.Body.Close()
+	var rows []struct {
+		Tag               string `json:"tag_name"`
+		Draft, Prerelease bool
+	}
+	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&rows) != nil {
+		return "", updateError
+	}
+	best := "v4.0.0"
+	order := 0
+	for _, r := range rows {
+		parts := stableTag.FindStringSubmatch(r.Tag)
+		if r.Draft || r.Prerelease || parts == nil {
+			continue
+		}
+		a, _ := strconv.Atoi(parts[1])
+		b, _ := strconv.Atoi(parts[2])
+		n := a*1000000 + b
+		if n > order {
+			order = n
+			best = r.Tag
+		}
+	}
+	return best, nil
+}

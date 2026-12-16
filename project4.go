@@ -333,7 +333,7 @@ func project4(action string, payload json.RawMessage) (any, error) {
 	}
 	switch action {
 	case "projectInfo":
-		return map[string]any{"dir": backupFolder(), "startup": openingPath != "", "unclean": unclean}, nil
+		return map[string]any{"documents":true,"dir": backupFolder(), "startup": openingPath != "", "unclean": unclean}, nil
 	case "projectDestination":
 		if p.Dir != "" {
 			st, e := os.Stat(p.Dir)

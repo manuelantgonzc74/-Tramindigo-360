@@ -1,3 +1,9 @@
+# Tramíndigo 4.0.0
+
+Archivos .tramindigo con icono de la aplicación, guardado directo, Guardar como, recientes y recuperación. Incluye sagas, revisión granular y diccionarios regionales. Usa Ayuda para consultar versiones. La instalación de actualizaciones es manual.
+
+## Historial anterior
+
 # Tramíndigo 3.8.1 · Beta pública
 
 **Papelera.** Haz clic derecho en la papelera lateral para vaciarla. Dentro puedes hacer clic derecho sobre una fila o pulsar ··· para recuperar o eliminar definitivamente un elemento. Confirma antes de borrar. Se afecta únicamente la novela activa. Una carpeta incluye sus capítulos. Las copias anteriores y el historial no se borran.

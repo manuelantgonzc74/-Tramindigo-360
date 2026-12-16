@@ -25,9 +25,14 @@ func alert(s string) {
 }
 func main() {
 	runtime.LockOSThread()
-	m, _ := windows.UTF16PtrFromString("Local\\TramíndigoDesktop4Dev")
+	m, _ := windows.UTF16PtrFromString("Local\\TramíndigoDesktop4")
 	lock, e := windows.CreateMutex(nil, false, m)
 	if e != nil {
+		if e == windows.ERROR_ALREADY_EXISTS && len(os.Args) == 2 && docPath(os.Args[1]) && os.Getenv("LOCALAPPDATA") != "" {
+			if atomic(filepath.Join(os.Getenv("LOCALAPPDATA"), "Tramindigo4", "Biblioteca", "Abrir4"), []byte(os.Args[1])) == nil {
+				return
+			}
+		}
 		alert("Tramíndigo ya está abierta o no se pudo iniciar.")
 		return
 	}
@@ -37,7 +42,7 @@ func main() {
 		alert("No se encontró la carpeta de usuario.")
 		return
 	}
-	root = filepath.Join(base, "Tramindigo4Dev", "Biblioteca")
+	root = filepath.Join(base, "Tramindigo4", "Biblioteca")
 	if e = migrationBackup(); e != nil {
 		alert("No se pudo crear la copia inicial de seguridad. Comprueba los permisos y el espacio disponible. " + e.Error())
 		return
@@ -51,7 +56,7 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4Dev", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.0.0-beta.1 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.0.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -64,6 +69,19 @@ func main() {
 			return nil, errors.New("Acceso denegado")
 		}
 		switch action {
+		case "pending4":
+			name := filepath.Join(root, "Abrir4")
+			if content, err := os.ReadFile(name); err == nil && os.Remove(name) == nil && docPath(string(content)) {
+				diskMu.Lock()
+				openingPath = string(content)
+				diskMu.Unlock()
+				return true, nil
+			}
+			return false, nil
+		case "docPick":
+			return pickFile(uintptr(w.Window()), payload)
+		case "docSelect":
+			return nil, projectFailure
 		case "voiceBackend":
 			return "windows", nil
 		case "titleTheme":
@@ -77,7 +95,7 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-4.0.0-beta.1.pdf"))
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-4.0.0.pdf"))
 			if err != nil {
 				return nil, err
 			}

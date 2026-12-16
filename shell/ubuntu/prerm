@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
-target=/etc/apparmor.d/tramindigo4-dev
-if [ "$1" = remove ] && [ "$(readlink "$target" || :)" = /usr/share/tramindigo4-dev/tramindigo4-dev.apparmor ];then
+target=/etc/apparmor.d/tramindigo4
+if [ "$1" = remove ] && [ "$(readlink "$target" || :)" = /usr/share/tramindigo4/tramindigo4.apparmor ];then
  if command -v apparmor_parser >/dev/null;then apparmor_parser -R "$target" || :;fi
  rm -f "$target"
 fi

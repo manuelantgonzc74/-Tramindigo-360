@@ -2711,3 +2711,4 @@ dialog:has(.studio4) form{display:block}
 #text.styled4 :is(p,div){margin-block:var(--before4) var(--after4)}
 #text.mark4 :is(p,div)::after{content:'¶';opacity:.35}
 @media(max-width:740px){.studio4 .cols4{grid-template-columns:1fr}}
+.recent4{overflow-wrap:anywhere;white-space:normal;display:block;width:100%;text-align:left;padding:10px}dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

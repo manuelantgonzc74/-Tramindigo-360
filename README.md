@@ -1,6 +1,6 @@
-**Tramíndigo 4.0.0 beta 1** · [Manual actualizado](Manual-Tramindigo-4.0.0-beta.1.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.0.0-beta.1)
+**Tramíndigo 4.0.0** · [Manual actualizado](Manual-Tramindigo-4.0.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.0.0)
 
-> **Rama de desarrollo 4.0.0-beta.1** · [Guía y límites de las pruebas](PRUEBAS-4.md). Usa copias de tus proyectos. La documentación que sigue describe la versión anterior.
+Abre novelas con Ctrl+O y guarda directamente con Ctrl+S. Usa Ctrl+Mayús+S para crear otra copia. La primera apertura de un archivo externo se realiza en un espacio independiente. [Guía de migración y límites](PRUEBAS-4.md). La documentación histórica se conserva debajo.
 
 [Novedades y guía de actualización de la versión 3.7](PRUEBAS.md)
 
