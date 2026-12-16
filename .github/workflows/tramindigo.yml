@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tramindigo-mac401
+  group: tramindigo-linux401
   cancel-in-progress: false
 env:
   TAG: ${{ github.event.release.tag_name || github.ref_name }}
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15]
+        os: [ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -62,8 +62,8 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: src
         run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick xvfb xauth
+          if ! (command -v convert && command -v xvfb-run && command -v xauth); then sudo apt-get -o Acquire::Retries=1 update
+          sudo apt-get install -y imagemagick xvfb xauth; fi
           export CHROMIUM="$(command -v google-chrome)"
           npm test
           node testR5.mjs
