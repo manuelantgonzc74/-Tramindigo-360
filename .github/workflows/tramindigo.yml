@@ -37,7 +37,7 @@ jobs:
           test "$(ls *.zip|wc -l)" = 3
           for z in *macOS*.zip;do
             unzip -p "$z" "*/Contents/Resources/$manual" | cmp - "$manual"
-            unzip -p "$z" "Tramindigo4.app/Contents/Info.plist" | python3 -c 'import plistlib,sys; d=plistlib.load(sys.stdin.buffer); assert d["CFBundleDocumentTypes"][0]["CFBundleTypeIconFile"]=="electron.icns"'
+            unzip -p "$z" "Tramindigo4.app/Contents/Info.plist" | python3 -c 'import plistlib,sys; d=plistlib.loads(sys.stdin.buffer.read()); assert d["CFBundleDocumentTypes"][0]["CFBundleTypeIconFile"]=="electron.icns"'
             unzip -tq "$z" "Tramindigo4.app/Contents/Resources/electron.icns"
             echo "Manual correcto $z"
           done
