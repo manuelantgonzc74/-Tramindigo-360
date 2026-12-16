@@ -4,17 +4,16 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tramindigo-dev4
+  group: tramindigo-mac-beta
   cancel-in-progress: false
 env:
   TAG: ${{ github.event.release.tag_name || github.ref_name }}
 jobs:
   build:
-    if: false
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -24,7 +23,7 @@ jobs:
           path: automation
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: 622396c43c600994d029745ede8c6d53f281840d
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -97,46 +96,3 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  verify-beta:
-    runs-on: ubuntu-24.04
-    permissions:
-      actions: read
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 622396c43c600994d029745ede8c6d53f281840d
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: 49730783374
-          github-token: ${{ github.token }}
-          path: packages
-      - name: Comprobar instaladores y manual
-        run: |
-          set -euo pipefail
-          manual=Manual-Tramindigo-4.0.0-beta.1.pdf
-          cp "$manual" packages/
-          cd packages
-          for os in Windows Linux macOS;do
-            (cd "instaladores-$os";sha256sum -c SHA256SUMS.txt)
-          done
-          mv instaladores-*/*.deb instaladores-*/*.zip .
-          test "$(ls *.zip|wc -l)" = 3
-          for z in *macOS*.zip;do
-            unzip -p "$z" "*/Contents/Resources/$manual" | cmp - "$manual"
-            echo "Manual correcto $z"
-          done
-          unzip -p *Windows*.zip "$manual" |cmp - "$manual"
-          unzip -po *Windows*.zip '*.exe' >setup.exe
-          7z e -so setup.exe "$manual" |cmp - "$manual"
-          echo "Manual correcto EXE"
-          dpkg-deb --fsys-tarfile ./*.deb|tar -xOf - "./opt/tramindigo4-dev/resources/$manual" |cmp - "$manual"
-          echo "Manual correcto DEB"
-          sha256sum *.zip *.deb *.pdf >SHA256SUMS.txt
-      - name: Crear borrador de beta verificada
-        working-directory: packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v4.0.0-beta.1 --target 622396c43c600994d029745ede8c6d53f281840d --draft --prerelease --title 'Tramíndigo 4.0.0 beta 1' --notes 'Beta de escritorio' *.zip *.deb *.pdf SHA256SUMS.txt
