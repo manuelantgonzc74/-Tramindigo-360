@@ -1,4 +1,6 @@
-> **Rama de desarrollo 4.0.0-dev.1** · [Guía y límites de las pruebas](PRUEBAS-4.md). Usa copias de tus proyectos. La documentación que sigue describe la versión anterior.
+**Tramíndigo 4.0.0 beta 1** · [Manual actualizado](Manual-Tramindigo-4.0.0-beta.1.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.0.0-beta.1)
+
+> **Rama de desarrollo 4.0.0-beta.1** · [Guía y límites de las pruebas](PRUEBAS-4.md). Usa copias de tus proyectos. La documentación que sigue describe la versión anterior.
 
 [Novedades y guía de actualización de la versión 3.7](PRUEBAS.md)
 

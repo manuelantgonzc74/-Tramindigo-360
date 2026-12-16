@@ -1,4 +1,4 @@
-# Tramíndigo 4.0.0-dev.1 · guía de pruebas
+# Tramíndigo 4.0.0-beta.1 · guía de pruebas
 
 Usa copias prescindibles. Conserva la 3.8.1 y tus originales en otra ubicación. No hay actualización automática en esta edición. Los paquetes de Actions son temporales. Verifica el archivo con SHA256SUMS.txt. Windows carece de certificado comercial y macOS de notarización. Respeta las advertencias de tu sistema.
 
@@ -11,7 +11,7 @@ Usa copias prescindibles. Conserva la 3.8.1 y tus originales en otra ubicación.
 7. Revisa Informe editorial, Estilo del manuscrito y Edición del libro. Comprueba la portada JPEG, los preliminares, notas finales, saltos y el índice en cada formato. Revisa los resultados en lectores externos antes de imprimir o distribuir.
 8. Cierra y vuelve a abrir. Comprueba el último cambio y el historial. Si detectas un fallo, registra sistema, versión, pasos y resultado sin publicar tu novela ni contraseñas.
 
-El PDF 3.8.1 explica los controles heredados. Este documento lo complementa. El resto del README corresponde a la línea anterior.
+El PDF 4.0.0 beta 1 incluye una guía nueva y el manual anterior. Este documento lo complementa. El resto del README corresponde a la línea anterior.
 
 ## Pendiente antes de publicar
-Validación en equipos físicos y con lectores de pantalla, recuperación ante fallos de disco, archivos multimedia grandes, auditoría independiente, firma, notarización, actualizaciones firmadas y reversión. También quedan pendientes el control de cambios granular, diccionarios regionales completos, análisis narrativo automático y validación editorial externa de EPUB e imprenta. Esta compilación no acredita aptitud para producción.
+Validación en equipos físicos y con lectores de pantalla, recuperación ante fallos de disco, archivos multimedia grandes, auditoría independiente, firma, notarización, actualizaciones firmadas y reversión. También quedan pendientes análisis narrativo automático y validación profesional de imprenta. Esta compilación no acredita aptitud para producción.

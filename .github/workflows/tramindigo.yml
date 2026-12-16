@@ -55,7 +55,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows11.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.0-dev.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.0-beta.1.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
       - name: Probar editor y sonidos

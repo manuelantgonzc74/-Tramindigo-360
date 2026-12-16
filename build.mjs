@@ -10,6 +10,10 @@ writeFileSync(
   "es.txt",
   gzipSync(JSON.stringify(data), { level: 9 }).toString("base64"),
 );
+for(const code of ["DO","ES","MX"]){
+ const data=["aff","dic"].map(ext=>readFileSync("diccionario/regional/es_"+code+"."+ext,"utf8").replaceAll("\r\n","\n"));
+ writeFileSync("es-"+code+".txt",gzipSync(JSON.stringify(data),{level:9}).toString("base64"))
+}
 await build();
 
 // WebView2 recibe una sola página con el código, estilos y fuentes incorporados.

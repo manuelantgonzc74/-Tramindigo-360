@@ -15,7 +15,7 @@ export function validWorld(db){
  const array=(a,f)=>Array.isArray(a)&&a.every(f)
  const str=x=>typeof x==='string'
  const world=w=>w&&str(w.id)&&str(w.name)&&array(w.cards,c=>c&&str(c.name)&&str(c.type)&&str(c.id)&&str(c.text))&&array(w.events,e=>e&&str(e.name)&&str(e.id)&&Number.isFinite(e.start)&&Number.isFinite(e.end))
- return (db.sagas4==null||array(db.sagas4,world))&&db.books.every(b=>(b.world4==null||world(b.world4))&&(b.snap4==null||array(b.snap4,s=>s&&str(s.name)&&array(s.chapters,c=>c&&str(c.title)&&str(c.body))))&&(b.tasks4==null||array(b.tasks4,t=>t&&str(t.text))))
+ return (db.sagas4==null||array(db.sagas4,world))&&db.books.every(b=>(b.world4==null||world(b.world4))&&(b.snap4==null||array(b.snap4,s=>s&&str(s.name)&&s.chapters?.length>0&&array(s.chapters,c=>c&&str(c.title)&&str(c.body)&&str(c.note))))&&(b.tasks4==null||array(b.tasks4,t=>t&&str(t.text))))
 }
 const world=name=>({id:uid(),name,cards:[],events:[],words:'',era:'Año',days:365})
 function picture(file){
@@ -42,6 +42,9 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  const current=()=>b.lists[0][b.index]
  const panel=(name,body)=>{
   modal(name,'<div class="studio4"><div class="nav4">'+[['projects','Proyectos'],['series','Sagas'],['world','Universo'],['time','Cronología'],['history','Versiones'],['review','Revisión'],['writing','Escritura'],['publish','Edición']].map(([id,title])=>btn('tab'+id,title)).join('')+'</div><div id="s4msg" role="status"></div>'+body+'</div>')
+  q('msg').setAttribute('aria-live','polite')
+  d.querySelector('.nav4').setAttribute('role','navigation')
+  d.querySelector('.nav4').setAttribute('aria-label','Herramientas del manuscrito')
   for(const [id,handler] of Object.entries(tabs))bind('tab'+id,handler)
  }
  const active=()=>universe(db,b)||(b.world4??=world(b.title))
@@ -62,7 +65,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    await request('projectDestination',{dir:val('dir')})
    db.seconds4=+val('seconds');db.portable4=q('auto').checked;schedule();q('msg').textContent='Preferencias guardadas.'
   })
-  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.0.0-dev.1',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
+  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.0.0-beta.1',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
   bind('pack',async()=>{
    const key=val('key')
    if((key&&key.length<10)||key!==val('again'))return q('msg').textContent='Comprueba la longitud y las dos contraseñas.'
@@ -165,13 +168,27 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  function time(){
   const w=active(),days=w.days||365,events=[...w.events].sort((a,b)=>a.start-b.start)
   const notes=[],date=v=>(w.era||'Año')+' '+Math.floor(v/days)+' · día '+(v-Math.floor(v/days)*days+1)
+  const named=new Map()
+  for(const person of w.cards){
+   for(const name of [person.name,...split(person.aliases)])named.set(norm(name),person)
+   if(person.birth&&person.death&&+person.birth>+person.death)notes.push(person.name+' · fallecimiento anterior al nacimiento')
+  }
+  const identity=name=>named.get(norm(name))?.id||norm(name)
+  const last=new Map()
   const rows=events.map((e,i)=>{
-   const person=w.cards.find(c=>c.name===e.who),year=Math.floor(e.start/days),age=person?.birth?year-Number(person.birth):null
+   const person=named.get(norm(e.who)),year=Math.floor(e.start/days),age=person?.birth?year-Number(person.birth):null
    if(age!==null&&(age<0||(e.age&&+e.age!==age)))notes.push(e.name+' · revisa la edad de '+e.who)
    if(person?.death&&year>+person.death)notes.push(e.name+' · '+e.who+' ya había fallecido')
+   if(e.who&&e.place){
+    const prev=last.get(identity(e.who))
+    if(prev&&prev.end<e.start&&identity(prev.place)!==identity(e.place)&&e.start-prev.end<Number(e.travel))notes.push(e.name+' · tiempo de viaje insuficiente desde '+prev.place)
+    if(!prev||prev.end<=e.end)last.set(identity(e.who),e)
+   }
+   const book=members().find(n=>n.title===e.book)
+   if(book&&e.chapter&&!book.lists[0].some(c=>c.title===e.chapter))notes.push(e.name+' · capítulo no encontrado en '+book.title)
    for(const earlier of events.slice(0,i)){
     if(earlier.end<e.start)continue
-    if(e.who&&e.who===earlier.who&&e.place&&earlier.place&&e.place!==earlier.place)notes.push(e.name+' y '+earlier.name+' · ubicaciones simultáneas de '+e.who)
+    if(e.who&&identity(e.who)===identity(earlier.who)&&e.place&&earlier.place&&identity(e.place)!==identity(earlier.place))notes.push(e.name+' y '+earlier.name+' · ubicaciones simultáneas de '+e.who)
     if(e.object&&e.object===earlier.object&&e.holder&&earlier.holder&&e.holder!==earlier.holder)notes.push(e.name+' · posesión simultánea de '+e.object)
    }
    return {...e,when:date(e.start)+' → '+date(e.end),ageText:age===null?'':age+' años'}
@@ -183,11 +200,11 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  function event(old){
   const w=active(),days=w.days||365,e=old||{start:0,end:0,id:uid(),book:b.title,chapter:current().title},year=Math.floor(e.start/days)
   panel('Acontecimiento','<div class="cols4"><div>'+field('name','Acontecimiento',e.name)+field('year','Año',year,'number')+field('day','Día del año',e.start-year*days+1,'number')+field('length','Duración en días',e.end-e.start+1,'number')+field('book','Libro',e.book)+field('chapter','Capítulo',e.chapter)+'<label><input type="checkbox" id="s4flash" '+(e.flash?'checked':'')+'> Retrospectiva</label></div><div>'+
-   field('who','Personaje',e.who)+field('age','Edad indicada',e.age,'number')+field('place','Lugar',e.place)+field('object','Objeto',e.object)+field('holder','Poseedor',e.holder)+area('text','Consecuencias',e.text)+btn('keep','Guardar',true)+(old?btn('drop','Eliminar'):'')+'</div></div>')
+   field('who','Personaje',e.who)+field('age','Edad indicada',e.age,'number')+field('place','Lugar',e.place)+field('travel','Días mínimos desde el lugar anterior',e.travel,'number','min=0')+field('object','Objeto',e.object)+field('holder','Poseedor',e.holder)+area('text','Consecuencias',e.text)+btn('keep','Guardar',true)+(old?btn('drop','Eliminar'):'')+'</div></div>')
   if(old)bind('drop',()=>{if(confirm('¿Eliminar este acontecimiento?')){w.events.splice(w.events.indexOf(old),1);schedule();time()}})
   bind('keep',()=>{
    if(!val('name')||!['year','day','length'].every(k=>val(k)&&Number.isSafeInteger(+val(k)))||+val('day')<1||+val('day')>days||+val('length')<1||Math.abs(+val('year'))>1000000)return q('msg').textContent='Revisa el nombre, año, día y duración.'
-   for(const k of ['name','book','chapter','who','age','place','object','holder','text'])e[k]=val(k)
+   for(const k of ['name','book','chapter','who','age','place','travel','object','holder','text'])e[k]=val(k)
    e.start=+val('year')*days+(+val('day')-1);e.end=e.start+(+val('length')-1);e.flash=q('flash').checked
    if(!old)w.events.push(e)
    schedule();time()
@@ -209,11 +226,36 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  }
  function snapshot(s){
   const match=s.chapters.findIndex(c=>c.id4&&c.id4===current().id4)
-  panel('Comparar · '+esc(s.name),select('before','Capítulo guardado',s.chapters.map(c=>c.title),Math.max(0,match))+select('after','Capítulo actual',b.lists[0].map(c=>c.title),b.index)+'<p>Rojo: texto anterior. Verde: texto añadido. Selecciona un fragmento para copiarlo.</p><div id="s4changes"></div>'+btn('copy','Copiar fragmento')+btn('recover','Recuperar capítulo como copia')+btn('all','Recuperar manuscrito como nueva novela'))
+  panel('Comparar · '+esc(s.name),select('before','Capítulo guardado',s.chapters.map(c=>c.title),Math.max(0,match))+select('after','Capítulo actual',b.lists[0].map(c=>c.title),b.index)+'<p>Rojo: texto anterior. Verde: texto añadido. Selecciona un fragmento para copiarlo.</p><div id="s4changes"></div><div id="s4decisions"></div>'+btn('copy','Copiar fragmento')+btn('recover','Recuperar capítulo como copia')+btn('all','Recuperar manuscrito como nueva novela'))
   const show=()=>{
    const a=chapterText(s.chapters[+val('before')]),z=chapterText(b.lists[0][+val('after')])
    const diff=diffWordsWithSpace(a,z,{timeout:800,maxEditLength:4000})||[{removed:true,value:a},{added:true,value:z}]
-   q('changes').innerHTML=diff.map(v=>v.added?'<ins>'+esc(v.value)+'</ins>':v.removed?'<del>'+esc(v.value)+'</del>':esc(v.value)).join('')
+   const chunks=[]
+   for(const part of diff){
+    const changed=!!(part.added||part.removed)
+    if(chunks.at(-1)?.changed!==changed)chunks.push({changed,old:'',now:'',choice:''})
+    if(!part.added)chunks.at(-1).old+=part.value
+    if(!part.removed)chunks.at(-1).now+=part.value
+   }
+   const edits=chunks.filter(c=>c.changed)
+   let idx=0
+   function draw(){
+    const c=edits[idx]
+    q('changes').innerHTML=chunks.map(v=>!v.changed?esc(v.now):'<span '+(v===c?'id="s4target" style="outline:2px solid currentColor"':'')+'>'+(v.choice?esc(v[v.choice])||'∅':'<del>'+esc(v.old)+'</del><ins>'+esc(v.now)+'</ins>')+'</span>').join('')
+    q('decisions').innerHTML=c?'<p role="status">Cambio '+(idx+1)+' de '+edits.length+' · '+({now:'aceptado',old:'rechazado'}[c.choice]||'pendiente')+'</p>'+btn('prev','Anterior')+btn('yes','Aceptar')+btn('no','Rechazar')+btn('next','Siguiente')+btn('merge','Crear copia revisada',true)+'<p>La copia es texto sin formato. Los cambios pendientes conservan el texto actual. Cambiar de capítulo descarta las decisiones.</p>':'Sin cambios de texto.'
+    if(!c)return
+    q('target').scrollIntoView({block:'nearest'})
+    for(const [k,step] of [['prev',-1],['next',1],['yes',1],['no',1]])bind(k,()=>{
+     if(k==='yes'||k==='no')c.choice=k==='yes'?'now':'old'
+     idx=Math.max(0,Math.min(idx+step,edits.length-1));draw();q(k).focus({preventScroll:true})
+    })
+    bind('merge',()=>{
+     const text=chunks.map(v=>v[v.choice||'now']).join('')
+     const chapter={id4:uid(),title:b.lists[0][+val('after')].title+' (revisión)',body:text.split('\n').map(t=>'<p>'+(esc(t)||'<br>')+'</p>').join(''),note:''}
+     b.index=b.lists[0].push(chapter)-1;openBook(db.id)
+    })
+   }
+   draw()
   }
   q('before').onchange=q('after').onchange=show;show()
   bind('copy',()=>{if(!getSelection().isCollapsed&&q('changes').contains(getSelection().anchorNode))document.execCommand('copy')})

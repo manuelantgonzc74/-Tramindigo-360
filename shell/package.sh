@@ -11,7 +11,7 @@ ln -s /opt/tramindigo4-dev/electron "$d/usr/bin/tramindigo4-dev"
 convert linux/resources/icon.png -resize 512x512 "$d/usr/share/icons/hicolor/512x512/apps/tramindigo4-dev.png"
 cat > "$d/DEBIAN/control" <<'DOC'
 Package: tramindigo4-dev
-Version: 4.0.0-dev.1-1
+Version: 4.0.0-beta.1-1
 Section: editors
 Priority: optional
 Architecture: amd64
@@ -31,13 +31,13 @@ Terminal=false
 Categories=Office;WordProcessor;
 DOC
 chmod 644 "$d"/DEBIAN/control "$d"/usr/share/applications/* "$d"/usr/share/icons/hicolor/512x512/apps/*
-(cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-4.0.0-dev.1-1-Ubuntu-amd64.deb")
+(cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-4.0.0-beta.1-1-Ubuntu-amd64.deb")
 for arch in arm64 x64; do
 (
 cd mac-$arch
 find Tramindigo.app -type d -exec chmod 755 {} +
 cat > LEEME.txt <<'DOC'
-Tramíndigo 4.0.0-dev.1 · macOS · Código abierto
+Tramíndigo 4.0.0-beta.1 · macOS · Código abierto
 Abre el ZIP en tu Mac y arrastra Tramindigo4Dev.app a Aplicaciones.
 Usa la edición arm64 si tu Mac tiene chip de Apple o x64 si tiene Intel.
 Esta versión tiene firma local ad hoc, sin Developer ID ni notarización.
@@ -51,8 +51,8 @@ El manual está en Ayuda. Los atajos del editor usan Control y pueden requerir F
 DOC
 chmod 644 LEEME.txt
 mv Tramindigo.app Tramindigo4Dev.app
-zip -qry -3 "$out/Tramindigo-4.0.0-dev.1-macOS-$arch.zip" Tramindigo4Dev.app LEEME.txt
-unzip -tq "$out/Tramindigo-4.0.0-dev.1-macOS-$arch.zip"
+zip -qry -3 "$out/Tramindigo-4.0.0-beta.1-macOS-$arch.zip" Tramindigo4Dev.app LEEME.txt
+unzip -tq "$out/Tramindigo-4.0.0-beta.1-macOS-$arch.zip"
 ) &
 done
 wait
