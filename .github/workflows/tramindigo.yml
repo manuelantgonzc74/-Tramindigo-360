@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: [windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 9
     steps:
@@ -18,6 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - shell: pwsh
+        run: |
+          $exe="$env:RUNNER_TEMP\webview.exe"
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $exe
+          if ((Get-AuthenticodeSignature $exe).Status -ne "Valid") { throw "Invalid signature" }
+          Start-Process $exe -ArgumentList "/silent","/install" -Wait
+          Get-ChildItem "C:\Program Files (x86)\Microsoft\EdgeWebView\Application" -ErrorAction Continue
+          exit 0
       - shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

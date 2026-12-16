@@ -14,10 +14,11 @@ let app,p,child
 try{
 if(win){
  child=spawn(process.cwd()+'/bin/Tramindigo.exe',[],{env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1'}})
- for(let i=0;i<40;i++){
+ iwin: for(let i=0;i<50;i++){
  await new Promise(r=>setTimeout(r,500))
  try{if((await fetch('http://127.0.0.1:9222/json/list').then(r=>r.json())).some(x=>x.type==='page'))break}catch{}
  }
+ console.log("status",child.exitCode);execFileSync("powershell",["-Command","Get-Process Tramindigo,msedgewebview2 -ErrorAction SilentlyContinue | Select ProcessName,MainWindowTitle;exit 0"],{stdio:"inherit"})
  app=await chromium.connectOverCDP('http://127.0.0.1:9222')
  p=app.contexts()[0].pages()[0]
  await p.setViewportSize({width:1340,height:838})
