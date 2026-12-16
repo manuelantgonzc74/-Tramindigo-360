@@ -339,7 +339,7 @@ class Main(QMainWindow):
             ).triggered.connect(lambda checked=False, f=fn: f())
         self.split = QSplitter()
         main.addWidget(self.split, 1)
-        self.desk, desk = panel(margin=20, kind=Background)
+        self.desk, desk = panel(horizontal=True, margin=20, kind=Background)
         self.desk.setObjectName("desk")
         self.split.addWidget(self.desk)
         sheet, page = panel(margin=0)

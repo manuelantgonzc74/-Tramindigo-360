@@ -21,10 +21,13 @@ app.QMessageBox.critical = fail
 with tempfile.TemporaryDirectory() as temp:
     home = Path(temp)
     win = app.Main(home)
+    win.resize(1600, 900)
     win.show()
     QTest.qWait(80)
     lib = win.lib
     assert not win.editor.toPlainText()
+    sheet_center = win.editor.parentWidget().geometry().center().x()
+    assert abs(sheet_center - win.desk.rect().center().x()) <= 1
     bid = lib.create(
         "Donde acaba la marea",
         ["La orilla", "El faro", "El cuaderno", "La casa azul", "La promesa"],
