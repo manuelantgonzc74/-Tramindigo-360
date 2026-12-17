@@ -1,3 +1,4 @@
+import {panel42} from './motor42'
 import {lexPanel} from './words41'
 import {compact} from './archive41.mjs'
 import {numberAt,heading,chapterDialog} from './numbering'
@@ -452,6 +453,7 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==='motor42')return openMotor42()
   if(a==='lex41')return lexPanel({db,b,save,request,chapterText})
   if(a==='health41'){
    const size=v=>new Blob([JSON.stringify(v)]).size/1048576
@@ -1154,7 +1156,7 @@ function ribbon(){
  const groups=[
    ['Escritura',[['page0','Manuscrito','BookOpen'],['new','Capítulo','Plus'],['page4','Notas','StickyNote'],['find','Buscar','Search'],['export','Exportar','Download']]],
    ['Planificación',[['cork','Pizarra','PanelsTopLeft'],['folderAdd','Carpeta','FolderPlus'],['mind','Mapa mental','Sparkles'],['page2','Personajes','Users'],['v3timeline','Cronología','Timer'],['v3board','Escenas','NotebookPen']]],
-   ['Revisión',[['split37','En paralelo','PanelsTopLeft'],['all37','Continuo','BookOpen'],['replace37','Reemplazar','Search'],...(!page?[['review','Ortografía','SpellCheck'],['style32','Estilo','Pencil']]:[]),['dictionary','Diccionario','Book']]],
+   ['Revisión',[['motor42','LanguageTool','SpellCheck'],['split37','En paralelo','PanelsTopLeft'],['all37','Continuo','BookOpen'],['replace37','Reemplazar','Search'],...(!page?[['review','Ortografía','SpellCheck'],['style32','Estilo','Pencil']]:[]),['dictionary','Diccionario','Book']]],
    ['Aspecto',[['colors35','Temas','Palette'],['patterns36','Fondos','ImagePlus'],['v3appearance','Editor','Pencil'],['ruler','Regla','Ruler'],['ambience','Ambientes','Headphones']]]
  ]
  const active=ribbonIndex||0
@@ -1249,6 +1251,7 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["motor42","LanguageTool · Corrección avanzada","SpellCheck"],
       ["lex41","Recursos lingüísticos","BookOpen"],
       ["health41","Diagnóstico del proyecto","Info"],
       ["studio4-review","Informe editorial","SpellCheck"],
@@ -1889,6 +1892,7 @@ function about() {
         <p>El asistente es opcional. Al generar una propuesta, Tramíndigo envía las instrucciones y el contexto que elijas a Ollama o LM Studio en este PC. Para trabajar sin conexión, usa un modelo descargado.</p>
       </details>
       <details><summary>Créditos y licencias</summary>
+        <p>Corrección opcional por LanguageTool 6.6 (LGPL 2.1), con Eclipse Temurin 21 de Adoptium (OpenJDK, GPL 2 con excepción Classpath donde se indique). Gracias a ambos proyectos y sus colaboradores. Los recursos adicionales conservan sus propias licencias.</p>
         <p>Interfaz con WebView2, Lucide, Lora y DM Sans. Revisión con nspell y el diccionario español de LibreOffice y Apache OpenOffice. Encontrarás los avisos de terceros en Licencias.txt, junto al ejecutable.</p>
       </details>
     </div>${btn("X","Cerrar ficha","close","Cerrar")}`)
@@ -1975,7 +1979,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.1.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.2.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2722,3 +2726,14 @@ function replaceDialog(){
    d.close();render();save()
  }
 }
+
+function openMotor42(){
+    function openChapter(index,all){
+      d.close()
+      b.index=index;page=0;render();save()
+      return review({editor:$("#text"),book:b,modal,esc,btn,save,request,manuscript:all?openChapter:null})
+    }
+    return panel42({book:b,modal,request,openChapter})
+  }
+
+document.addEventListener('openMotor42',openMotor42)

@@ -2705,3 +2705,14 @@ That's all there is to it!
 
 Tesauro español de LibreOffice. Fuente https://github.com/LibreOffice/dictionaries/blob/79195b017e6d70151337856c59e7d13d311d6630/es/th_es_v2.dat
 Diccionarios regionales de RLA-ES v2.9 · https://github.com/sbosio/rla-es/releases/tag/v2.9
+
+Componentes opcionales descargados directamente de sus proveedores
+LanguageTool 6.6 · Equipo de LanguageTool · GNU LGPL 2.1. Las bibliotecas,
+diccionarios y recursos tienen condiciones propias. Consulta COPYING.txt,
+README.md y third-party-licenses en la carpeta LanguageTool-6.6.
+https://github.com/languagetool-org/languagetool
+Eclipse Temurin 21.0.13.1 · Eclipse Adoptium / OpenJDK · GNU GPL 2 con la
+excepción Classpath donde se indique. Consulta legal/ en el entorno Java.
+https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2
+https://github.com/openjdk/jdk21u
+La integración es independiente y no implica patrocinio de estos proyectos.

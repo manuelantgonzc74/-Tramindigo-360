@@ -1,3 +1,4 @@
+import {cover42} from './cover42'
 import {heading} from './numbering'
 import {extras4,clearMarks,roman4} from './edition4'
 // SPDX-License-Identifier: GPL-3.0-only
@@ -112,6 +113,7 @@ async function makePDF(cfg,pages){
  const missing=new Set()
  for(const rows of pages){
   const page=pdf.addPage([cfg.w,cfg.h])
+  if(rows.cover)page.drawImage(await pdf.embedJpg(rows.cover.toDataURL('image/jpeg',0.96)),{x:0,y:0,width:cfg.w,height:cfg.h})
   for(const {text,x,y,pt} of rows){
    for(const char of text)if(!supported.has(char.codePointAt(0)))missing.add(char)
    if(missing.size)throw Error('La fuente no contiene «'+[...missing].slice(0,5).join('')+'». Prueba otra fuente o revisa esos símbolos.')
@@ -123,6 +125,9 @@ async function makePDF(cfg,pages){
 export function printBook({b,modal,esc,chapterText}){
  modal('Compilar libro impreso',`<div id="print38">
  <div class="setup38">
+ <label>Portada opcional · JPG o PNG, hasta 15 MiB<input id="cover38" type="file" accept="image/jpeg,image/png" style="max-width:100%"></label>
+ <div><label><input type="checkbox" checked id="crop38"> Rellenar y recortar</label><button type="button" id="clear38">Quitar portada</button></div>
+ <label><input type="checkbox" checked id="verso38"> Reverso en blanco para impresión a doble cara</label>
  <label>Título<input id="book38" value="${esc(b.title)}"></label>
  <label>Autor<input id="writer38" value="${esc(b.author||'')}"></label>
  <label>Formato<select id="size38"><option>A5 · 148 × 210 mm</option><option>6 × 9 pulgadas</option><option>5,5 × 8,5 pulgadas</option><option>A4 · 210 × 297 mm</option></select></label>
@@ -162,13 +167,14 @@ export function printBook({b,modal,esc,chapterText}){
    const ctx=canvas.getContext('2d')
    ctx.scale(2,2);ctx.fillStyle='#fff';ctx.fillRect(0,0,cfg.w,cfg.h)
    ctx.fillStyle='#111'
+   if(pages[n].cover)ctx.drawImage(pages[n].cover,0,0,cfg.w,cfg.h)
    for(const row of pages[n]){
     ctx.font=row.pt+'px Interior'+cfg.font
     ctx.fillText(row.text,row.x,row.y)
    }
    spread.append(canvas)
   }
-  hint.textContent=pages.slice(start,stop).some(p=>!p.length)?'Página en blanco para comenzar el capítulo en el lado derecho.':'Vista previa del interior · '+pages.length+' páginas'
+  hint.textContent=pages[start].cover?"Portada · sin numerar":pages[start].verso?"Reverso de portada":pages.slice(start,stop).some(p=>!p.length)?'Página en blanco para comenzar el capítulo en el lado derecho.':'Vista previa del interior · '+pages.length+' páginas'
  }
  q('pair').onclick=()=>{pair=!pair;q('pair').textContent=pair?'Una página':'Dos páginas';if(pages.length)draw()}
  async function prepare(id){
@@ -182,10 +188,18 @@ export function printBook({b,modal,esc,chapterText}){
    if(id!==token)return
    cfg={w,h,size,font,extra:extras4(b),header:q('header').value,toc:q('toc').checked,roman:q('roman').checked,leading:size*Number(q('line').value),inside:num('gutter')*mm,outside:num('edge')*mm,front:q('front').checked,right:q('right').checked,numbers:q('num').checked,title:q('book').value.trim()||b.title,author:q('writer').value.trim()}
    pages=layout(cfg,selected.map(c=>({title:heading(b,c,b.lists[0].indexOf(c)),text:chapterText(c),notes4:c.notes4})),face)
+   if(q('cover').files.length){
+    const cover=await cover42(q('cover').files[0],w,h,q('crop').checked)
+    if(id!==token)return
+    if(q('verso').checked)pages.unshift(Object.assign([],{verso:true}))
+    pages.unshift(Object.assign([],{cover}))
+   }
    index=0;draw();exportBtn.disabled=false
   }catch(e){if(id===token)hint.textContent=e.message}
  }
+ q('clear').onclick=()=>{q('cover').value='';root.oninput()}
  root.oninput=()=>{
+  for(const key of ['crop','clear','verso'])q(key).disabled=!q('cover').files.length
   clearTimeout(timer);pages=[];q('spread').replaceChildren();q('folio').textContent=''
   q('back').disabled=q('next').disabled=exportBtn.disabled=true
   hint.textContent='Maquetando…'
@@ -199,7 +213,7 @@ export function printBook({b,modal,esc,chapterText}){
    if(id!==token)return
    const data=await makePDF(cfg,pages)
    if(id!==token)return
-   download(cfg.title+' - interior.pdf',data,'application/pdf')
+   download(cfg.title+(pages[0].cover?' - con portada.pdf':' - interior.pdf'),data,'application/pdf')
    hint.textContent='PDF generado. Comprueba el archivo antes de enviarlo a imprimir.'
   }catch(e){if(id===token)hint.textContent=e.message}
   finally{if(id===token)exportBtn.disabled=false}

@@ -1,4 +1,4 @@
-TRAMÍNDIGO 3.8.1 · PRIVACIDAD
+TRAMÍNDIGO 4.2.0 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
@@ -15,6 +15,8 @@ Informes y sugerencias
 El formulario crea un TXT con la versión, el tipo de equipo, la categoría y lo que escribes. No adjunta la biblioteca ni envía el archivo. Si decides enviarlo, evita incluir datos personales o textos inéditos. Para cualquier consulta, utiliza el canal de publicación del titular, Manuel Antonio González Cabrera.
 
 Corrección en español
+La instalación opcional contacta con languagetool.org y GitHub para descargar LanguageTool y Java. Estos servidores reciben los datos normales de una descarga, como tu IP. El motor instalado revisa texto en el equipo por un canal privado, sin enviar el manuscrito a esos sitios.
+
 El diccionario y las reglas integradas funcionan en el equipo. Si eliges Consultar servidor local, se transmite el capítulo en texto plano a http://127.0.0.1:8081/v2/check. La aplicación no sigue redirecciones. Usa únicamente un servidor LanguageTool local de confianza. Sus registros y su configuración dependen del usuario. No se incluye ese servidor.
 
 Ambientes

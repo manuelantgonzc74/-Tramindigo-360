@@ -1,3 +1,4 @@
+import {status42,analyze42} from './motor42'
 import {extraTerms} from './words41'
 import nspell from "nspell";
 import packed from "./es.txt?raw";
@@ -381,7 +382,25 @@ export async function review(opts){
  function collect(line,extra){
   for(const item of scan(line,dict,lex,extra))if(selected(line,item))queue.push(item)
  }
- for(const line of lines)collect(line)
+ if(!selection){
+  try{
+   const state=await status42(request)
+   const alive=()=>marker.isConnected&&d.open&&editor.isConnected
+   if(!alive())return
+   if(state.Enabled){
+    marker.textContent='LanguageTool · Analizando el capítulo en este equipo…'
+    while((await status42(request)).Busy){if(!alive())return;await new Promise(r=>setTimeout(r,250))}
+    const matches=await analyze42(request,lines.map(l=>l.text),alive)
+    if(!alive())return
+    const groups=new Map()
+    for(const item of matches){if(!groups.has(item.line))groups.set(item.line,[]);groups.get(item.line).push(item)}
+    for(const [i,line] of lines.entries())collect(line,groups.get(i)||[])
+    lt=true;notice='Capítulo revisado con LanguageTool y el corrector integrado.'
+   }
+  }catch{notice='LanguageTool no disponible. Se muestra la revisión integrada.'}
+ }
+ if(!marker.isConnected||!d.open)return
+ if(!lt)for(const line of lines)collect(line)
  function draw(){
   const counts=[queue.length,0,0,0,0]
   queue.forEach(x=>counts[x.kind]++)
@@ -393,10 +412,12 @@ export async function review(opts){
    const {line,pos,word,kind,label}=x
    fixes=(x.fix??suggestions(word,dict)).filter(v=>v!==word)
    html+='<b>'+kinds[kind]+'</b><div class="context">'+esc(line.text.slice(Math.max(0,pos-90),pos))+'<mark>'+esc(word)+'</mark>'+esc(line.text.slice(pos+word.length,pos+word.length+90))+'</div><p>'+esc(label)+'</p><div class="fixes">'+fixes.map((v,i)=>btn('Pencil','Aplicar sugerencia '+(i+1),'fix'+i,esc(kind===3?'Aplicar → '+v:v.trim()||'Quitar espacio'))).join('')+'</div>'+(fixes.length?'':'<p>Revisión manual. Edita el fragmento para activar «Aplicar corrección» u omite este aviso.</p>')+'<input aria-label="Corrección manual" value="'+esc(fixes[0]??word)+'"><div class="actions">'+btn('Pencil','Aplicar corrección','custom','Aplicar corrección')+btn('ChevronRight','Omitir','skip','Omitir')+btn('ChevronRight','Omitir similares','skipAll','Omitir similares')+'</div>'
-   if(x.fix===null)html+=btn('Book','Añadir al diccionario','learn','Añadir al diccionario de la novela')
+   if(x.fix===null||x.kind===1&&/^[\p{L}\p{M}]+$/u.test(x.word))html+=btn('Book','Añadir al diccionario','learn','Añadir al diccionario de la novela')
   }else html+='<p>'+(filter===3?'Sin propuestas de estilo pendientes.'+(counts[4]?' Consulta Consejos para los casos que requieren tu criterio.':''):'Sin avisos pendientes en esta categoría.')+'</p>'
   html+='<div class="actions"><span>'+changed+' cambios aplicados</span>'+(history.length?btn('Undo2','Deshacer último cambio','back32','Deshacer último cambio'):'')+'</div>'
-  if(!selection&&!lt)html+='<details><summary>Segunda revisión con LanguageTool local</summary><p>Opcional. Requiere un servidor propio activo en 127.0.0.1:8081. Se enviará el texto del capítulo a ese proceso. Usa solo un servicio de confianza.</p>'+btn('SpellCheck','Consultar servidor local','lt32','Consultar servidor local')+'</details>'
+  html+=btn('SpellCheck','LanguageTool','manage42',lt?'LanguageTool · Configurar':'LanguageTool · Instalar o configurar')
+  if(!selection&&!lt)html+='<details><summary>Avanzado · Servidor propio en el puerto 8081</summary><p>Opcional. Requiere un servidor propio activo en 127.0.0.1:8081. Se enviará el texto del capítulo a ese proceso. Usa solo un servicio de confianza.</p>'+btn('SpellCheck','Consultar servidor local','lt32','Consultar servidor local')+'</details>'
+  if(opts.manuscript)html+='<div class="actions"><span>Capítulo '+(book.index+1)+' de '+book.lists[0].length+' · '+esc(book.lists[0][book.index].title)+'</span>'+(book.index?btn('ChevronLeft','Capítulo anterior','prev42','Anterior'):'')+(book.index+1<book.lists[0].length?btn('ChevronRight','Capítulo siguiente','next42','Siguiente'):btn('X','Finalizar','end42','Finalizar'))+'</div>'
   html+='<p role="status">'+esc(notice)+'</p></div>'
   modal('Revisar '+(selection?'selección':'capítulo'),html)
   const form=d.querySelector('form')
@@ -433,6 +454,9 @@ export async function review(opts){
    e.preventDefault();e.stopPropagation()
    const a=button.dataset.a
    if(button.dataset.tab!=null){filter=+button.dataset.tab;return draw()}
+   if(a==='manage42')return document.dispatchEvent(new Event('openMotor42'))
+   if(a==='end42')return d.close()
+   if(a==='next42'||a==='prev42')return opts.manuscript(book.index+(a==='next42'?1:-1),true)
    if(a==='back32'){
     editor.innerHTML=history.pop();editor.dispatchEvent(new Event('input'))
     return review({...opts,selection:null,filter})
@@ -476,6 +500,7 @@ export function selectChapter(editor){
 let dismiss=()=>{}
 export function attachReview(opts){
  const {editor,book,save}=opts
+ const extras42=liveReview42(opts)
  dismiss()
  editor.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='a'){
@@ -538,7 +563,7 @@ export function attachReview(opts){
   let dict
   try{dict=await spanish(book,opts.request)}catch{return}
   if(!menu.isConnected)return
-  const options=scan(line,dict,lexicon(book)).filter(x=>{
+  const options=scan(line,dict,lexicon(book),extras42(line)).filter(x=>{
    const r=span(line,x.pos,x.word.length)
    return r&&r.comparePoint(wordRange.startContainer,wordRange.startOffset)<=0&&r.comparePoint(wordRange.endContainer,wordRange.endOffset)>=0
   })
@@ -546,8 +571,59 @@ export function attachReview(opts){
    const r=span(line,x.pos,x.word.length)
    const title=document.createElement('small');title.textContent=kinds[x.kind]+' · '+x.label;quick.append(title)
    for(const v of (x.fix??suggestions(x.word,dict)).slice(0,4))add(v||'Quitar espacio',()=>{if(r.toString()===x.word){editor.focus();sel.removeAllRanges();sel.addRange(r);if(!document.execCommand('insertText',false,v))replace(editor,r,v)}},quick)
-   if(x.fix===null)add('Añadir al diccionario',()=>remember(book,x.word,save),quick)
+   if(x.fix===null||x.kind===1&&/^[\p{L}\p{M}]+$/u.test(x.word))add('Añadir al diccionario',()=>remember(book,x.word,save),quick)
   }
   place()
  }
+}
+let dispose42
+function liveReview42({editor,book,request}){
+ dispose42?.()
+ if(!globalThis.CSS?.highlights||!globalThis.Highlight)return ()=>[]
+ const colors=['','#ee5959','#398fed','#ad78ee','#ad78ee']
+ if(!document.querySelector('#underline42')){
+  const style=document.createElement('style')
+  style.id='underline42'
+  style.textContent=colors.map((v,i)=>i?'::highlight(lt'+i+'){text-decoration:underline wavy '+v+'}':'').join('')
+  document.head.append(style)
+ }
+ let timer,epoch=0,cache=[]
+ function clear(){
+  clearTimeout(timer);epoch++;cache=[]
+  for(let i=1;i<=4;i++)CSS.highlights.delete('lt'+i)
+ }
+ async function run(){
+  const id=epoch,alive=()=>editor.isConnected&&id===epoch
+  try{
+   const state=await status42(request)
+   if(!alive()||!state.Live)return
+   if(state.Busy){timer=setTimeout(run,1300);return}
+   const caret=getSelection()?.anchorNode
+   const lines=paragraphs(editor)
+   const at=Math.max(0,lines.findIndex(l=>l.parts.some(x=>x.node===caret)))
+   const chosen=lines.slice(Math.max(0,at-2),at+3).filter(l=>l.text.length<=6000)
+   const found=await analyze42(request,chosen.map(l=>l.text),alive)
+   if(!alive())return
+   const dict=await spanish(book,request)
+   if(!alive())return
+   const marks=colors.map(()=>new Highlight())
+   const lex=lexicon(book)
+   for(const [i,line] of chosen.entries()){
+    const extra=found.filter(v=>v.line===i)
+    cache.push({node:line.parts[0].node,text:line.text,extra})
+    for(const x of scan(line,dict,lex,extra)){
+     const r=span(line,x.pos,x.word.length)
+     if(r&&r.toString()===x.word)marks[x.kind].add(r)
+    }
+   }
+   for(let i=1;i<=4;i++)CSS.highlights.set('lt'+i,marks[i])
+  }catch{if(alive())clear()}
+ }
+ function schedule(){clear();timer=setTimeout(run,1100)}
+ editor.addEventListener('input',schedule)
+ document.addEventListener('reset42',clear)
+ document.addEventListener('live42',schedule)
+ dispose42=()=>{clear();document.removeEventListener('reset42',clear);document.removeEventListener('live42',schedule)}
+ schedule()
+ return line=>cache.find(v=>v.node===line.parts[0].node&&v.text===line.text)?.extra||[]
 }

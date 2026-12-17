@@ -69,6 +69,9 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	if action == "motor42" {
+		return motor42(payload)
+	}
 	if action == "thesaurus41" {
 		return lookup41(payload)
 	}
