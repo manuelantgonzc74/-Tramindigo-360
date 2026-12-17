@@ -2800,3 +2800,6 @@ dialog.ideaReview43 small {font:13px/1.4 "DM Sans",sans-serif;color:inherit;lett
 dialog.ideaReview43>div button {color:var(--ink);font-weight:600}
 dialog .realm43 .realmCanvas button,dialog .realm43 .realmCanvas button:hover {color:#fff;background:#382676}
 dialog .realm43 .realmCanvas button:hover {outline:2px solid #382676}
+/* Las tarjetas siguen siendo de color pastel aunque la ventana use el tema oscuro. */
+#atlas .idea37 button,#atlas .idea37 b {color:#302948}
+#atlas .idea37 button:hover {background:#30294816;color:#1d1632}
