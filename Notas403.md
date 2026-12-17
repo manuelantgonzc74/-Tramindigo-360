@@ -6,6 +6,8 @@ El indicador cuenta las palabras ya escritas y muestra cuántas faltan. Si alcan
 
 Las metas acompañan a sus capítulos al reordenarlos y al guardar el proyecto. También puedes consultar el avance en las vistas en paralelo y continua.
 
+El Flatpak incluye la clasificación de contenido OARS 1.1 para todos los públicos.
+
 ## Instalación
 
 Haz una copia de tus proyectos antes de actualizar. Cierra Tramíndigo y elige el archivo de tu sistema en Assets. Windows sin firma comercial y macOS sin notarización de Apple.

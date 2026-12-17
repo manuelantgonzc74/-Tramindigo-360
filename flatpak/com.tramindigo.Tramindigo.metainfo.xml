@@ -3,6 +3,7 @@
   <id>com.tramindigo.Tramindigo</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
+  <content_rating type="oars-1.1"/>
   <name>Tramíndigo</name>
   <summary>Planifica y escribe novelas</summary>
   <description><p>Organiza capítulos, personajes y notas, revisa el manuscrito y guarda tus proyectos en archivos locales.</p></description>
