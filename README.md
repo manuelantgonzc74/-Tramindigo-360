@@ -2,15 +2,33 @@
   <img src="icono.png" alt="" width="92">
   <h1>Tramíndigo</h1>
   <p>Planifica, escribe y revisa tu novela sin conexión, sin cuenta y sin suscripciones.</p>
-  <p><strong>Versión estable 4.0.3</strong> · Windows 11 · macOS · Linux con Flatpak</p>
-  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.0.3/Manual-Tramindigo-4.0.3.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
+  <p><strong>Versión estable 4.1.0</strong> · Windows 11 · macOS · Linux con Flatpak</p>
+  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.1.0/Manual-Tramindigo-4.1.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
 </div>
 
 ![El capítulo La señal en el editor oscuro, con la portada, las carpetas de la novela y la regla visibles](docs/imagenes/4.0.3/oscuro.png)
 
-## Novedades de Tramíndigo 4.0.3
+## Novedades de Tramíndigo 4.1.0
 
-### Objetivos de escritura por capítulo
+**Antes de actualizar**, copia tus novelas y la biblioteca en otra carpeta. La 4.1 abre los proyectos de la 4.0.3. Para volver a la anterior, conserva los originales. Los proyectos guardados con imágenes o instantáneas compactas pueden requerir la 4.1.
+
+### Guarda versiones sin repetir capítulos idénticos
+
+En **Novela → Versiones y tareas**, puedes conservar distintas revisiones y eliminar una en particular. Consulta el tamaño estimado en **Herramientas → Diagnóstico del proyecto**. El límite sigue siendo de 96 MiB para el índice y 256 MiB en total.
+
+### Organiza las tramas en Atlas
+
+En **Novela → Mapa mental**, crea un mapa por trama, agrupa tarjetas, etiqueta las conexiones y vincula las ideas con capítulos, personajes y lugares. Conserva el JSON para volver a editar el mapa.
+
+![Mapa mental de Tramíndigo 4.1](docs/imagenes/4.1.0/atlas410.png)
+
+### Consulta sinónimos mientras escribes
+
+Haz clic derecho en una palabra para consultar OpenThesaurus Español sin conexión. En **Herramientas → Recursos lingüísticos** puedes editar el glosario y ajustar los perfiles de revisión. LanguageTool es opcional y se instala por separado.
+
+![Recursos lingüísticos de Tramíndigo 4.1](docs/imagenes/4.1.0/lex410.png)
+
+## Objetivos de escritura por capítulo
 
 Si te propones escribir **2.500 palabras** y ya llevas **1.850**, el indicador del manuscrito te mostrará que faltan **650**. Puedes seguir escribiendo después de alcanzar la meta y consultar el avance en las vistas continua y en paralelo.
 
@@ -26,7 +44,7 @@ Cada meta se guarda con su capítulo en el archivo `.tramindigo` y se conserva a
 
 El paquete incluye la clasificación OARS 1.1 para todos los públicos y datos sobre el tamaño de pantalla compatible. Si reduces la ventana, el editor adapta la distribución. Para trabajar con comodidad, recomendamos **1024 × 600 píxeles** o más.
 
-[Ver las notas de la versión y descargar Tramíndigo 4.0.3](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.0.3)
+[Ver las notas de la versión y descargar Tramíndigo 4.1.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.1.0)
 
 ## Retoma la escritura donde la dejaste
 
@@ -46,7 +64,7 @@ Pulsa **Continuar** para volver al último archivo abierto. Si desactivaste la p
 | ![Manuscrito en tema claro con patrones de caligrafía y controles de formato](docs/imagenes/4.0.3/manuscrito.png) | ![La señal y El mapa de sal abiertos en paralelo](docs/imagenes/4.0.3/paralelo.png) |
 | Ajusta la tipografía y las sangrías, define una meta diaria o activa el modo concentración con sonidos ambientales. | Compara el final de una escena con el inicio de la siguiente. Edita ambos textos sin cambiar de ventana. |
 
-Las capturas muestran la interfaz de la versión 4.0.3 con *La última luz*, una novela ficticia creada para esta demostración. Pulsa cada imagen para ampliarla.
+Estas últimas capturas muestran la interfaz de la versión 4.0.3 con *La última luz*, una novela ficticia creada para esta demostración. Pulsa cada imagen para ampliarla.
 
 - **Investigación**. Guarda notas, imágenes y grabaciones de voz junto al manuscrito.
 - **Revisión**. Consulta sugerencias de ortografía, gramática y estilo. También puedes conectar un modelo de IA local.
@@ -63,7 +81,7 @@ Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74
 | Mac con Intel | `macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
 | Linux x86-64 | `Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
 
-Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.0.3](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.0.3/SHA256SUMS.txt).
+Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.1.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.1.0/SHA256SUMS.txt).
 
 ### Linux con Flatpak
 
@@ -71,10 +89,10 @@ El paquete declara una clasificación OARS 1.1 para todos los públicos. La vent
 
 [Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
 
-Desde la carpeta de descarga de la 4.0.3, ejecuta
+Desde la carpeta de descarga de la 4.1.0, ejecuta
 
 ```sh
-flatpak install --user --bundle ./Tramindigo-4.0.3-Linux-x86_64.flatpak
+flatpak install --user --bundle ./Tramindigo-4.1.0-Linux-x86_64.flatpak
 flatpak run com.tramindigo.Tramindigo
 ```
 
@@ -86,7 +104,7 @@ La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-on
 **Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
 
 ```sh
-flatpak install --user --reinstall --bundle ./Tramindigo-4.0.3-Linux-x86_64.flatpak
+flatpak install --user --reinstall --bundle ./Tramindigo-4.1.0-Linux-x86_64.flatpak
 ```
 
 **Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
@@ -95,17 +113,17 @@ flatpak install --user --reinstall --bundle ./Tramindigo-4.0.3-Linux-x86_64.flat
 
 ## Código fuente y pruebas
 
-La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.0.3](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.0.3). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
+La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.1.0](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.1.0). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
 
 ```sh
-git fetch origin tag v4.0.3
-git switch --detach v4.0.3
+git fetch origin tag v4.1.0
+git switch --detach v4.1.0
 npm ci
 npm run build
 go test -buildvcs=false ./...
 ```
 
-Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.3/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.3/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.0.3/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.3/.github/workflows/tramindigo.yml).
+Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.1.0/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/.github/workflows/tramindigo.yml).
 
 ## Proyecto y comunidad
 
@@ -117,7 +135,7 @@ Creado en República Dominicana por **Manuel Antonio González Cabrera**, escrit
 
 ## Licencia
 
-Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.3/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
+Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
 
 ## Créditos y agradecimientos
 
