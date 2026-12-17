@@ -1,4 +1,4 @@
-TRAMÍNDIGO 4.0.1 · WINDOWS 11 x64 · GNU GPL v3
+TRAMÍNDIGO 4.0.2 · WINDOWS 11 x64 · GNU GPL v3
 
 Una app traída a usted por Manuel Antonio González Cabrera, escritor y autor,
 como un aporte a quienes aman escribir. República Dominicana.
@@ -8,7 +8,7 @@ PRIMEROS PASOS
    Verifica el archivo en una carpeta externa y cierra la aplicación.
 2. Extrae este ZIP. Revisa la licencia. El instalador no está firmado. Verifica
    su procedencia. Si Windows bloquea su ejecución, no desactives tus protecciones.
-3. Ejecuta Instalar-Tramindigo-4.0.1.exe. Requiere Microsoft Edge WebView2 Runtime.
+3. Ejecuta Instalar-Tramindigo-4.0.2.exe. Requiere Microsoft Edge WebView2 Runtime.
 4. Inicia Tramíndigo desde el escritorio. En Ayuda están el manual y la escuela
    de escritura. Empieza en blanco o usa Archivo > Creación guiada.
 5. Antes de usar la aplicación con tu único original, prueba la edición,

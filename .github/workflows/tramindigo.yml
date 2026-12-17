@@ -55,7 +55,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows11.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.2.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
       - name: Probar editor y sonidos
@@ -99,3 +99,30 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+  draft402:
+    if: github.ref == 'refs/heads/estable/4.0.2' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: instaladores-*
+          merge-multiple: true
+          path: packages
+      - name: Preparar borrador tras las pruebas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cp Manual-Tramindigo-4.0.2.pdf Licencia-Tramindigo-4.0.2.txt packages/
+          cd packages
+          files=(Tramindigo-4.0.2-Windows11.zip Tramindigo-4.0.2-macOS-{arm64,x64}.zip Tramindigo-4.0.2-1-Ubuntu-amd64.deb Manual-Tramindigo-4.0.2.pdf Licencia-Tramindigo-4.0.2.txt)
+          for z in *.zip;do unzip -tq "$z";done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release create v4.0.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.0.2 · Recuperación de sesión y preferencias' -F ../Notas402.md "${files[@]}" SHA256SUMS.txt
+          gh release view v4.0.2 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

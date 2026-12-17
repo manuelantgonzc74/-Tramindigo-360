@@ -749,6 +749,18 @@ function fileStatus(){
  document.title=file4?file4.split(/[\\/]/).pop()+' · Tramíndigo':'Tramíndigo'
  message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
 }
+// Local appearance belongs to the profile. Do not put it in shared documents.
+const appearance402=['tone','dark','warm','palette','patterns']
+async function profile402(resume){
+ const next={...home4,resume402:resume}
+ for(const k of appearance402)next[k]=structuredClone(db[k])
+ if(home4.resume402===resume&&appearance402.every(k=>JSON.stringify(next[k])===JSON.stringify(home4[k])))return
+ const result=await request('save',{rev:revision,library:next})
+ if(result.conflict)throw Error('409')
+ if(!Number.isSafeInteger(result.rev))throw Error('profile')
+ revision=result.rev
+ home4=next
+}
 function docData(){
  const books=file4?db.books:[b]
  return {books,id:books.indexOf(b),sagas4:(db.sagas4||[]).filter(s=>books.some(n=>n.saga4===s.id))}
@@ -778,7 +790,7 @@ async function files4(op,index=-1,pass=''){
   if(op==='save'&&file4){fileStatus();return}
   if(op==='home'){
    if(file4){
-    await request('docClose');file4='';db=home4;home4=null;b=db.books[db.id]
+    await profile402(false);await request('docClose');file4='';db=home4;home4=null;b=db.books[db.id]
     page=0;focus=false;d.close();render();fileStatus()
    }
    return
@@ -816,6 +828,7 @@ async function files4(op,index=-1,pass=''){
   db={...structuredClone({...home4,books:[],sagas4:[]}),books:structuredClone(data.books),sagas4:structuredClone(data.sagas4||[]),id:data.id}
   b=db.books[db.id];page=0;focus=false;dirty=false;clearTimeout(timer);timer=null
   d.close();render();fileStatus()
+  try{await profile402(true)}catch{message('Proyecto abierto · No se guardó la sesión',true)}
  }catch(e){
   alert(e.message==='pending'?'Quedan cambios pendientes. Guarda una copia con Guardar como antes de continuar.':(op==='as'||op==='save')?'No se creó el archivo. Elige un nombre nuevo terminado en .tramindigo y comprueba los permisos y el espacio.':'No se pudo abrir el archivo. Comprueba su ubicación, integridad y contraseña.')
  }finally{fileBusy=false;app.inert=prior;if(dirty&&!timer&&!conflict)timer=setTimeout(flush,1200)}
@@ -893,6 +906,12 @@ async function flush() {
     if(!validCollection(db))throw Error("Datos incompletos")
     if(file4){
       await request('docWrite',{library:docData()})
+      try{await profile402(true)}catch{
+        dirty=current!==serial
+        if(dirty)timer=setTimeout(flush,150)
+        message('Manuscrito guardado · No se guardó la apariencia',true)
+        return
+      }
       dirty=current!==serial
       if(dirty)timer=setTimeout(flush,150)
       else fileStatus()
@@ -1038,6 +1057,28 @@ async function start() {
     },1500)
     if(info4?.startup)await files4('startup')
     else if(info4?.unclean&&confirm('La sesión anterior se interrumpió. Se ha cargado el último guardado válido. ¿Consultar también el historial?'))await historyList()
+    else if(desktop4&&db.resume402!==false&&(await request('docRecent').catch(()=>[]))?.[0]){
+      const [last]=await request('docRecent')
+      if(db.resume402&&db.welcome===false)await files4('open',0)
+      else{
+       wizard('start',false)
+       const box=$('.resume35')
+       if(db.resume402){
+        box.querySelector('small').textContent='ÚLTIMO ARCHIVO'
+        box.querySelector('b').textContent=last.split(/[\\/]/).pop()
+        $('#resume35').onclick=()=>{d.close();files4('open',0)}
+        const home=document.createElement('button')
+        home.type='button';home.textContent='Biblioteca'
+        home.onclick=()=>{d.close();db.resume402=false;schedule()}
+        box.after(home)
+       }else{
+        const recent=document.createElement('button')
+        recent.type='button';recent.textContent='Reabrir último archivo · '+last.split(/[\\/]/).pop()
+        recent.onclick=()=>{d.close();files4('open',0)}
+        box.after(recent)
+       }
+      }
+    }
     else if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
     else if(db.tips!==false)planner().toast()
   } catch {
@@ -1912,7 +1953,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.0.1.txt?raw'
+import terms from './Licencia-Tramindigo-4.0.2.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={

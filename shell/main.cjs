@@ -40,7 +40,7 @@ async function start(){
     info.isMainFrame && info.requestingUrl===url && info.mediaTypes?.length===1 && info.mediaTypes[0]==='audio'
   callback(!!allowed)
  })
- win=new BrowserWindow({title:'Tramíndigo 4.0.1',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 4.0.2',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())
@@ -68,7 +68,7 @@ async function start(){
  case 'titleTheme':require('electron').nativeTheme.themeSource=p.dark?'dark':'light';win.setBackgroundColor(p.dark?'#242435':'#ffffff');return true
  case 'updateFolder':return shell.openPath(path.join(library,'Actualizaciones'))
  case 'folder':return shell.openPath(library)
- case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-4.0.1.pdf')))throw Error('Manual');return true
+ case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-4.0.2.pdf')))throw Error('Manual');return true
  case 'fullscreen':win.setFullScreen(!!p.on);return true
  case 'ready':ready=true;return true
  case 'exit':closing=true;setImmediate(()=>win.destroy());return true

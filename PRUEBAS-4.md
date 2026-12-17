@@ -1,4 +1,4 @@
-# Tramíndigo 4.0.1 · Archivos de novela
+# Tramíndigo 4.0.2 · Archivos de novela
 
 La versión 4 utiliza el perfil Tramindigo4. Conserva tus originales. Abre un proyecto de la beta con Archivo > Abrir o importa una copia JSON de versiones anteriores. Los archivos externos se guardan por separado. La instalación de actualizaciones es manual. Los paquetes no cuentan con firma comercial ni notarización.
 
@@ -12,7 +12,7 @@ La versión 4 utiliza el perfil Tramindigo4. Conserva tus originales. Abre un pr
 7. Revisa Informe editorial, Estilo del manuscrito y Edición del libro. Comprueba la portada JPEG, los preliminares, notas finales, saltos y el índice en cada formato. Revisa los resultados en lectores externos antes de imprimir o distribuir.
 8. Cierra y vuelve a abrir. Comprueba el último cambio y el historial. Si detectas un fallo, registra sistema, versión, pasos y resultado sin publicar tu novela ni contraseñas.
 
-El PDF 4.0.1 incluye una guía nueva y el manual anterior. Este documento lo complementa. El resto del README corresponde a la línea anterior.
+El PDF 4.0.2 incluye una guía nueva y el manual anterior. Este documento lo complementa. El resto del README corresponde a la línea anterior.
 
 ## Límites conocidos
 Validación en equipos físicos y con lectores de pantalla, recuperación ante fallos de disco, archivos multimedia grandes, auditoría independiente, firma, notarización, actualizaciones firmadas y reversión. También quedan pendientes análisis narrativo automático y validación profesional de imprenta.

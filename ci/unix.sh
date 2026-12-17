@@ -20,6 +20,7 @@ if [[ $(uname) == Linux ]];then
   dpkg-deb --info ./*.deb
   dpkg-deb -c ./*.deb | grep 'usr/bin/tramindigo'
   xvfb-run -a node shell/test.mjs
+  xvfb-run -a node shell/session402.mjs
   mv ./*.deb out/
 else
   for arch in arm64 x64;do
