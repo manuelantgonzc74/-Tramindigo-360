@@ -11,7 +11,7 @@ jobs:
     env:
       ID: com.tramindigo.Tramindigo
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Herramientas
@@ -28,7 +28,7 @@ jobs:
       - name: Compilar
         working-directory: flathub
         run: |
-          flatpak run org.flatpak.Builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable build "$ID.yml"
+          dbus-run-session -- flatpak run org.flatpak.Builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable build "$ID.yml"
           flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo ../Tramindigo-4.0.3-prueba.flatpak "$ID" stable
       - name: Validar repositorio
         id: repo
