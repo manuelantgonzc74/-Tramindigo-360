@@ -2,7 +2,7 @@
   <img src="icono.png" alt="" width="92">
   <h1>Tramíndigo</h1>
   <p>Planifica, escribe y revisa tu novela sin conexión, sin cuenta y sin suscripciones.</p>
-  <p><strong>Versión estable 4.2.0</strong> · Windows 11 · macOS · Linux con Flatpak</p>
+  <p><strong>Versión estable 4.2.0</strong> · Windows · macOS · Linux con Flatpak</p>
   <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.2.0/Manual-Tramindigo-4.2.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
 </div>
 
@@ -92,7 +92,7 @@ Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74
 
 | Equipo | Archivo que debes elegir | Instalación |
 | --- | --- | --- |
-| Windows 11 x64 | `Windows11.zip` | Extrae el ZIP y abre el instalador. |
+| Windows x64 | `Windows.zip` | Extrae el ZIP y abre el instalador. Requiere Microsoft Edge WebView2 Runtime. |
 | Mac con Apple Silicon | `macOS-arm64.zip` | Descomprime y arrastra la app a Aplicaciones. |
 | Mac con Intel | `macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
 | Linux x86-64 | `Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |

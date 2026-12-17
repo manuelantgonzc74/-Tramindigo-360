@@ -56,7 +56,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows11.zip out/
+          Move-Item ../*-Windows.zip out/
       - name: Probar editor y sonidos
         if: runner.os == 'Linux'
         working-directory: src

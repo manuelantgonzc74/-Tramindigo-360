@@ -14,7 +14,7 @@ def assets(t):
     return {a['name']:a for a in data['assets']}
 root=pathlib.Path('packages')
 jobs={}
-for suffix in ['Windows11.zip','macOS-arm64.zip','macOS-x64.zip','.deb']:
+for suffix in ['Windows.zip','macOS-arm64.zip','macOS-x64.zip','.deb']:
     files=list(root.glob('*'+suffix))
     if len(files)!=1 or files[0].stat().st_size<1000000: raise SystemExit('Falta '+suffix)
     jobs.setdefault(tag,[]).append(files[0])
