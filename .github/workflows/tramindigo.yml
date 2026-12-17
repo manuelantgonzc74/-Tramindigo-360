@@ -1,73 +1,29 @@
 name: Tramíndigo
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
-  flatpak:
+  publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Herramientas
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y flatpak desktop-file-utils imagemagick xvfb xauth xdotool openbox weston appstream gir1.2-flatpak-1.0 python3-gi
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Preparar aplicación de escritorio
-        run: |
-          python3 -m pip install "Pillow>=11,<13"
-          npm ci --ignore-scripts
-          npm run build
-          go test ./...
-          sed '/^  sed .*shell\/package.sh/,$d' ci/unix.sh > /tmp/core.sh
-          echo fi >> /tmp/core.sh
-          bash /tmp/core.sh
-      - name: Crear e instalar paquete
-        run: dbus-run-session -- bash -x flatpak/build.sh
-      - name: Probar dos sesiones
-        run: xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
-      - name: Verificar el paquete final
-        run: |
-          file=Tramindigo-4.0.2-Linux-x86_64.flatpak
-          flatpak uninstall --user --noninteractive com.tramindigo.Tramindigo
-          flatpak remote-delete --user local-ci
-          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$file" com.tramindigo.Tramindigo stable
-          /usr/bin/python3 flatpak/verify.py "$file"
-          flatpak install --user --noninteractive --bundle "$file"
-          sed 's/test ! -e .*Biblioteca.json"/grep -q textodos "$root\/Biblioteca.json"/; /^echo .*Inicio/d; s/in uno dos/in tres cuatro/' flatpak/test.sh > /tmp/check-final.sh
-          xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x /tmp/check-final.sh
-      - name: Verificar ventana nativa en Wayland
-        run: dbus-run-session -- bash flatpak/wayland.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux
-          path: '*.flatpak'
-          compression-level: 0
-  upload:
-    if: github.ref == 'refs/heads/linux/flatpak402'
-    needs: flatpak
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: linux
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
+          test "$(gh release view fp402-stage --json targetCommitish --jq .targetCommitish)" = 'd0efd74bacd5aec7835bdf6b7a756ae7ebf5f973'
+          gh release download fp402-stage
           file=Tramindigo-4.0.2-Linux-x86_64.flatpak
-          gh release create fp402-stage --draft --target "$GITHUB_SHA" -t 'Pruebas Linux 4.0.2' -n 'Verificación previa a publicación'
-          gh release download v4.0.2 -p SHA256SUMS.txt
-          sed -i '/Linux-x86_64.flatpak/d' SHA256SUMS.txt
-          sha256sum "$file" >> SHA256SUMS.txt
-          gh release upload fp402-stage "$file" SHA256SUMS.txt
-
+          grep -F "  $file" SHA256SUMS.txt | sha256sum -c -
+          sha256sum "$file" SHA256SUMS.txt
+          sha256sum -c <<'HASH'
+          ec482c0d2bd316e52c1dc2fa5d2e5b9d4503e54dbdcaed7ac38e6a2b1d9fc525  Tramindigo-4.0.2-Linux-x86_64.flatpak
+          31d5ce25536c2d3736a0e553ae9254b604fc50877eec19a2c85164f9932b69f7  SHA256SUMS.txt
+          HASH
+          gh api "repos/$GH_REPO/releases/tags/v4.0.2" --jq '.assets[]|select(.name!="SHA256SUMS.txt")|(.digest|ltrimstr("sha256:"))+"  "+.name' |sort > old
+          grep -vF "  $file" old > other
+          grep -vF "  $file" SHA256SUMS.txt |sort |diff - other
+          grep -F "35c2ab37014efe65ef79a76ce33fe31bb1b0112f2dd011e3cb2892c194daa516  $file" old
+          mv "$file" revision-linux.flatpak
+          mv SHA256SUMS.txt revision-linux.txt
+          gh release upload v4.0.2 revision-linux.flatpak revision-linux.txt
