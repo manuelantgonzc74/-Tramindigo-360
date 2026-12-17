@@ -8,13 +8,25 @@
 
 ![El capítulo La señal en el editor oscuro, con la portada, las carpetas de la novela y la regla visibles](docs/imagenes/4.0.3/oscuro.png)
 
-## Objetivos de escritura por capítulo
+## Novedades de Tramíndigo 4.0.3
 
-Puedes fijar una meta de palabras al [crear un capítulo](docs/imagenes/4.0.3/capitulo.png) o hacer clic derecho sobre uno existente y elegir **Objetivo del capítulo**. Pulsa el indicador del manuscrito para cambiar o quitar la meta. Verás cuántas palabras llevas y cuántas faltan, incluso si escribes en paralelo.
+### Objetivos de escritura por capítulo
+
+Si te propones escribir **2.500 palabras** y ya llevas **1.850**, el indicador del manuscrito te mostrará que faltan **650**. Puedes seguir escribiendo después de alcanzar la meta y consultar el avance en las vistas continua y en paralelo.
+
+- **Al [crear un capítulo](docs/imagenes/4.0.3/capitulo.png)**, indica el número de palabras que quieres escribir o deja el campo vacío.
+- **Para el capítulo abierto**, elige **Novela → Objetivo del capítulo**. También puedes pulsar el indicador del manuscrito para cambiar o quitar la meta sin borrar texto.
+- **Para otro capítulo**, haz clic derecho en su nombre en la barra lateral y elige **Objetivo del capítulo**.
 
 Cada meta se guarda con su capítulo en el archivo `.tramindigo` y se conserva al moverlo. Los objetivos del día y de la novela siguen siendo independientes.
 
 ![Objetivo de palabras de un capítulo y avance del manuscrito](docs/imagenes/4.0.3/objetivo.png)
+
+### Linux con Flatpak
+
+El paquete incluye la clasificación OARS 1.1 para todos los públicos y datos sobre el tamaño de pantalla compatible. Si reduces la ventana, el editor adapta la distribución. Para trabajar con comodidad, recomendamos **1024 × 600 píxeles** o más.
+
+[Ver las notas de la versión y descargar Tramíndigo 4.0.3](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.0.3)
 
 ## Retoma la escritura donde la dejaste
 
