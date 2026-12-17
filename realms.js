@@ -1,5 +1,6 @@
 // Cada novela conserva sus reinos. Las imágenes pasan por el mismo normalizador
 // que las notas y el contenedor .tramindigo las separa del índice automáticamente.
+import {tr} from './ui44'
 import {resize} from './patterns'
 const fields={
   capital:'Capital y ciudades',land:'Geografía, relieve y costas',water:'Ríos, mares y clima',
@@ -17,7 +18,7 @@ export function validRealms(book,imageOK){
 export function realms(book,modal,dialog,schedule){
   const list=book.realms43||[]
   modal('Reinos de fantasía',`<div class="realm43">
-    <div class="realmBar"><select aria-label="Reino"></select><button type="button" class="primary">＋ Nuevo reino</button></div>
+    <div class="realmBar"><select aria-label="Reino"></select><button type="button" class="primary">＋ ${tr("Nuevo reino")}</button></div>
     <p>Crea una ficha para explorar la geografía y la historia de tu mundo.</p>
     <div class="realmSheet" hidden>
       <label>Nombre del reino<input maxlength="150" required></label>
@@ -38,7 +39,7 @@ export function realms(book,modal,dialog,schedule){
   function button(parent,label,act){
     const el=document.createElement('button')
     el.type='button'
-    el.textContent=label
+    el.textContent=tr(label)
     el.onclick=act
     parent.append(el)
     return el
@@ -106,7 +107,7 @@ export function realms(book,modal,dialog,schedule){
       const field=document.createElement('label'),text=document.createElement('textarea')
       text.value=realm[key]||''
       text.oninput=()=>{realm[key]=text.value;schedule()}
-      field.append(label,text)
+      field.append(tr(label),text)
       panel.append(field)
     }
     showMap(0)

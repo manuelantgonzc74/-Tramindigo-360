@@ -230,7 +230,7 @@ func stableInfo() (string, error) {
 	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&rows) != nil {
 		return "", updateError
 	}
-	best := "v4.3.0"
+	best := "v4.4.0"
 	order := 0
 	for _, r := range rows {
 		parts := stableTag.FindStringSubmatch(r.Tag)

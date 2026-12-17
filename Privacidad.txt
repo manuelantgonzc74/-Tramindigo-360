@@ -1,4 +1,4 @@
-TRAMÍNDIGO 4.3.0 · PRIVACIDAD
+TRAMÍNDIGO 4.4.0 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
@@ -29,3 +29,5 @@ Al abrir la aplicación, cada 24 horas mientras siga abierta (desactivable en Ay
 Las imágenes de notas se guardan como copias JPEG locales en la biblioteca, incluidas sus copias de seguridad. El índice del consejo de inicio se conserva localmente.
 
 Las descargas requieren una acción explícita y usan GitHub y sus servidores de publicación. Las notas de voz se graban al pulsar Grabar y se guardan localmente en Biblioteca/Voces. No están cifradas. Solicita consentimiento si grabas a otras personas.
+
+Los diccionarios locales, el análisis de formas españolas y las traducciones de interfaz se incluyen en la aplicación. No envían texto a terceros. El idioma de la interfaz pertenece al perfil y el diccionario seleccionado se conserva con la novela.

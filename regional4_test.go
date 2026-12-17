@@ -11,9 +11,9 @@ import (
 )
 
 func TestRegional(t *testing.T) {
-	for i := 0; i <= 8; i++ {
+	for i := 0; i <= 11; i++ {
 		s, e := regional4([]byte(fmt.Sprintf(`{"locale":%d}`, i)))
-		if i == 0 || i == 8 {
+		if i == 0 || i == 11 {
 			if e == nil {
 				t.Fatal("locale")
 			}

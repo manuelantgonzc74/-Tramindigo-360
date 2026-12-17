@@ -1,5 +1,6 @@
 // Catálogo local del manuscrito. Solo se insertan caracteres de esta lista.
 // El historial de la sesión guarda símbolos, nunca fragmentos del capítulo.
+import {tr} from './ui44'
 const groups = {
   'Puntuación': '—raya –semirraya ‑guion_inseparable …puntos_suspensivos «comillas_latinas »comillas_latinas “comillas_dobles ”comillas_dobles ‘comilla_simple ’apóstrofo „comillas_bajas ‹comilla_angular ›comilla_angular ¿interrogación ¡exclamación ·punto_medio •viñeta §sección ¶párrafo †daga ‡doble_daga ′prima ″doble_prima',
   'Adornos': '⁂asterismo ❦flor ❧hoja ✦estrella ✧estrella ★estrella ☆estrella ✶estrella ✳asterisco ◆rombo ◇rombo ●círculo ○círculo ■cuadrado □cuadrado ♥corazón ♠pica ♦diamante ♣trébol ☀sol ☾luna ♫música ♪nota',
@@ -35,7 +36,8 @@ export function symbols(editor,range,modal,dialog){
   const search=root.querySelector('input'), category=root.querySelector('select')
   const grid=root.querySelector('.symbolGrid'), info=root.querySelector('output')
   const insert=root.querySelector('.primary')
-  for(const group of Object.keys(groups))category.add(new Option(group))
+  for(const group of Object.keys(groups))category.add(new Option(tr(group),group))
+  for(const option of category.options)option.text=tr(option.text)
   let chosen
   function draw(){
     const query=search.value.trim(), term=fold(query)
@@ -44,7 +46,7 @@ export function symbols(editor,range,modal,dialog){
     chosen=null
     for(const item of pool){
       if(category.selectedIndex>1 && item.group!==category.value)continue
-      if(query && item.char!==query && !item.key.includes(term))continue
+      if(query && item.char!==query && !item.key.includes(term)&&!fold(tr(item.group)).includes(term))continue
       const button=document.createElement('button')
       button.type='button'
       button.textContent=item.char

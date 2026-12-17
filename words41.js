@@ -1,5 +1,19 @@
+import {tr,localize} from './ui44'
 // Panel de vocabulario. Combina los términos guardados por el autor, las preferencias de revisión
 // y las consultas al tesauro.
+import {cleanTerm,lookupTerm,morphology} from './morph44.mjs'
+import packed44 from './es.txt?raw'
+// Reutiliza los datos españoles empaquetados. El índice inverso solo se
+// construye cuando el tesauro no tiene una coincidencia directa.
+let model44
+async function spanishRoots(){
+ if(!model44){
+   const raw=Uint8Array.from(atob(packed44),c=>c.charCodeAt(0))
+   const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
+   model44=morphology(...JSON.parse(await new Response(stream).text()),true)
+ }
+ return model44
+}
 import {status42} from './motor42'
 import {universe} from './studio4'
 const packs={
@@ -31,8 +45,8 @@ export function lexPanel({b,db,save,request,chapterText,reviewChapter},range){
  document.getElementById('lex41')?.remove()
  const box=document.createElement('section')
  box.id='lex41';box.setAttribute('aria-label','Recursos lingüísticos')
- box.innerHTML='<button type="button" id="closeLex">Cerrar ×</button><h3>Recursos lingüísticos</h3><div class="lexEngine43"><b>LanguageTool</b><p role="status">Consultando el motor local…</p><button type="button" id="manage42">Abrir corrección avanzada</button><button type="button" hidden id="checkLex43">Revisar capítulo</button></div><form><label>Palabra<input maxlength="70" id="w41"></label><button class="primary">Consultar</button></form><p id="count41"></p><section id="lexOut"></section><details><summary>Diccionarios y revisión</summary><label>Perfil<select id="mode41"></select></label><div id="rules41"></div><div id="packs41"></div><label>Autor · este equipo<textarea id="author41"></textarea></label><label>Saga o universo<textarea id="saga41"></textarea></label><label>Novela<textarea id="book41"></textarea></label><label>Glosario · una entrada por línea (término = definición)<textarea id="defs41"></textarea></label><label>Fragmentos protegidos · uno por línea<textarea id="skip41"></textarea></label><button type="button" id="apply41">Guardar preferencias</button><p id="msg41" role="status"></p></details>'
- document.body.append(box)
+ box.innerHTML='<button type="button" id="closeLex">Cerrar ×</button><h3>Recursos lingüísticos</h3><small>Tesauro en español</small><div class="lexEngine43"><b>LanguageTool</b><p role="status">Consultando el motor local…</p><button type="button" id="manage42">Abrir corrección avanzada</button><button type="button" hidden id="checkLex43">Revisar capítulo</button></div><form><label>Palabra<input maxlength="70" id="w41"></label><button class="primary">Consultar</button></form><p id="count41"></p><section id="lexOut"></section><details><summary>Diccionarios y revisión</summary><label>Perfil<select id="mode41"></select></label><div id="rules41"></div><div id="packs41"></div><label>Autor · este equipo<textarea id="author41"></textarea></label><label>Saga o universo<textarea id="saga41"></textarea></label><label>Novela<textarea id="book41"></textarea></label><label>Glosario · una entrada por línea (término = definición)<textarea id="defs41"></textarea></label><label>Fragmentos protegidos · uno por línea<textarea id="skip41"></textarea></label><button type="button" id="apply41">Guardar preferencias</button><p id="msg41" role="status"></p></details>'
+ document.body.append(box);localize(box)
  const q=s=>box.querySelector(s),out=q('#lexOut')
  // Consultar el motor privado existente. Solo el instalador de Corrección
  // avanzada descarga componentes, tras una acción explícita del usuario.
@@ -46,7 +60,9 @@ export function lexPanel({b,db,save,request,chapterText,reviewChapter},range){
      state.textContent=s.Busy?(s.Phase||'Motor ocupado…'):!s.Installed?'Sin instalar. Los sinónimos funcionan sin descargar el motor.':
        !s.Enabled?'Instalado · Desactivado':s.Live?'Activo · Revisión al escribir':'Activo · Revisión manual'
      manage.textContent=s.Busy?'Ver progreso':!s.Installed?'Descargar LanguageTool y Java…':s.Enabled?'Configurar LanguageTool':'Activar LanguageTool…'
-     check.hidden=!s.Installed||!s.Enabled||s.Busy||!reviewChapter||!document.querySelector('#text')
+     state.textContent=tr(state.textContent)
+     manage.textContent=tr(manage.textContent)
+     check.hidden=b.style4?.locale>=8||!s.Installed||!s.Enabled||s.Busy||!reviewChapter||!document.querySelector('#text')
      if(s.Busy)setTimeout(refresh,1000)
    }catch{state.textContent='Estado no disponible. Los sinónimos siguen disponibles.'}
  }
@@ -61,12 +77,12 @@ export function lexPanel({b,db,save,request,chapterText,reviewChapter},range){
  const input=q('#w41'),orig=range?.toString()||''
  input.value=orig.slice(0,70)
  let id=0
- const title=(s)=>{const p=document.createElement('p');p.textContent=s;out.append(p)}
+ const title=(s)=>{const p=document.createElement('p');p.textContent=tr(s);out.append(p)}
  async function search(){
- const w=input.value.trim().toLocaleLowerCase('es'),seq=++id
+ const w=cleanTerm(input.value),seq=++id
  out.replaceChildren();if(!w)return
  const count=s=>tokenize(s).filter(x=>x===w).length
- q('#count41').textContent='Capítulo: '+count(chapterText(b.lists[0][b.index]))+' · Novela: '+b.lists[0].reduce((n,c)=>n+count(chapterText(c)),0)
+ q('#count41').textContent=tr('Capítulo')+': '+count(chapterText(b.lists[0][b.index]))+' · '+tr('Novela')+': '+b.lists[0].reduce((n,c)=>n+count(chapterText(c)),0)
  const def=b.gloss41?.find(x=>x.term.toLowerCase()===w)?.def
  if(def||Object.hasOwn(defs,w))title(def||defs[w])
  const verbs=conjugate(w)
@@ -77,10 +93,12 @@ export function lexPanel({b,db,save,request,chapterText,reviewChapter},range){
  if(!v||v.toLowerCase()===w)continue
  const t=document.createElement('button');t.textContent=v;t.type='button'
  t.onclick=()=>{
- if(!orig){input.value=v;search();return}
+ if(!orig||w!==cleanTerm(orig)){input.value=v;search();return}
+ const start=orig.search(/[\p{L}\p{N}]/u),tail=orig.match(/[\p{P}\s]+$/u)?.[0]||''
+ if(start<0)return
  const ed=document.querySelector('#text')
  if(!ed?.contains(range.commonAncestorContainer)||range.toString()!==orig){title('Vuelve a seleccionar la palabra.');return}
- const fix=orig===orig.toUpperCase()?v.toUpperCase():orig[0]===orig[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v
+ const fix=orig.slice(0,start)+(orig===orig.toUpperCase()?v.toUpperCase():orig[start]===orig[start].toUpperCase()?v[0].toUpperCase()+v.slice(1):v)+tail
  ed.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
  if(document.execCommand('insertText',false,fix))box.remove();else title('No se pudo reemplazar la selección.')
  }
@@ -89,10 +107,14 @@ export function lexPanel({b,db,save,request,chapterText,reviewChapter},range){
  }
  const ant=opposites.filter(p=>p.includes(w)).flat().filter(x=>x!==w)
  if(ant.length)choices('Antónimos',ant)
- try{const synonyms=await request('thesaurus41',{word:w});if(seq!==id)return
- if(orig)title('Pulsa una alternativa para sustituir «'+orig+'».')
- if(Array.isArray(synonyms)&&synonyms.length)choices('Sinónimos y términos relacionados',synonyms)
- else title('No hay sinónimos registrados para esta forma.')
+ try{
+ const result=await lookupTerm(w,word=>request('thesaurus41',{word}),spanishRoots)
+ if(seq!==id||!box.isConnected)return
+ if(result.root)title(tr('Forma base')+' · '+result.root)
+ if(orig&&w===cleanTerm(orig)&&result.exact.length)title('Pulsa una alternativa para sustituir «'+orig+'».')
+ if(result.exact.length)choices(result.root?'Formas sugeridas · comprueba el contexto':'Sinónimos y términos relacionados',result.exact)
+ if(result.base)title(tr('Para consultar')+' · '+[...new Set(result.base)].join(' · '))
+ if(!result.exact.length&&!result.base)title('No hay sinónimos registrados para esta forma. Prueba el infinitivo o el singular.')
  }catch{title('Tesauro no disponible.')}
  }
  q('form').onsubmit=e=>{e.preventDefault();search()}

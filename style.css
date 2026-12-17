@@ -2808,3 +2808,13 @@ dialog .realm43 .realmCanvas button:hover {outline:2px solid #382676}
 #lex41 .lexEngine43 {padding:12px;border:1px solid var(--edge);border-radius:10px;margin:8px 0 16px}
 #lex41 .lexEngine43 p {margin:6px 0;font-size:13px;color:inherit}
 #lex41 .lexEngine43 [hidden] {display:none}
+
+/* El selector de inicio se adapta al ancho del diálogo. */
+#startLanguage44,#ui44,#dict44{display:block;width:100%;min-height:38px;margin:6px 0 12px;background:var(--soft);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:6px}
+html[lang=en] #text:empty:before{content:"Start writing…"}
+html[lang=fr] #text:empty:before{content:"Commencez à écrire…"}
+html[lang=pt-BR] #text:empty:before{content:"Comece a escrever…"}
+html:not([lang=es]) .bar details>div button{white-space:normal;text-align:left}
+html[lang=en] article h1:empty:before{content:"Chapter title"}
+html[lang=fr] article h1:empty:before{content:"Titre du chapitre"}
+html[lang=pt-BR] article h1:empty:before{content:"Título do capítulo"}

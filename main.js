@@ -1,3 +1,4 @@
+import {languages,setUI,tr,localize} from './ui44'
 import {realms} from "./realms.js"
 import {symbols} from "./symbols.js"
 // Punto de entrada del editor. Coordina la novela activa, los menús, el estado de edición y la
@@ -190,7 +191,7 @@ let db,
   focus = false;
 const list = () => b.lists[page === 1 ? 0 : page],
   chap = () => b.lists[0][b.index],
-  paint = () => { createIcons({ icons });arrange(db,schedule) },
+  paint = () => { createIcons({ icons });arrange(db,schedule);localize() },
   clean = (h) =>
     purify.sanitize(h, {
       ALLOWED_ATTR:["style"], ALLOW_DATA_ATTR:false, ALLOW_ARIA_ATTR:false, ALLOWED_TAGS: [
@@ -244,15 +245,15 @@ function stats() {
     novelProgress(sum).toLocaleString("es-ES") +
     " / " +
     b.goal.toLocaleString("es-ES") +
-    " palabras";
+    " "+tr("palabras");
   $(".goal progress").value = novelProgress(sum);
   if(b.goalBase!=null)$("#progress").textContent+=" · desde el reinicio";
   if (!page)
     $("#words").textContent =
       words[b.index] +
-      " palabras  ·  " +
+      " "+tr("palabras")+"  ·  " +
       Math.ceil(words[b.index] / 220) +
-      " min de lectura";
+      " "+tr("min de lectura");
   if(!page)drawGoal($('#chapterGoal'),words[b.index],targetWords(chap()))
   return sum;
 }
@@ -316,7 +317,22 @@ function toggleFocus(){
 }
 
 const planner=()=>planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
+// La interfaz pertenece al perfil de este equipo. El diccionario viaja en
+// style4 con cada novela y conserva los códigos regionales de archivos antiguos.
+function languageSettings(){
+ const variants=['Español general','Español dominicano','Español de España','Español mexicano','Argentina','Uruguay','Cuba','Puerto Rico','English (US)','Français','Português (Brasil)']
+ const note=tr('Local y sin conexión. El tesauro, la gramática y el estilo son de español. Algunas herramientas avanzadas siguen en español.')
+ modal(tr('Idioma y diccionario'),'<label>'+tr('Idioma de la interfaz')+'<select id="ui44"></select></label><label>'+tr('Diccionario de esta novela')+'<select id="dict44"></select></label><p>'+note+'</p>',()=>{
+   db.ui44=$('#ui44').selectedIndex
+   b.style4={...b.style4,locale:$('#dict44').selectedIndex}
+ })
+ for(const [id,values,current] of [['#ui44',languages,db.ui44],['#dict44',variants,b.style4?.locale]]){
+   $(id).replaceChildren(...values.map(label=>new Option(label)))
+   $(id).selectedIndex=Number.isInteger(current)&&values[current]?current:0
+ }
+}
 function render() {
+  setUI(db.ui44)
   document.getElementById('lex41')?.remove()
   stopRuler?.();
   if(!focus&&!exitFocus.hidden)windowMode(false)
@@ -331,11 +347,11 @@ function render() {
 <div class="chapters">${planner().rail()}</div>
 <button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${(b.trash?.length||0)+(b.folderBin?.length||0)}</small></button>
 <div class="goal"><section>${ic("Target")} Objetivo de escritura ${btn("Pencil", "Editar objetivo", "goal")}</section><progress max="${b.goal}"></progress><div id="progress"></div></div></aside>
-<main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + numberAt(chap(),b.index) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
+<main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${tr(names[page])}</b> ${!page ? ic("ChevronRight") + "<span>"+tr("Capítulo")+" " + numberAt(chap(),b.index) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
   !page
     ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr><button type="button" data-a="symbols" title="Insertar símbolo" aria-label="Insertar símbolo">Ω</button>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
-<div class="manuscriptPane"><div class="scroll"><article><section><small>CAPÍTULO ${numberAt(chap(),b.index)}</small><button id="chapterGoal" data-a="goalChapter">${ic("Target")}<span></span><progress hidden aria-label="Progreso del capítulo"></progress></button>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
+<div class="manuscriptPane"><div class="scroll"><article><section><small>${tr("CAPÍTULO")} ${numberAt(chap(),b.index)}</small><button id="chapterGoal" data-a="goalChapter">${ic("Target")}<span></span><progress hidden aria-label="Progreso del capítulo"></progress></button>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
 <footer><button data-a="diary" id="today"></button><span id="words"></span><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
@@ -415,7 +431,7 @@ ${
   }
 }
 function modal(title, html, fn) {
-  d.innerHTML = `<section><h2>${title}</h2>${btn("X", "Cerrar", "close")}</section><form>${html}${fn ? '<button class="primary" type="submit">Guardar</button>' : ""}</form>`;
+  d.innerHTML = `<section><h2>${tr(title)}</h2>${btn("X", "Cerrar", "close")}</section><form>${html}${fn ? '<button class="primary" type="submit">Guardar</button>' : ""}</form>`;
   d.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     const chapter = chap(),
@@ -461,6 +477,7 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==='language44')return languageSettings()
   if(a==='motor42')return openMotor42()
   if(a==='lex41')return vocabulary43()
   if(a==='health41'){
@@ -777,7 +794,7 @@ function fileStatus(){
  message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
 }
 // Local appearance belongs to the profile. Do not put it in shared documents.
-const appearance402=['author41','tone','dark','warm','palette','patterns']
+const appearance402=['ui44','author41','tone','dark','warm','palette','patterns']
 // Guarda en la biblioteca la referencia para reanudar y una copia de las preferencias visuales del
 // proyecto.
 async function profile402(resume){
@@ -878,7 +895,7 @@ const status = document.createElement("button");
 status.id = "sync";status.setAttribute("aria-live","polite");
 document.body.append(status);
 function message(text, error = false) {
-  status.textContent = text;
+  status.textContent = tr(text);
   status.classList.toggle("warning", error);
   status.title = file4||"Estado y opciones de guardado";
 }
@@ -1277,6 +1294,7 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["language44","Idioma y diccionario","Book"],
       ["motor42","LanguageTool · Corrección avanzada","SpellCheck"],
       ["lex41","Recursos lingüísticos","BookOpen"],
       ["health41","Diagnóstico del proyecto","Info"],
@@ -1338,9 +1356,9 @@ function tick() {
         String(left % 60).padStart(2, "0")
       : "Sesión terminada";
   }
-  $("#clock").innerHTML = '<span aria-hidden="true">◷</span> ' + label;
+  $("#clock").innerHTML = '<span aria-hidden="true">◷</span> ' + tr(label);
   if ($("#today"))
-    $("#today").textContent = (b.todayBase?.date===day()?"Hoy desde reinicio · ":"Hoy · ") + todayProgress() + " / " + target();
+    $("#today").textContent = (b.todayBase?.date===day()?"Hoy desde reinicio · ":tr("Hoy")+" · ") + todayProgress() + " / " + target();
 }
 setInterval(tick, 1000);
 function timerDialog() {
@@ -2005,7 +2023,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.3.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.4.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2040,7 +2058,7 @@ function detailsFor(x){
 }
 function wizard(mode='guided',fresh=false){
  const keys=Object.keys(templates),startup=mode==='start',guided=mode==='guided'
- const resume=startup?'<div class="resume35"><div><small>'+ (fresh?'EMPEZAR A ESCRIBIR':'ÚLTIMA NOVELA')+'</small><b>'+esc(fresh?'Página en blanco':b.title)+'</b></div><button type="button" id="resume35">'+(fresh?'Abrir editor':'Continuar')+' →</button></div>':''
+ const resume=startup?'<div class="resume35"><div><small>'+ tr(fresh?'EMPEZAR A ESCRIBIR':'ÚLTIMA NOVELA')+'</small><b>'+esc(fresh?tr('Página en blanco'):b.title)+'</b></div><button type="button" id="resume35">'+tr(fresh?'Abrir editor':'Continuar')+' →</button></div>':''
  modal(startup?'Bienvenido a Tramíndigo':guided?'Creación guiada':'Nueva novela','<div class="studio create35">'+resume+
  '<div class="intro35"><b>Elige una plantilla</b><span>Los capítulos se pueden editar después.</span></div>'+
  '<div class="choices35" role="group" aria-label="Plantillas">'+keys.map((name,i)=>'<button type="button" data-plan="'+i+'">'+esc(name)+'</button>').join('')+'</div>'+
@@ -2069,14 +2087,34 @@ function wizard(mode='guided',fresh=false){
   $('#scheme').value=i
   for(const el of d.querySelectorAll('[data-plan]'))el.setAttribute('aria-pressed',String(+el.dataset.plan===i))
   const titles=templates[keys[i]]
-  $('#plan').innerHTML='<b>'+titles.length+(titles.length===1?' capítulo':' capítulos')+'</b> · '+(i?titles.map(esc).join(' → '):'Empieza con una página vacía.')
+  $('#plan').innerHTML='<b>'+titles.length+(titles.length===1?' capítulo':' capítulos')+'</b> · '+(i?titles.map(esc).join(' → '):tr('Empieza con una página vacía.'))
  }
  for(const el of d.querySelectorAll('[data-plan]'))el.onclick=()=>update(+el.dataset.plan)
  update(+pick('scheme'))
  $('#welcome35').onchange=e=>{db.welcome=e.target.checked;schedule()}
+ if(startup){
+   const ui=document.createElement('select')
+   ui.id='startLanguage44'
+   ui.setAttribute('aria-label',tr('Idioma de la interfaz'))
+   languages.forEach(name=>ui.add(new Option(name)))
+   ui.selectedIndex=db.ui44||0
+   $('.resume35').before(ui)
+   ui.onchange=()=>{
+     const values=[...d.querySelectorAll('input')].map(el=>[el.id,el.value,el.checked])
+     const index=+pick('scheme'),expanded=d.querySelector('details.profile').open
+     db.ui44=ui.selectedIndex
+     d.close();render();schedule();wizard(mode,fresh)
+     for(const [id,value,checked] of values){
+       const input=id&&d.querySelector('#'+CSS.escape(id))
+       if(input){input.value=value;input.checked=checked}
+     }
+     d.querySelector('details.profile').open=expanded
+     d.querySelectorAll('[data-plan]')[index]?.click()
+   }
+ }
  if(startup&&db.tips!==false)planner().tips($('.resume35'))
  if(startup)$('#resume35').onclick=()=>{d.close();$('#text').focus()}
- d.querySelector('.primary').textContent='Crear novela'
+ d.querySelector('.primary').textContent=tr('Crear novela')
  d.querySelector('form').addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true},true)
 }
 const phases=['Pendiente','En borrador','Revisada']

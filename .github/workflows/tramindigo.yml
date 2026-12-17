@@ -66,7 +66,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.3.0.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.4.0.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
       - name: Probar editor y sonidos
@@ -90,6 +90,7 @@ jobs:
           go build -buildvcs=false -o /tmp/tram-core .
           CORE4=/tmp/tram-core node testFiles.mjs
           CORE4=/tmp/tram-core node test410.mjs
+          CORE4=/tmp/tram-core node test44.mjs
           node testLoad4.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
@@ -114,8 +115,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft430:
-    if: github.ref == 'refs/heads/estable/4.3.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft440:
+    if: github.ref == 'refs/heads/estable/4.4.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -134,10 +135,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-4.3.0.pdf Licencia-Tramindigo-4.3.0.txt packages/
+          cp Manual-Tramindigo-4.4.0.pdf Licencia-Tramindigo-4.4.0.txt packages/
           cd packages
-          files=(Tramindigo-4.3.0-Windows.zip Tramindigo-4.3.0-macOS-{arm64,x64}.zip Tramindigo-4.3.0-Linux-x86_64.flatpak Manual-Tramindigo-4.3.0.pdf Licencia-Tramindigo-4.3.0.txt)
+          files=(Tramindigo-4.4.0-Windows.zip Tramindigo-4.4.0-macOS-{arm64,x64}.zip Tramindigo-4.4.0-Linux-x86_64.flatpak Manual-Tramindigo-4.4.0.pdf Licencia-Tramindigo-4.4.0.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.3.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.3.0 · Símbolos, reinos de fantasía y mejoras de Atlas' -F ../Notas430.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.3.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v4.4.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.4.0 · Idiomas y vocabulario local' -F ../Notas440.md "${files[@]}" SHA256SUMS.txt
+          gh release view v4.4.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

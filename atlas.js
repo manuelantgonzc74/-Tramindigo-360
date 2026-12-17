@@ -1,12 +1,13 @@
 // Mapas de la novela. validAtlas controla la estructura y atlas conecta las tarjetas con el
 // editor.
 // El mapa inicial se conserva en map37 para poder abrir proyectos anteriores.
+import {tr} from './ui44'
 import {ideaReview} from "./revision"
 import {download} from './publication'
 import {resize} from './patterns'
 import {PDFDocument} from 'pdf-lib'
 const id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
-const btn=(t,f)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.onclick=f;return e}
+const btn=(t,f)=>{const e=document.createElement('button');e.type='button';e.textContent=tr(t);e.onclick=f;return e}
 const colors=['#fff4ce','#ccecdc','#d7e8ff','#ecdfff','#ffd7cc']
 // Solo se guarda el índice del diseño. La textura es decorativa, no recibe
 // eventos y se restringe a la cabecera para dejar limpia la zona de lectura.
@@ -54,7 +55,7 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  modal('Atlas · Mapas mentales','<div id="atlas"><div class="atBar"></div><div class="atBar"></div><div class="atView"><div class="extent37"><div class="plane37"></div></div></div><aside class="atMini"></aside><output></output></div>')
  const box=d.querySelector('#atlas'),[bar,tools]=box.querySelectorAll('.atBar'),plane=box.querySelector('.plane37'),view=box.querySelector('.atView'),mini=box.querySelector('.atMini'),out=box.querySelector('output')
  const tell=s=>out.textContent=s
- const group=(el,names,fn)=>{const s=document.createElement('select');names.forEach(n=>s.add(new Option(n)));s.setAttribute('aria-label',names[0]);s.onchange=()=>{const i=s.selectedIndex;s.selectedIndex=0;if(i)fn(i)};el.append(s);return s}
+ const group=(el,names,fn)=>{const s=document.createElement('select');names.forEach(n=>s.add(new Option(tr(n),n)));s.setAttribute('aria-label',names[0]);s.onchange=()=>{const i=s.selectedIndex;s.selectedIndex=0;if(i)fn(i)};el.append(s);return s}
  const choose=group(bar,['Mapas'],()=>{})
  const chosen=()=>map.nodes.filter(n=>selected.has(n.id))
  const one=()=>chosen()[0]
@@ -232,8 +233,8 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  }
  top.append(handle,connect,btn('◉',()=>edit(()=>n.color=((+n.color||0)+1)%5)),del)
  const title=btn(targetName(n),()=>{const item=linkTarget(n);if(item){d.close();openItem(n.link.kind,b.lists[n.link.kind].indexOf(item))}else tell(n.link?'El elemento vinculado ya no está disponible.':'Selecciona Convertir en… para crear una ficha.')})
- title.className='atTitle'
- const field=document.createElement('textarea');field.value=n.text;field.placeholder='Escribe una idea…';field.onfocus=()=>remember();field.oninput=()=>{n.text=field.value;schedule()}
+ title.className='atTitle';title.textContent=targetName(n)
+ const field=document.createElement('textarea');field.value=n.text;field.placeholder=tr('Escribe una idea…');field.onfocus=()=>remember();field.oninput=()=>{n.text=field.value;schedule()}
  if(n.large)field.style.fontSize='19px';if(n.serif)field.style.fontFamily='Georgia,serif'
  card.append(top,title,field)
  field.oncontextmenu=e=>ideaReview(e,field,b,request,remember)

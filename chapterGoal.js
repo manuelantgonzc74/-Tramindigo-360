@@ -2,17 +2,18 @@
 // objetivo diario.
 // El indicador y el diálogo de edición deben interpretar de la misma manera la ausencia de meta.
 // SPDX-License-Identifier: GPL-3.0-only
+import {tr} from './ui44.js'
 export const targetWords = c => Number.isSafeInteger(c.wordGoal) && c.wordGoal>0 && c.wordGoal<=9999999 ? c.wordGoal : 0
 const fmt = n => n.toLocaleString('es-ES',{useGrouping:'always'})
 export function progressText(n,goal){
- if(!goal)return 'Meta del capítulo'
+ if(!goal)return tr('Meta del capítulo')
  const left=goal-n
- return fmt(n)+' / '+fmt(goal)+' · '+(left>0?('Falta'+(left===1?' ':'n ')+fmt(left)):'✓ Meta alcanzada')
+ return fmt(n)+' / '+fmt(goal)+' · '+(left>0?('Falta'+(left===1?' ':'n ')+fmt(left)):tr('✓ Meta alcanzada'))
 }
 export function drawGoal(el,n,goal){
  if(!el)return
  const label=progressText(n,goal)
- el.title=goal?'Objetivo de palabras · '+label+' · Editar objetivo':'Fijar objetivo de palabras del capítulo'
+ el.title=goal?'Objetivo de palabras · '+label+' · Editar objetivo':tr('Fijar objetivo de palabras del capítulo')
  el.setAttribute('aria-label','Objetivo del capítulo. '+label)
  el.querySelector('span').textContent=label
  const meter=el.querySelector('progress')

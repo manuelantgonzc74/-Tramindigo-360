@@ -69,7 +69,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    await request('projectDestination',{dir:val('dir')})
    db.seconds4=+val('seconds');db.portable4=q('auto').checked;schedule();q('msg').textContent='Preferencias guardadas.'
   })
-  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.3.0',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
+  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.4.0',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
   bind('pack',async()=>{
    const key=val('key')
    if((key&&key.length<10)||key!==val('again'))return q('msg').textContent='Comprueba la longitud y las dos contraseñas.'
@@ -294,7 +294,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  }
  function writing(){
   const s=b.style4||{}
-  panel('Estilo del manuscrito','<div class="cols4"><div>'+field('style','Nombre del estilo',s.name||'Narrativa')+field('line','Interlineado',s.line||1.7,'number','min="1" max="3" step=".1"')+field('before','Espacio anterior en puntos',s.before||0,'number','min="0" max="60"')+field('after','Espacio posterior en puntos',s.after||0,'number','min="0" max="60"')+field('tab','Tabulación en espacios',s.tab||4,'number','min="1" max="12"')+btn('apply','Aplicar estilo',true)+'</div><div>'+select('locale','Variante de referencia',['Español general','Español dominicano','Español de España','Español mexicano','Argentina','Uruguay','Cuba','Puerto Rico'],s.locale||0)+
+  panel('Estilo del manuscrito','<div class="cols4"><div>'+field('style','Nombre del estilo',s.name||'Narrativa')+field('line','Interlineado',s.line||1.7,'number','min="1" max="3" step=".1"')+field('before','Espacio anterior en puntos',s.before||0,'number','min="0" max="60"')+field('after','Espacio posterior en puntos',s.after||0,'number','min="0" max="60"')+field('tab','Tabulación en espacios',s.tab||4,'number','min="1" max="12"')+btn('apply','Aplicar estilo',true)+'</div><div>'+select('locale','Variante de referencia',['Español general','Español dominicano','Español de España','Español mexicano','Argentina','Uruguay','Cuba','Puerto Rico','English (US)','Français','Português (Brasil)'],s.locale||0)+
    [['dashes','Convertir guion inicial en raya'],['quotes','Comillas latinas al escribir'],['marks','Mostrar marcas de párrafo']].map(([id,title])=>'<p><label><input id="s4'+id+'" type="checkbox" '+(s[id]?'checked':'')+'>'+title+'</label></p>').join('')+'<p>La variante configura el idioma del editor. El corrector local utiliza el diccionario general y tus excepciones.</p>'+btn('break','Añadir separador de escena')+btn('jump','Añadir salto de página')+'</div></div>')
   bind('apply',()=>{
    const next={name:val('style'),locale:+val('locale')}
@@ -321,7 +321,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
 export const unmark=s=>String(s).replace(/\[\[([^\]\n]+)\]\]/g,(_,word)=>word==='SALTO'?'\n':word)
 export function writingMode(editor,db,b,show){
  const s=b.style4||{}
- editor.lang=['es','es-DO','es-ES','es-MX','es-AR','es-UY','es-CU','es-PR'][s.locale]||'es'
+ editor.lang=['es','es-DO','es-ES','es-MX','es-AR','es-UY','es-CU','es-PR','en-US','fr','pt-BR'][s.locale]||'es'
  if(s.line){
   editor.style.lineHeight=String(Number(s.line))
   editor.style.tabSize=String(Number(s.tab))
