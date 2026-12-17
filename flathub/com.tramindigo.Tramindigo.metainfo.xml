@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='utf-8'?>
+<component type="desktop-application">
+  <id>com.tramindigo.Tramindigo</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <content_rating type="oars-1.1" />
+  <supports>
+    <display_length compare="ge" side="shortest">600</display_length>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <recommends>
+    <display_length compare="ge" side="longest">1024</display_length>
+  </recommends>
+  <name>Tramíndigo</name>
+  <launchable type="desktop-id">com.tramindigo.Tramindigo.desktop</launchable>
+  <releases>
+    <release version="4.0.3" date="2026-12-17" />
+  </releases>
+  <url type="homepage">https://tramindigo.com</url>
+  <developer id="com.tramindigo">
+    <name>Manuel Antonio González Cabrera</name>
+  </developer>
+  <summary>Plan and write novels chapter by chapter</summary>
+  <summary xml:lang="es">Planifica y escribe novelas capítulo a capítulo</summary>
+  <description>
+    <p>Write your manuscript offline and keep your projects on your computer. Set a word goal for each chapter and track your progress as you write.</p>
+    <p xml:lang="es">Escribe sin conexión y guarda tus proyectos en tu equipo. Fija una meta de palabras para cada capítulo y consulta tu progreso mientras escribes.</p>
+    <p>Organize chapters on a board, keep character notes and compare two chapters side by side. The editor interface is in Spanish.</p>
+    <p xml:lang="es">Organiza los capítulos en una pizarra, guarda fichas de personajes y compara dos capítulos en paralelo. La interfaz está en español.</p>
+  </description>
+  <url type="bugtracker">https://github.com/manuelantgonzc74/-Tramindigo-360/issues</url>
+  <url type="vcs-browser">https://github.com/manuelantgonzc74/-Tramindigo-360</url>
+  <url type="help">https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.0.3/Manual-Tramindigo-4.0.3.pdf</url>
+  <url type="donation">https://tramindigo.com/</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Manuscript in dark mode</caption>
+      <caption xml:lang="es">Manuscrito en modo oscuro</caption>
+      <image type="source">https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/795afc68625dd77e6e109932352a2b4fd7f6a4cf/docs/imagenes/4.0.3/oscuro.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Chapter board</caption>
+      <caption xml:lang="es">Pizarra de capítulos</caption>
+      <image type="source">https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/795afc68625dd77e6e109932352a2b4fd7f6a4cf/docs/imagenes/4.0.3/pizarra.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Compare chapters</caption>
+      <caption xml:lang="es">Comparación de capítulos</caption>
+      <image type="source">https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/795afc68625dd77e6e109932352a2b4fd7f6a4cf/docs/imagenes/4.0.3/paralelo.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Chapter word goal</caption>
+      <caption xml:lang="es">Objetivo de palabras del capítulo</caption>
+      <image type="source">https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/795afc68625dd77e6e109932352a2b4fd7f6a4cf/docs/imagenes/4.0.3/objetivo.png</image>
+    </screenshot>
+  </screenshots>
+</component>

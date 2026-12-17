@@ -1,0 +1,52 @@
+name: Prueba Flathub
+on:
+  push:
+    branches: [packaging/flathub]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ID: com.tramindigo.Tramindigo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Herramientas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y flatpak flatpak-builder appstream imagemagick xvfb xauth xdotool openbox weston gir1.2-flatpak-1.0 python3-gi
+          flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub org.flatpak.Builder
+      - name: Validar manifiesto
+        id: lint
+        continue-on-error: true
+        working-directory: flathub
+        run: flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest "$ID.yml"
+      - name: Compilar
+        working-directory: flathub
+        run: |
+          flatpak run org.flatpak.Builder --user --install-deps-from=flathub --force-clean --repo=repo --default-branch=stable build "$ID.yml"
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo ../Tramindigo-4.0.3-prueba.flatpak "$ID" stable
+      - name: Validar repositorio
+        id: repo
+        continue-on-error: true
+        working-directory: flathub
+        run: flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
+      - name: Probar instalación y sesión
+        run: |
+          /usr/bin/python3 flatpak/verify.py "$PWD/Tramindigo-4.0.3-prueba.flatpak"
+          flatpak install --user -y --noninteractive --bundle Tramindigo-4.0.3-prueba.flatpak
+          xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
+          dbus-run-session -- bash flatpak/wayland.sh
+          sha256sum *.flatpak > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tramindigo-Flathub-x86_64
+          path: |
+            *.flatpak
+            SHA256SUMS.txt
+      - if: steps.lint.outcome != 'success' || steps.repo.outcome != 'success'
+        run: exit 1
