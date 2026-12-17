@@ -1,67 +1,19 @@
 name: Tramíndigo
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
-  flatpak:
+  verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Herramientas
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y flatpak desktop-file-utils imagemagick xvfb xauth xdotool openbox
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Preparar aplicación de escritorio
-        run: |
-          python3 -m pip install "Pillow>=11,<13"
-          npm ci --ignore-scripts
-          npm run build
-          go test ./...
-          sed '/^  sed .*shell\/package.sh/,$d' ci/unix.sh > /tmp/core.sh
-          echo fi >> /tmp/core.sh
-          bash /tmp/core.sh
-      - name: Crear e instalar paquete
-        run: dbus-run-session -- bash -x flatpak/build.sh
-      - name: Probar dos sesiones
-        run: xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
-      - name: Verificar el paquete final
-        run: |
-          file=Tramindigo-4.0.2-Linux-x86_64.flatpak
-          flatpak uninstall --user --noninteractive com.tramindigo.Tramindigo
-          flatpak remote-delete --user local-ci
-          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$file" com.tramindigo.Tramindigo stable
-          flatpak install --user --noninteractive --bundle "$file"
-          sed 's/test ! -e .*Biblioteca.json"/grep -q textodos "$root\/Biblioteca.json"/; /^echo .*Inicio/d; s/in uno dos/in tres cuatro/' flatpak/test.sh > /tmp/check-final.sh
-          xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x /tmp/check-final.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux
-          path: '*.flatpak'
-          compression-level: 0
-  upload:
-    if: github.ref == 'refs/heads/linux/flatpak402'
-    needs: flatpak
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: linux
       - env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          file=Tramindigo-4.0.2-Linux-x86_64.flatpak
-          sha256sum "$file"
-          gh release upload v4.0.2 "$file"
-          test "sha256:$(sha256sum "$file"|cut -d' ' -f1)" = "$(gh api "repos/$GH_REPO/releases/tags/v4.0.2" --jq '.assets[]|select(.name|endswith(".flatpak"))|.digest')"
+          cd flatpak
+          gh api repos/$GITHUB_REPOSITORY/releases/tags/v4.0.2 --jq '.assets[]|select(.name|endswith(".deb")|not)|(.digest|ltrimstr("sha256:"))+"  "+.name'|sort > /tmp/actual
+          sort SHA256SUMS.txt |diff - /tmp/actual
+          gh release upload v4.0.2 SHA256SUMS.txt
+          test "sha256:$(sha256sum SHA256SUMS.txt|cut -d' ' -f1)" = "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v4.0.2" --jq '.assets[]|select(.name=="SHA256SUMS.txt")|.digest')"
