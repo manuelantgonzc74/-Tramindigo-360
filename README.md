@@ -1,8 +1,8 @@
-**Tramíndigo 4.2.0** · [Manual actualizado](Manual-Tramindigo-4.2.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.2.0)
+**Tramíndigo 4.3.0** · [Manual actualizado](Manual-Tramindigo-4.3.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.3.0)
 
-[LanguageTool local y portadas PDF](Notas420.md)
+[Símbolos y reinos de fantasía](Notas430.md)
 
-Desde la 4.0.2, Tramíndigo recuerda el último archivo y la apariencia del editor. [Guía de reanudación](Notas402.md). También puedes escribir capítulos fuera de orden, crear su carpeta y cambiar la numeración desde el menú contextual. [Licencia de esta versión](Licencia-Tramindigo-4.0.3.txt) · GPL-3.0-only.
+Desde la 4.0.2, Tramíndigo recuerda el último archivo y la apariencia del editor. [Guía de reanudación](Notas402.md). También puedes escribir capítulos fuera de orden, crear su carpeta y cambiar la numeración desde el menú contextual. [Licencia de esta versión](Licencia-Tramindigo-4.3.0.txt) · GPL-3.0-only.
 Abre novelas con Ctrl+O y guarda directamente con Ctrl+S. Usa Ctrl+Mayús+S para crear otra copia. La primera apertura de un archivo externo se realiza en un espacio independiente. [Guía de migración y límites](PRUEBAS-4.md). La documentación histórica se conserva debajo.
 
 [Novedades y guía de actualización de la versión 3.7](PRUEBAS.md)

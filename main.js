@@ -1,3 +1,5 @@
+import {realms} from "./realms.js"
+import {symbols} from "./symbols.js"
 // Punto de entrada del editor. Coordina la novela activa, los menús, el estado de edición y la
 // persistencia.
 // Para seguir una escritura desde el teclado hasta el disco, empieza por schedule, flush y
@@ -332,7 +334,7 @@ function render() {
 <main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + numberAt(chap(),b.index) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
   !page
-    ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
+    ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr><button type="button" data-a="symbols" title="Insertar símbolo" aria-label="Insertar símbolo">Ω</button>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
 <div class="manuscriptPane"><div class="scroll"><article><section><small>CAPÍTULO ${numberAt(chap(),b.index)}</small><button id="chapterGoal" data-a="goalChapter">${ic("Target")}<span></span><progress hidden aria-label="Progreso del capítulo"></progress></button>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
 <footer><button data-a="diary" id="today"></button><span id="words"></span><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
@@ -441,7 +443,7 @@ function addChapter(current,folder,after) {
 }
 document.onmousedown = (e) => {
   if(!page&&!d.open)rememberSelection();
-  if (e.target.closest('[data-a^="fmt"],[data-a=assistant]'))
+  if (e.target.closest('[data-a^="fmt"],[data-a=assistant],[data-a=symbols]'))
     e.preventDefault();
 };
 document.onclick = async (e) => {
@@ -463,7 +465,7 @@ document.onclick = async (e) => {
   if(a==='lex41')return lexPanel({db,b,save,request,chapterText})
   if(a==='health41'){
    const size=v=>new Blob([JSON.stringify(v)]).size/1048576
-   const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
+   const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...(x.realms43||[]).flatMap(r=>r.maps.map(m=>m.src)),...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
    modal('Diagnóstico del proyecto','<p>'+data.books.length+' novela(s) · '+b.lists[0].length+' capítulos en la novela activa</p><p>Datos en memoria, sin audios: '+total.toFixed(2)+' MiB<br>Historial de versiones: '+snap.toFixed(2)+' MiB<br>Imágenes de notas y mapas: '+images.toFixed(2)+' MiB</p><p>Índice aproximado: '+Math.max(0,total-images).toFixed(2)+' de 96 MiB. Proyecto con audios: límite de 256 MiB. Las cifras pueden variar al codificar el archivo.</p><p>'+((total-images)>72||total>190?'Precaución: exporta una copia y revisa el historial. ':'')+(dirty?'Hay cambios pendientes de guardar.':'Sin cambios pendientes.')+'</p><p>Para gestionar las instantáneas usa Novela → Versiones y tareas.</p>')
    return
   }
@@ -489,6 +491,7 @@ document.onclick = async (e) => {
   if(a==="voice373")return voiceNotes({book:b,chapter:chap(),modal,request,save,esc})
   if(a==='cork')return planner().cork()
   if(a==='folderAdd')return planner().folder()
+  if(a==="realms")return realms(b,modal,d,schedule)
   if(a==='mind')return planner().mind()
   if(a==='tips')return planner().tips()
   if(a==="split37" ||a==="all37")return openDesk(a==="all37")
@@ -544,6 +547,7 @@ document.onclick = async (e) => {
     return;
   }
   if (a === "diary") return diary();
+  if(a==="symbols")return symbols($("#text"),selected37(),modal,d)
   if(a==="selectChapter")return selectChapter($("#text"))
   if (a === "find") return find();
   if (a.startsWith("hit")) return jump(i);
@@ -1225,6 +1229,7 @@ function menuBar() {
       ["number401","Cambiar número del capítulo…","Pencil"],
       ["studio4-series","Sagas literarias","BookOpen"],
       ["studio4-world","Universo narrativo","MapPin"],
+      ["realms","Reinos de fantasía","MapPin"],
       ["studio4-time","Cronología y continuidad","Timer"],
       ["studio4-history","Versiones y tareas","NotebookPen"],
       ["page0", "Manuscrito", "BookOpen"],
@@ -2000,7 +2005,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.2.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.3.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={

@@ -1,3 +1,4 @@
+import {validRealms} from "./realms.js"
 // Planificación de la novela. Agrupa carpetas, fichas de capítulos, pizarra y enlaces al mapa.
 // Recibe del editor las funciones que actualizan la vista y programan el guardado.
 import {atlas,validAtlas} from './atlas'
@@ -22,7 +23,7 @@ const id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32
 const imageOK=s=>typeof s==='string'&&s.length<1500000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+={0,2}$/.test(s)
 const optional=(a,f)=>a==null||Array.isArray(a)&&a.every(f)
 export function validPlan(b){
- return optional(b.folders,f=>typeof f?.name==='string'&&typeof f.id==='string')&&
+ return validRealms(b,imageOK)&&optional(b.folders,f=>typeof f?.name==='string'&&typeof f.id==='string')&&
  b.lists[0].every(c=>c.synopsis==null||typeof c.synopsis==='string')&&
  b.lists[4].every(n=>optional(n.photos,imageOK))&&
  (!b.map37||validAtlas(b.map37))&&optional(b.maps41,validAtlas)
