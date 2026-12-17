@@ -48,7 +48,8 @@ else
   # Test the native core on the Mac runner. No Developer ID or notarization.
   native=$(uname -m)
   echo '{"id":1,"action":"page","data":{}}' | ".electron341/darwin-${native/x86_64/amd64}-core" "$(mktemp -d)" | python3 -c 'import json,sys; assert "Tramíndigo" in str(json.load(sys.stdin)["value"])'
-  { head -n 3 shell/package.sh;sed -n '/^for arch in /,$p' shell/package.sh; } | bash -e
+  # Ejecutar el script completo evita depender de la posición de su cabecera.
+  bash shell/package.sh --mac-only
   for arch in arm64 x64;do
     unzip -tq ./*-macOS-"$arch".zip
     mv ./*-macOS-"$arch".zip out/

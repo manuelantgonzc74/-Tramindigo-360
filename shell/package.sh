@@ -1,8 +1,10 @@
 # Script de empaquetado de escritorio. Prepara el árbol DEB histórico y los archivos de macOS.
-# La distribución de Linux en la serie 4.2 se construye con flatpak/build.sh.
+# La distribución de Linux en la serie 4 se construye con flatpak/build.sh.
 set -e
 out="$PWD"
 cd .electron341
+# La automatización pide solo macOS. El flujo histórico conserva ambos destinos.
+if [[ ${1:-} != --mac-only ]]; then
 d="$PWD/deb35r5"
 mkdir -p "$d"/{DEBIAN,opt,usr/share/applications,usr/share/icons/hicolor/512x512/apps,usr/bin}
 cp -al linux "$d/opt/tramindigo4"
@@ -49,6 +51,7 @@ Categories=Office;WordProcessor;
 DOC
 chmod 644 "$d"/DEBIAN/control "$d"/usr/share/applications/* "$d"/usr/share/icons/hicolor/512x512/apps/*
 (cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-4.3.0-1-Ubuntu-amd64.deb")
+fi
 for arch in arm64 x64; do
 (
 cd mac-$arch
@@ -70,6 +73,5 @@ chmod 644 LEEME.txt
 mv Tramindigo.app Tramindigo4.app
 zip -qry -3 "$out/Tramindigo-4.3.0-macOS-$arch.zip" Tramindigo4.app LEEME.txt
 unzip -tq "$out/Tramindigo-4.3.0-macOS-$arch.zip"
-) &
+)
 done
-wait
