@@ -1,3 +1,4 @@
+import {validHistory,expand,compact} from './archive41.mjs'
 // SPDX-License-Identifier: GPL-3.0-only
 import {diffWordsWithSpace} from 'diff'
 import {download} from './publication'
@@ -15,7 +16,7 @@ export function validWorld(db){
  const array=(a,f)=>Array.isArray(a)&&a.every(f)
  const str=x=>typeof x==='string'
  const world=w=>w&&str(w.id)&&str(w.name)&&array(w.cards,c=>c&&str(c.name)&&str(c.type)&&str(c.id)&&str(c.text))&&array(w.events,e=>e&&str(e.name)&&str(e.id)&&Number.isFinite(e.start)&&Number.isFinite(e.end))
- return (db.sagas4==null||array(db.sagas4,world))&&db.books.every(b=>(b.world4==null||world(b.world4))&&(b.snap4==null||array(b.snap4,s=>s&&str(s.name)&&s.chapters?.length>0&&array(s.chapters,c=>c&&str(c.title)&&str(c.body)&&str(c.note))))&&(b.tasks4==null||array(b.tasks4,t=>t&&str(t.text))))
+ return (db.sagas4==null||array(db.sagas4,world))&&db.books.every(b=>(b.world4==null||world(b.world4))&&validHistory(b)&&(b.tasks4==null||array(b.tasks4,t=>t&&str(t.text))))
 }
 const world=name=>({id:uid(),name,cards:[],events:[],words:'',era:'Año',days:365})
 function picture(file){
@@ -65,7 +66,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    await request('projectDestination',{dir:val('dir')})
    db.seconds4=+val('seconds');db.portable4=q('auto').checked;schedule();q('msg').textContent='Preferencias guardadas.'
   })
-  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.0.3',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
+  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.1.0',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
   bind('pack',async()=>{
    const key=val('key')
    if((key&&key.length<10)||key!==val('again'))return q('msg').textContent='Comprueba la longitud y las dos contraseñas.'
@@ -212,17 +213,21 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  }
  function history(){
   const snapshots=b.snap4||[],tasks=b.tasks4||[]
-  panel('Revisiones y tareas','<div class="cols4"><div>'+field('version','Nombre de la instantánea','Borrador '+(snapshots.length+1))+btn('create','Guardar manuscrito completo',true)+list(snapshots,(s,i)=>'<section>'+btn('compare'+i,s.name)+'<small>'+esc(s.date)+'</small></section>')+'</div><div>'+field('task','Nueva tarea editorial')+btn('add','Añadir tarea')+list(tasks,(t,i)=>'<section>'+btn('task'+i,(t.done?'✓ ':'○ ')+t.text)+'</section>')+btn('beta','Exportar lectura beta')+'</div></div>')
+  panel('Revisiones y tareas','<div class="cols4"><div>'+field('version','Nombre de la instantánea','Borrador '+(snapshots.length+1))+btn('create','Guardar manuscrito completo',true)+list(snapshots,(s,i)=>'<section>'+btn('compare'+i,s.name)+btn('dropSnap'+i,'Eliminar')+'<small>'+esc(s.date)+'</small></section>')+'</div><div>'+field('task','Nueva tarea editorial')+btn('add','Añadir tarea')+list(tasks,(t,i)=>'<section>'+btn('task'+i,(t.done?'✓ ':'○ ')+t.text)+'</section>')+btn('beta','Exportar lectura beta')+'</div></div>')
   bind('create',()=>{
    if(!val('version'))return
    for(const c of b.lists[0])c.id4??=uid()
    ;(b.snap4??=[]).unshift({name:val('version'),date:new Date().toLocaleString(),chapters:structuredClone(b.lists[0]),folders:structuredClone(b.folders||[])})
-   schedule();history()
+   compact(b);schedule();history()
   })
   bind('add',()=>{if(val('task')){(b.tasks4??=[]).push({text:val('task'),done:false});schedule();history()}})
   bind('beta',()=>download(b.title+' - lectura.txt',b.lists[0].map(c=>c.title+'\n\n'+unmark(chapterText(c))).join('\n\n\n')))
   act(tasks,'task',t=>{t.done=!t.done;schedule();history()})
-  act(snapshots,'compare',snapshot)
+  act(snapshots,'compare',s=>snapshot(expand(b,s)))
+  act(snapshots,'dropSnap',s=>{
+   if(!confirm('¿Eliminar esta instantánea? El manuscrito actual se conserva.'))return
+   snapshots.splice(snapshots.indexOf(s),1);compact(b);schedule();history()
+  })
  }
  function snapshot(s){
   const match=s.chapters.findIndex(c=>c.id4&&c.id4===current().id4)
@@ -264,7 +269,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    b.index=b.lists[0].push(c)-1;openBook(db.id)
   })
   bind('all',()=>{
-   const copy=structuredClone(b);copy.lists[0]=structuredClone(s.chapters);copy.folders=structuredClone(s.folders||[]);copy.title+=' · '+s.name;copy.index=0;copy.snap4=[];copy.voices=[]
+   const copy=structuredClone(b);copy.lists[0]=structuredClone(s.chapters);copy.folders=structuredClone(s.folders||[]);copy.title+=' · '+s.name;copy.index=0;copy.snap4=[];delete copy.pool41;copy.voices=[]
    openBook(db.books.push(copy)-1)
   })
  }
@@ -286,7 +291,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  }
  function writing(){
   const s=b.style4||{}
-  panel('Estilo del manuscrito','<div class="cols4"><div>'+field('style','Nombre del estilo',s.name||'Narrativa')+field('line','Interlineado',s.line||1.7,'number','min="1" max="3" step=".1"')+field('before','Espacio anterior en puntos',s.before||0,'number','min="0" max="60"')+field('after','Espacio posterior en puntos',s.after||0,'number','min="0" max="60"')+field('tab','Tabulación en espacios',s.tab||4,'number','min="1" max="12"')+btn('apply','Aplicar estilo',true)+'</div><div>'+select('locale','Variante de referencia',['Español general','Español dominicano','Español de España','Español mexicano'],s.locale||0)+
+  panel('Estilo del manuscrito','<div class="cols4"><div>'+field('style','Nombre del estilo',s.name||'Narrativa')+field('line','Interlineado',s.line||1.7,'number','min="1" max="3" step=".1"')+field('before','Espacio anterior en puntos',s.before||0,'number','min="0" max="60"')+field('after','Espacio posterior en puntos',s.after||0,'number','min="0" max="60"')+field('tab','Tabulación en espacios',s.tab||4,'number','min="1" max="12"')+btn('apply','Aplicar estilo',true)+'</div><div>'+select('locale','Variante de referencia',['Español general','Español dominicano','Español de España','Español mexicano','Argentina','Uruguay','Cuba','Puerto Rico'],s.locale||0)+
    [['dashes','Convertir guion inicial en raya'],['quotes','Comillas latinas al escribir'],['marks','Mostrar marcas de párrafo']].map(([id,title])=>'<p><label><input id="s4'+id+'" type="checkbox" '+(s[id]?'checked':'')+'>'+title+'</label></p>').join('')+'<p>La variante configura el idioma del editor. El corrector local utiliza el diccionario general y tus excepciones.</p>'+btn('break','Añadir separador de escena')+btn('jump','Añadir salto de página')+'</div></div>')
   bind('apply',()=>{
    const next={name:val('style'),locale:+val('locale')}
@@ -313,7 +318,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
 export const unmark=s=>String(s).replace(/\[\[([^\]\n]+)\]\]/g,(_,word)=>word==='SALTO'?'\n':word)
 export function writingMode(editor,db,b,show){
  const s=b.style4||{}
- editor.lang=['es','es-DO','es-ES','es-MX'][s.locale]||'es'
+ editor.lang=['es','es-DO','es-ES','es-MX','es-AR','es-UY','es-CU','es-PR'][s.locale]||'es'
  if(s.line){
   editor.style.lineHeight=String(Number(s.line))
   editor.style.tabSize=String(Number(s.tab))

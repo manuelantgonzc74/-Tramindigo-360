@@ -56,7 +56,7 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.0.3 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.1.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -95,7 +95,7 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-4.0.3.pdf"))
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-4.1.0.pdf"))
 			if err != nil {
 				return nil, err
 			}

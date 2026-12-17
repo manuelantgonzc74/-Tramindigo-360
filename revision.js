@@ -1,8 +1,9 @@
+import {extraTerms} from './words41'
 import nspell from "nspell";
 import packed from "./es.txt?raw";
 let dictionary,loaded;
 async function spanish(book,request) {
-  const selected=[1,2,3].includes(book.style4?.locale)?book.style4.locale:0;
+  const selected=[1,2,3,4,5,6,7].includes(book.style4?.locale)?book.style4.locale:0;
   if (!dictionary||loaded!==selected) {
     const raw=Uint8Array.from(atob(selected?await request("regional4",{locale:selected}):packed), c=>c.charCodeAt(0));
     const stream = new Blob([raw])
@@ -222,11 +223,11 @@ const editorial=[
  [/(?<!\p{L})(?:muy|realmente|sumamente|bastante|demasiado)\s+(?:muy|realmente|sumamente|bastante|demasiado)(?!\p{L})/giu,'Se acumulan intensificadores. Considera un adjetivo más preciso.']
 ]
 function lexicon(book){
- const personal=new Set([...(book.dictionary||[]),...(book.sharedTerms4||[])].map(lower))
+ const personal=new Set([...extraTerms(book),...(book.dictionary||[]),...(book.sharedTerms4||[])].map(lower))
  const names=new Set()
  for(const c of [...book.lists[2],...book.lists[3]])
   for(const t of c.title.match(/\p{Lu}[\p{L}\p{M}]+/gu)||[])names.add(t)
- return {personal,names}
+ return {personal,names,book}
 }
 function spellIssue(w,dict,lex){
  const key=lower(w)
@@ -294,7 +295,13 @@ function scan(line,dict,lex,extra=[]){
    fix=alt&&alt!==word?[alt]:choices
    if(!fix.length)kind=4
   }
+  const b=lex.book
+  if(b.mode41===1&&kind!==1||b.mode41===2&&kind!==2||b.mode41===3&&kind===4||b.mode41===4&&/^\s*—/.test(text)&&kind!==1||b.mode41===5&&b.rules41?.[kind-1]===false)return
+  if(b.protected41?.some(f=>f&&text.lastIndexOf(f,pos)>=0&&text.lastIndexOf(f,pos)+f.length>=pos+word.length))return
   items.push({line,pos,word,kind,label,fix})
+ }
+ for(const [pattern,correct] of [[/\bespero que hallas(?=\s+\w+(?:ado|ido)\b)/giu,'hayas'],[/\bvoy haber(?=\s+(?:si|qu[eé]))/giu,'a ver'],[/\bno s[eé] porque(?=\s+(?:lo|la|me|te|se)\b)/giu,'por qué']]){
+  for(const m of text.matchAll(pattern)){const bad=m[0].split(' ').pop();add(m.index+m[0].length-bad.length,bad,2,'Revisa el sentido en este contexto.',[correct])}
  }
  for(const [re,label,change,repeat] of [...rules,...editorial]){
   for(const m of text.matchAll(re)){
@@ -352,7 +359,7 @@ function replace(editor,r,value){
  editor.dispatchEvent(new Event('input'))
 }
 function remember(book,w,save){
- book.dictionary=[...new Set([...(book.dictionary||[]),lower(w)])];save()
+ book.dictionary=[...new Set([...extraTerms(book),...(book.dictionary||[]),lower(w)])];save()
 }
 export async function review(opts){
  const {editor,book,modal,esc,btn,save,request,selection}=opts
@@ -514,6 +521,9 @@ export function attachReview(opts){
   }
   const quick=document.createElement('div');menu.append(quick)
   add('Seleccionar todo',()=>selectChapter(editor))
+  if(wordRange&&opts.lex)add('Sinónimos y vocabulario',()=>opts.lex(wordRange.cloneRange()))
+  if(range)add('Proteger de la revisión',()=>{book.protected41=[...new Set([...(book.protected41||[]),range.toString()])];save()})
+  if(range&&opts.sendAtlas)add('Enviar al mapa mental',()=>opts.sendAtlas(range.toString()))
   if(range)add('Revisar selección',()=>review({...opts,selection:range}))
   if(line){
    const r=span(line,0,line.text.length)

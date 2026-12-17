@@ -4,8 +4,8 @@ set -euo pipefail
 mkdir -p .electron341/bundle
 node shell/bundle.mjs
 fetch(){
-  local file="electron-v41.0.2-$1.zip"
-  curl --retry 3 -fsSL "https://github.com/electron/electron/releases/download/v41.0.2/$file" -o "$file"
+  local file="electron-v45.8.1-$1.zip"
+  curl --retry 3 -fsSL "https://github.com/electron/electron/releases/download/v45.8.1/$file" -o "$file"
   grep -F "*$file" shell/electron-SHA256.txt | shasum -a 256 -c -
   unzip -q "$file" -d ".electron341/$2"
 }
@@ -21,7 +21,7 @@ if [[ $(uname) == Linux ]];then
   xvfb-run -a node shell/session402.mjs
   dbus-run-session -- bash -x flatpak/build.sh
   xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
-  file=Tramindigo-4.0.3-Linux-x86_64.flatpak
+  file=Tramindigo-4.1.0-Linux-x86_64.flatpak
   flatpak uninstall --user --noninteractive com.tramindigo.Tramindigo
   flatpak remote-delete --user local-ci
   flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$file" com.tramindigo.Tramindigo stable

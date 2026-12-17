@@ -10,7 +10,7 @@ writeFileSync(
   "es.txt",
   gzipSync(JSON.stringify(data), { level: 9 }).toString("base64"),
 );
-for(const code of ["DO","ES","MX"]){
+for(const code of ["DO","ES","MX","AR","UY","CU","PR"]){
  const data=["aff","dic"].map(ext=>readFileSync("diccionario/regional/es_"+code+"."+ext,"utf8").replaceAll("\r\n","\n"));
  writeFileSync("es-"+code+".txt",gzipSync(JSON.stringify(data),{level:9}).toString("base64"))
 }

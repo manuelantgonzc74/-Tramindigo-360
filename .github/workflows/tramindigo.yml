@@ -17,23 +17,23 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           path: automation
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ github.sha }}
           path: src
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: src/go.mod
           cache: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Preparar editor y probar el núcleo
@@ -44,6 +44,8 @@ jobs:
           npm ci
           npm run build
           go test -buildvcs=false ./...
+          go vet ./...
+          node history41.mjs
       - name: Compilar instalador Windows
         if: runner.os == 'Windows'
         working-directory: src
@@ -55,7 +57,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows11.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.3.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.1.0.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
       - name: Probar editor y sonidos
@@ -77,6 +79,7 @@ jobs:
           node test4.mjs
           go build -buildvcs=false -o /tmp/tram-core .
           CORE4=/tmp/tram-core node testFiles.mjs
+          CORE4=/tmp/tram-core node test410.mjs
           node testLoad4.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
@@ -94,24 +97,24 @@ jobs:
           cp src/PRUEBAS-4.md src/out/
           cd src/out
           python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.flatpak']))"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: instaladores-${{ runner.os }}
           path: src/out/
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft403:
-    if: github.ref == 'refs/heads/estable/4.0.3' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft410:
+    if: github.ref == 'refs/heads/estable/4.1.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           pattern: instaladores-*
           merge-multiple: true
@@ -121,10 +124,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-4.0.3.pdf Licencia-Tramindigo-4.0.3.txt packages/
+          cp Manual-Tramindigo-4.1.0.pdf Licencia-Tramindigo-4.1.0.txt packages/
           cd packages
-          files=(Tramindigo-4.0.3-Windows11.zip Tramindigo-4.0.3-macOS-{arm64,x64}.zip Tramindigo-4.0.3-Linux-x86_64.flatpak Manual-Tramindigo-4.0.3.pdf Licencia-Tramindigo-4.0.3.txt)
+          files=(Tramindigo-4.1.0-Windows11.zip Tramindigo-4.1.0-macOS-{arm64,x64}.zip Tramindigo-4.1.0-Linux-x86_64.flatpak Manual-Tramindigo-4.1.0.pdf Licencia-Tramindigo-4.1.0.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.0.3 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.0.3 · Objetivos por capítulo' -F ../Notas403.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.0.3 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v4.1.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.1.0 · Atlas, vocabulario y versiones' -F ../Notas410.md "${files[@]}" SHA256SUMS.txt
+          gh release view v4.1.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

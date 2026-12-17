@@ -1,0 +1,99 @@
+import {universe} from './studio4'
+const packs={
+ Dominicana:'chin mangú manguses mangús chinola chinolas guagua guaguas motoconcho motoconchos pariguayo pariguaya tíguere tígueres zafacón zafacones yipeta yipetas quipe quipes bachata bachatero bachatera concho colmado guandul guandules habichuelas sancocho tostones yaniqueque dominicanismo chichigua chichiguas cachú un chin mamajuana',
+ Caribe:'guagua guaguas boniato mofongo platanal malecón guarapo guayaba guayabera ron cañaveral batey yuca casabe areíto bohío taíno taína',
+ México:'chamaco chamaca cuate chido platicar papalote apapacho jitomate pozole huarache',
+ RíoPlatense:'vos tenés sos querés mirá vení mate gurí laburo pibe piba colectivo',
+ Literario:'doquier aqueste aquende allende empero otrora hogaño inmarcesible arrebol inefable sempiterna penumbra',
+ Histórico:'arcabucero adarve alabarda baluarte castellanía mesnada almenara broquel',
+ Fantasía:'elfo elfa elfos elfas orco orcos nigromante trasgo dríade licántropo grimorio maná semidiós',
+ CienciaFicción:'hiperespacio terraformación ciberespacio ciberimplante nanorrobot androide exoplaneta multiverso'
+}
+const defs={mangú:'Puré de plátano verde cocido, habitual en la cocina dominicana.',chin:'En República Dominicana, una cantidad pequeña.',guagua:'En el Caribe, autobús de transporte de pasajeros.',chinola:'Nombre dominicano del maracuyá.',zafacón:'Recipiente para depositar basura.',motoconcho:'Servicio de transporte de pasajeros en motocicleta.',tíguere:'En el habla dominicana, persona astuta o avispada, según el contexto.',yipeta:'En República Dominicana, vehículo todoterreno o deportivo utilitario.',oscuro:'Con poca luz o difícil de comprender.',crepúsculo:'Claridad anterior al amanecer o posterior a la puesta del sol.',trama:'Conjunto de hechos relacionados que dan forma al relato.',elipsis:'Omisión narrativa de un intervalo o suceso.',analepsis:'Salto de la narración hacia un momento anterior.',prolepsis:'Anticipación de un acontecimiento posterior.',focalización:'Perspectiva desde la que se presenta la información del relato.',diégesis:'Mundo en el que ocurren los hechos narrados.'}
+const opposites='oscuro claro|luz oscuridad|alegría tristeza|vida muerte|entrar salir|abrir cerrar|ruido silencio|ganar perder|amor odio|día noche|alto bajo|frío calor|antes después|llegar partir|fuerte débil|grande pequeño|lejos cerca|principio fin|verdad mentira|valiente cobarde|rápido lento|subir bajar|reír llorar|joven viejo|recordar olvidar|blanco negro|amistad enemistad|victoria derrota|esperanza desesperación|feliz triste|triste alegre|bueno malo|hermoso feo'.split('|').map(s=>s.split(' '))
+const tokenize=s=>String(s||'').toLocaleLowerCase('es').match(/[\p{L}\p{M}]+/gu)||[]
+const forms={ser:'soy eres es somos sois son',estar:'estoy estás está estamos estáis están',ir:'voy vas va vamos vais van',haber:'he has ha hemos habéis han',tener:'tengo tienes tiene tenemos tenéis tienen',decir:'digo dices dice decimos decís dicen',hacer:'hago haces hace hacemos hacéis hacen',ver:'veo ves ve vemos veis ven',venir:'vengo vienes viene venimos venís vienen',poder:'puedo puedes puede podemos podéis pueden'}
+function conjugate(w){
+ if(Object.hasOwn(forms,w))return forms[w]
+ if(!'hablar amar andar caminar cantar dibujar pensar mirar narrar contar escribir abrir leer correr comer beber vivir partir subir trabajar saltar soñar callar esperar observar crear temer romper dormir sentir describir escuchar buscar'.split(' ').includes(w))return ''
+ const a=w.slice(0,-2),v=w.at(-2)
+ return (v==='a'?'o as a amos áis an':v==='e'?'o es e emos éis en':'o es e imos ís en').split(' ').map((s,i)=>((i===3||i===4)?a:({pens:'piens',cont:'cuent',soñ:'sueñ',dorm:'duerm',sent:'sient'}[a]||a))+s).join(' ')
+}
+const modes=['Literario','Ortográfico','Gramatical','Editorial','Diálogos','Personalizado']
+function enabled(b,k){return b.packs41?.[k]??(['','Dominicana','','México','RíoPlatense','RíoPlatense','Caribe','Caribe'][b.style4?.locale]===k)}
+export function extraTerms(b){
+ return ['vámonos','dámelo','dímelo','dígaselo','dáselo','cuéntamelo','explícamelo','déjame','déjalo','entérate',...Object.keys(packs).filter(k=>enabled(b,k)).flatMap(k=>tokenize(packs[k])),...tokenize(b.author41),...tokenize(b.gloss41?.map?.(x=>x.term)?.join(' '))]
+}
+export function lexPanel({b,db,save,request,chapterText},range){
+ document.getElementById('lex41')?.remove()
+ const box=document.createElement('section')
+ box.id='lex41';box.setAttribute('aria-label','Recursos lingüísticos')
+ box.innerHTML='<button type="button" id="closeLex">Cerrar ×</button><h3>Recursos lingüísticos</h3><form><label>Palabra<input maxlength="70" id="w41"></label><button class="primary">Consultar</button></form><p id="count41"></p><section id="lexOut"></section><details><summary>Diccionarios y revisión</summary><label>Perfil<select id="mode41"></select></label><div id="rules41"></div><div id="packs41"></div><label>Autor · este equipo<textarea id="author41"></textarea></label><label>Saga o universo<textarea id="saga41"></textarea></label><label>Novela<textarea id="book41"></textarea></label><label>Glosario · una entrada por línea (término = definición)<textarea id="defs41"></textarea></label><label>Fragmentos protegidos · uno por línea<textarea id="skip41"></textarea></label><button type="button" id="apply41">Guardar preferencias</button><p id="msg41" role="status"></p></details><details><summary>LanguageTool local</summary><p>Instala LanguageTool y Java desde sus sitios oficiales. En la carpeta del servidor ejecuta:</p><code>java -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081</code><p>Usa F7 → Segunda revisión. Mantén el servidor limitado a tu equipo.</p><button id="testLT" type="button">Comprobar conexión</button></details>'
+ document.body.append(box)
+ const q=s=>box.querySelector(s),out=q('#lexOut')
+ q('#closeLex').onclick=()=>box.remove()
+ const input=q('#w41'),orig=range?.toString()||''
+ input.value=orig.slice(0,70)
+ let id=0
+ const title=(s)=>{const p=document.createElement('p');p.textContent=s;out.append(p)}
+ async function search(){
+ const w=input.value.trim().toLocaleLowerCase('es'),seq=++id
+ out.replaceChildren();if(!w)return
+ const count=s=>tokenize(s).filter(x=>x===w).length
+ q('#count41').textContent='Capítulo: '+count(chapterText(b.lists[0][b.index]))+' · Novela: '+b.lists[0].reduce((n,c)=>n+count(chapterText(c)),0)
+ const def=b.gloss41?.find(x=>x.term.toLowerCase()===w)?.def
+ if(def||Object.hasOwn(defs,w))title(def||defs[w])
+ const verbs=conjugate(w)
+ if(verbs)title('Presente de indicativo · '+verbs.split(' ').join(' · '))
+ const choices=(label,list)=>{
+ title(label)
+ for(const v of new Set(list)){
+ if(!v||v.toLowerCase()===w)continue
+ const t=document.createElement('button');t.textContent=v;t.type='button'
+ t.onclick=()=>{
+ if(!orig){input.value=v;search();return}
+ const ed=document.querySelector('#text')
+ if(!ed?.contains(range.commonAncestorContainer)||range.toString()!==orig){title('Vuelve a seleccionar la palabra.');return}
+ const fix=orig===orig.toUpperCase()?v.toUpperCase():orig[0]===orig[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v
+ ed.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(range)
+ if(document.execCommand('insertText',false,fix))box.remove();else title('No se pudo reemplazar la selección.')
+ }
+ out.append(t)
+ }
+ }
+ const ant=opposites.filter(p=>p.includes(w)).flat().filter(x=>x!==w)
+ if(ant.length)choices('Antónimos',ant)
+ try{const synonyms=await request('thesaurus41',{word:w});if(seq!==id)return
+ if(orig)title('Pulsa una alternativa para sustituir «'+orig+'».')
+ if(Array.isArray(synonyms)&&synonyms.length)choices('Sinónimos y términos relacionados',synonyms)
+ else title('No hay sinónimos registrados para esta forma.')
+ }catch{title('Tesauro no disponible.')}
+ }
+ q('form').onsubmit=e=>{e.preventDefault();search()}
+ const world=universe(db,b)
+ q('#author41').value=db.author41||''
+ q('#saga41').value=world?.words||'';q('#saga41').disabled=!world
+ if(!world)q('#saga41').placeholder='Crea un universo para compartir palabras.'
+ q('#book41').value=(b.dictionary||[]).join('\n')
+ q('#defs41').value=(b.gloss41||[]).map(v=>v.term+' = '+v.def).join('\n')
+ q('#skip41').value=(b.protected41||[]).join('\n')
+ modes.forEach(m=>q('#mode41').add(new Option(m)));q('#mode41').selectedIndex=b.mode41||0
+ const cb=(p,k,v)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=v;l.append(c,' '+k);q(p).append(l);return c}
+ const checks=Object.keys(packs).map(k=>[k,cb('#packs41',k,enabled(b,k))])
+ const rules=['Ortografía','Gramática','Estilo','Consejos'].map((k,i)=>cb('#rules41',k,b.rules41?.[i]!==false))
+ const mode=()=>q('#rules41').hidden=q('#mode41').selectedIndex!==5
+ q('#mode41').onchange=mode;mode()
+ q('#apply41').onclick=()=>{
+ db.author41=q('#author41').value
+ if(world)world.words=q('#saga41').value
+ b.dictionary=q('#book41').value.split(/\n/).map(w=>w.trim()).filter(Boolean)
+ b.protected41=q('#skip41').value.split(/\n/).map(w=>w.trim()).filter(Boolean)
+ b.gloss41=q('#defs41').value.split(/\n/).map(s=>{const [term,...rest]=s.split('=');return {term:term.trim(),def:rest.join('=').trim()}}).filter(v=>v.term)
+ b.packs41=Object.fromEntries(checks.map(([k,c])=>[k,c.checked]))
+ b.mode41=q('#mode41').selectedIndex;b.rules41=rules.map(c=>c.checked)
+ save();q('#msg41').textContent='Preferencias aplicadas.';search()
+ }
+ q('#testLT').onclick=async e=>{try{await request('proof32',{lines:['Una prueba.']});e.target.textContent='Conectado'}catch{e.target.textContent='Servidor no disponible'}}
+ if(orig)search();else input.focus()
+}
+

@@ -1,3 +1,4 @@
+import {atlas,validAtlas} from './atlas'
 import {numberAt} from './numbering'
 // SPDX-License-Identifier: GPL-3.0-only
 import {resize} from './patterns'
@@ -22,11 +23,10 @@ export function validPlan(b){
  return optional(b.folders,f=>typeof f?.name==='string'&&typeof f.id==='string')&&
  b.lists[0].every(c=>c.synopsis==null||typeof c.synopsis==='string')&&
  b.lists[4].every(n=>optional(n.photos,imageOK))&&
- (!b.map37||Array.isArray(b.map37.nodes)&&Array.isArray(b.map37.edges)&&
- b.map37.nodes.every(n=>typeof n?.text==='string'&&typeof n.id==='string'&&Number.isFinite(n.x)&&Number.isFinite(n.y))&&
- b.map37.edges.every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>typeof x==='string')))
+ (!b.map37||validAtlas(b.map37))&&optional(b.maps41,validAtlas)
+
 }
-export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count}){
+export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count,openItem}){
  const chapters=b.lists[0],folders=b.folders||[]
  const q=s=>d.querySelector(s)
  function rail(){
@@ -149,87 +149,6 @@ export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count
    box.firstChild.onclick=()=>box.remove()
    setTimeout(()=>box.remove(),18000)
  }
- function mind(){mindMap({b,modal,q,esc,schedule})}
+ function mind(snippet){atlas({b,d,modal,schedule,render,openItem},snippet)}
  return {rail,mount,folder,chapterFields,readFields,cork,gallery,tips,toast,mind}
-}
-function mindMap({b,modal,q,esc,schedule}){
- const map=b.map37??={nodes:[],edges:[]}
- modal('Mapa mental','<div class="mind37"><div class="boardHead"><button type="button" id="addIdea">＋ Idea</button><button type="button" id="zoomOut">−</button><output></output><button type="button" id="zoomIn">＋</button><span></span></div><div class="viewport37"><div class="extent37"><div class="plane37"><svg width="2400" height="1600"></svg></div></div></div></div>')
- const plane=q('.plane37'),view=q('.viewport37'),svg=plane.firstChild
- let zoom=1,source=null
- function scale(level){
-   zoom=Math.min(1.5,Math.max(.25,level))
-   plane.style.transform='scale('+zoom+')'
-   plane.parentNode.style.cssText='width:'+2400*zoom+'px;height:'+1600*zoom+'px'
-   q('output').textContent=Math.round(zoom*100)+'%'
- }
- q('#zoomIn').onclick=()=>scale(zoom+.25)
- q('#zoomOut').onclick=()=>scale(zoom-.25)
- function lines(){
-   const nodes=new Map(map.nodes.map(n=>[n.id,n]))
-   svg.innerHTML=map.edges.map(([a,b])=>{
-     const l=nodes.get(a),r=nodes.get(b)
-     return l&&r?'<line x1="'+(l.x+95)+'" y1="'+(l.y+59)+'" x2="'+(r.x+95)+'" y2="'+(r.y+59)+'"/>':''
-   }).join('')
- }
- function place(n,x,y){
-   n.x=Math.round(Math.max(0,Math.min(2210,x)))
-   n.y=Math.round(Math.max(0,Math.min(1482,y)))
- }
- function add(x,y){
-   const n={id:id(),text:'',color:map.nodes.length%5}
-   place(n,x,y)
-   while(map.nodes.some(m=>m.x===n.x&&m.y===n.y)&&n.y<1482)place(n,n.x+20,n.y+130)
-   map.nodes.push(n);draw();schedule();plane.lastChild.lastChild.focus()
- }
- q('#addIdea').onclick=()=>add(view.scrollLeft/zoom+32,view.scrollTop/zoom+32)
- plane.ondblclick=e=>{
-   const rect=plane.getBoundingClientRect()
-   if(e.target===plane)add((e.clientX-rect.left)/zoom-95,(e.clientY-rect.top)/zoom-59)
- }
- function draw(){
-   plane.replaceChildren(svg)
-   q('.boardHead span').textContent=source?'Pulsa Unir en otra idea para crear o quitar el enlace.':'Doble clic para crear · Arrastra por ⠿ · Unir enlaza dos ideas'
-   for(const n of map.nodes){
-     const card=document.createElement('div')
-     card.className='idea37'
-     card.innerHTML='<div><b title="Mover">⠿</b><button type="button">'+(source===n?'Cancelar':'Unir')+'</button><button type="button" title="Cambiar color">◉</button><button type="button" title="Eliminar idea">×</button></div><textarea aria-label="Idea" placeholder="Escribe una idea…">'+esc(n.text)+'</textarea>'
-     plane.append(card)
-     const [link,color,remove]=card.querySelectorAll('button')
-     const position=()=>{card.style.left=n.x+'px';card.style.top=n.y+'px'}
-     position()
-     const tint=()=>{card.style.background=['#fff2bb','#d9f4ed','#e5dfff','#ffdcca','#d9edff'][n.color]||'#fff2bb'}
-     tint();color.onclick=()=>{n.color=((Number(n.color)||0)+1)%5;tint();schedule()}
-     card.lastChild.oninput=e=>{n.text=e.target.value;schedule()}
-     link.onclick=()=>{
-       if(!source)source=n
-       else{
-         if(source!==n){
-           const i=map.edges.findIndex(e=>e.includes(source.id)&&e.includes(n.id))
-           if(i<0)map.edges.push([source.id,n.id]);else map.edges.splice(i,1)
-           schedule()
-         }
-         source=null
-       }
-       draw()
-     }
-     remove.onclick=()=>{
-       if(!confirm('¿Eliminar esta idea y sus enlaces?'))return
-       map.nodes.splice(map.nodes.indexOf(n),1);map.edges=map.edges.filter(e=>!e.includes(n.id))
-       source=null;draw();schedule()
-     }
-     const handle=card.querySelector('b')
-     handle.onpointerdown=e=>{
-       handle.setPointerCapture(e.pointerId)
-       const x=n.x,y=n.y
-       handle.onpointermove=m=>{
-         place(n,x+(m.clientX-e.clientX)/zoom,y+(m.clientY-e.clientY)/zoom)
-         position();lines()
-       }
-       handle.onlostpointercapture=()=>{handle.onpointermove=null;schedule()}
-     }
-   }
-   lines()
- }
- scale(1);draw()
 }

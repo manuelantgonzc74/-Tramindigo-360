@@ -29,6 +29,7 @@ var openingPath string
 const encryptedHeader = "TRAM4AES"
 
 type projectPayload struct {
+	Media   *mediaIndex `json:",omitempty"`
 	Format  string
 	Library json.RawMessage
 	Hashes  map[string]string
@@ -81,7 +82,7 @@ func unprotect(raw []byte, pass string) ([]byte, error) {
 	return g.Open(nil, raw[24:36], raw[36:], raw[:36])
 }
 func pack4(data json.RawMessage, pass string) ([]byte, error) {
-	if len(data) > maxIndex || !validLibrary(data) {
+	if len(data) > maxProject || !validLibrary(data) {
 		return nil, projectFailure
 	}
 	var lib struct {
@@ -93,6 +94,15 @@ func pack4(data json.RawMessage, pass string) ([]byte, error) {
 	var buf bytes.Buffer
 	z := zip.NewWriter(&buf)
 	m := projectPayload{Format: "tramindigo-4.0", Library: data, Hashes: map[string]string{}}
+	small, media, num, e := detach41(data, z)
+	if e != nil {
+		return nil, e
+	}
+	if media != nil {
+		m.Format = "tramindigo-4.1"
+		m.Library = small
+		m.Media = media
+	}
 	total := len(data)
 	sizes := map[string]int{}
 	restoreBytes, refs := len(data), 0
@@ -127,7 +137,7 @@ func pack4(data json.RawMessage, pass string) ([]byte, error) {
 			if restoreBytes > maxProject {
 				return nil, projectFailure
 			}
-			if total > maxProject || len(m.Hashes) >= 4095 {
+			if total > maxProject || len(m.Hashes)+num >= 4095 {
 				return nil, projectFailure
 			}
 			m.Hashes[v.Key] = checksum(raw)
@@ -141,7 +151,7 @@ func pack4(data json.RawMessage, pass string) ([]byte, error) {
 		}
 	}
 	raw, e := json.Marshal(m)
-	if e != nil || len(raw) > maxIndex || total-len(data)+len(raw) > maxProject {
+	if e != nil || len(raw) > maxIndex || total-len(small)+len(raw) > maxProject {
 		return nil, projectFailure
 	}
 	w, e := z.Create("proyecto.json")
@@ -183,6 +193,8 @@ func unpack4(raw []byte, pass string, restore bool) (json.RawMessage, error) {
 		limit := 12 << 20
 		if f.Name == "proyecto.json" {
 			limit = maxIndex
+		} else if mediaFile.MatchString(f.Name) {
+			limit = 1500000
 		} else if !voiceKey.MatchString(f.Name) {
 			return nil, projectFailure
 		}
@@ -205,7 +217,7 @@ func unpack4(raw []byte, pass string, restore bool) (json.RawMessage, error) {
 		files[f.Name] = b
 	}
 	var m projectPayload
-	if json.Unmarshal(files["proyecto.json"], &m) != nil || m.Format != "tramindigo-4.0" || !validLibrary(m.Library) || len(files) != len(m.Hashes)+1 {
+	if json.Unmarshal(files["proyecto.json"], &m) != nil || attach41(&m, files) != nil || m.Format != "tramindigo-4.0" || !validLibrary(m.Library) || len(files) != len(m.Hashes)+1 {
 		return nil, projectFailure
 	}
 	for name, digest := range m.Hashes {
@@ -333,7 +345,7 @@ func project4(action string, payload json.RawMessage) (any, error) {
 	}
 	switch action {
 	case "projectInfo":
-		return map[string]any{"documents":true,"dir": backupFolder(), "startup": openingPath != "", "unclean": unclean}, nil
+		return map[string]any{"documents": true, "dir": backupFolder(), "startup": openingPath != "", "unclean": unclean}, nil
 	case "projectDestination":
 		if p.Dir != "" {
 			st, e := os.Stat(p.Dir)

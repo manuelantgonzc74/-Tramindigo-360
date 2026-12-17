@@ -1,3 +1,5 @@
+import {lexPanel} from './words41'
+import {compact} from './archive41.mjs'
 import {numberAt,heading,chapterDialog} from './numbering'
 import {studio,validWorld,universe,writingMode,unmark} from './studio4'
 function workspace4(){
@@ -304,8 +306,9 @@ function toggleFocus(){
  change.then(()=>requestAnimationFrame(align))
 }
 
-const planner=()=>planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count})
+const planner=()=>planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
 function render() {
+  document.getElementById('lex41')?.remove()
   stopRuler?.();
   if(!focus&&!exitFocus.hidden)windowMode(false)
   updateAppearance()
@@ -337,7 +340,8 @@ ${
   planner().mount(page)
   bindBinMenu($(".bin38"))
   const shared=universe(db,b)
-  Object.defineProperty(b,"sharedTerms4",{configurable:true,enumerable:false,get:()=>[String(shared?.words||''),...(shared?.cards||[]).map(c=>c.name+' '+(c.aliases||''))].join(' ').match(/[\p{L}\p{M}]+/gu)||[]})
+  Object.defineProperty(b,'author41',{configurable:true,enumerable:false,get:()=>db.author41||''})
+  Object.defineProperty(b,"sharedTerms4" ,{configurable:true,enumerable:false,get:()=>[String(shared?.words||''),...(shared?.cards||[]).map(c=>c.name+' '+(c.aliases||''))].join(' ').match(/[\p{L}\p{M}]+/gu)||[]})
   organize({chapterGoal,addChapter,b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
@@ -369,7 +373,7 @@ ${
     };
     writingMode($("#text"),db,b,c=>workspace4().card(c))
     stopRuler=mountRuler($("#text"),x,db,save)
-    attachReview({editor:$("#text"), book:b, modal, esc, btn, save, request});
+    attachReview({lex:r=>lexPanel({db,b,save,request,chapterText},r),sendAtlas:t=>planner().mind(t),editor:$("#text"), book:b, modal, esc, btn, save, request});
     $("#text").onpaste = (e) => {
       e.preventDefault();
       document.execCommand(
@@ -448,6 +452,13 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==='lex41')return lexPanel({db,b,save,request,chapterText})
+  if(a==='health41'){
+   const size=v=>new Blob([JSON.stringify(v)]).size/1048576
+   const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
+   modal('Diagnóstico del proyecto','<p>'+data.books.length+' novela(s) · '+b.lists[0].length+' capítulos en la novela activa</p><p>Datos en memoria, sin audios: '+total.toFixed(2)+' MiB<br>Historial de versiones: '+snap.toFixed(2)+' MiB<br>Imágenes de notas y mapas: '+images.toFixed(2)+' MiB</p><p>Índice aproximado: '+Math.max(0,total-images).toFixed(2)+' de 96 MiB. Proyecto con audios: límite de 256 MiB. Las cifras pueden variar al codificar el archivo.</p><p>'+((total-images)>72||total>190?'Precaución: exporta una copia y revisa el historial. ':'')+(dirty?'Hay cambios pendientes de guardar.':'Sin cambios pendientes.')+'</p><p>Para gestionar las instantáneas usa Novela → Versiones y tareas.</p>')
+   return
+  }
   if(a==="goalChapter")return chapterGoal(chap())
   if(a==="number401")return addChapter(chap())
   if(a.startsWith('file4-'))return files4(a.slice(6))
@@ -754,7 +765,7 @@ function fileStatus(){
  message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
 }
 // Local appearance belongs to the profile. Do not put it in shared documents.
-const appearance402=['tone','dark','warm','palette','patterns']
+const appearance402=['author41','tone','dark','warm','palette','patterns']
 async function profile402(resume){
  const next={...home4,resume402:resume}
  for(const k of appearance402)next[k]=structuredClone(db[k])
@@ -824,6 +835,7 @@ async function files4(op,index=-1,pass=''){
    data=read.library
    if(!validCollection(data)||serial!==current)throw Error()
    for(const book of data.books)for(const chapter of book.lists[0])chapter.body=clean(chapter.body)
+   data.books.forEach(compact)
    await request('docAttach',{path:read.hash,pass})
   }
   if(!path)throw Error()
@@ -1047,6 +1059,7 @@ async function start() {
   try {
     let stored = await load();
     db = stored || (await firstLibrary());if(!validCollection(db))throw Error("Biblioteca incompleta")
+    db.books.forEach(compact)
     b = db.books[db.id];
     render();
     await request("ready");
@@ -1236,6 +1249,8 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["lex41","Recursos lingüísticos","BookOpen"],
+      ["health41","Diagnóstico del proyecto","Info"],
       ["studio4-review","Informe editorial","SpellCheck"],
       ["studio4-writing","Estilo del manuscrito","Pencil"],
       ["studio4-publish","Edición del libro","Book"],
@@ -1960,7 +1975,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.0.3.txt?raw'
+import terms from './Licencia-Tramindigo-4.1.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2307,7 +2322,9 @@ function validCollection(data){
  (x.comments==null||Array.isArray(x.comments)&&x.comments.every(v=>typeof v?.quote==='string'&&v.quote&&typeof v.text==='string'&&Number.isInteger(v.offset)))&&
  (x.indents==null||Array.isArray(x.indents)&&x.indents.length===3&&x.indents.every(Number.isFinite))
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
- validWorld(data)&&data.books.every(n=>typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
+ validWorld(data)&&data.books.every(n=>
+ (!n.gloss41||Array.isArray(n.gloss41)&&n.gloss41.every(x=>x&&typeof x.term==='string'&&typeof x.def==='string'))&&
+ (!n.protected41||Array.isArray(n.protected41)&&n.protected41.every(x=>typeof x==='string'))&&typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
  !!n.lists[0][n.index]&&
  (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
