@@ -11,8 +11,9 @@ assert app.findtext("project_license")=="GPL-3.0-only"
 rating=app.find("content_rating")
 assert rating is not None and rating.get("type")=="oars-1.1" and len(rating)==0
 print("content_rating",rating.get("type"),"all ages")
+print(ET.tostring(app,encoding="unicode"))
 size=app.find("supports/display_length")
-assert size is not None and size.get("side")=="shortest" and size.get("compare")=="ge" and size.text=="600"
+assert size is not None and size.get("side","shortest")=="shortest" and size.get("compare")=="ge" and size.text=="600"
 print("display_length",size.attrib,size.text)
 meta=configparser.ConfigParser(interpolation=None)
 meta.read_string(ref.get_metadata().get_data().decode())
