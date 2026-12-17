@@ -2,15 +2,31 @@
   <img src="icono.png" alt="" width="92">
   <h1>Tramíndigo</h1>
   <p>Planifica, escribe y revisa tu novela sin conexión, sin cuenta y sin suscripciones.</p>
-  <p><strong>Versión estable 4.1.0</strong> · Windows 11 · macOS · Linux con Flatpak</p>
-  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.1.0/Manual-Tramindigo-4.1.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
+  <p><strong>Versión estable 4.2.0</strong> · Windows 11 · macOS · Linux con Flatpak</p>
+  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.2.0/Manual-Tramindigo-4.2.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
 </div>
 
 ![El capítulo La señal en el editor oscuro, con la portada, las carpetas de la novela y la regla visibles](docs/imagenes/4.0.3/oscuro.png)
 
-## Novedades de Tramíndigo 4.1.0
+## Novedades de Tramíndigo 4.2.0
 
-**Antes de actualizar**, copia tus novelas y la biblioteca en otra carpeta. La 4.1 abre los proyectos de la 4.0.3. Para volver a la anterior, conserva los originales. Los proyectos guardados con imágenes o instantáneas compactas pueden requerir la 4.1.
+### Revisa tu novela con LanguageTool
+
+Abre **Herramientas → LanguageTool · Corrección avanzada**. Con una sola descarga instalas LanguageTool 6.6 y su entorno Java. Reserva 1 GB. Después puedes revisar sin conexión, activar el subrayado mientras escribes y consultar las sugerencias con clic derecho. Pulsa **F7** para revisar el capítulo o elige **Revisar manuscrito** para recorrer la novela capítulo por capítulo.
+
+| Motor local | Sugerencias de concordancia |
+| --- | --- |
+| ![Panel de LanguageTool](docs/imagenes/4.2.0/02-languagetool.png) | ![Revisión en español](docs/imagenes/4.2.0/03-revision.png) |
+
+### Añade una portada al PDF
+
+En **Archivo → Compilar libro impreso**, selecciona un JPG o PNG de hasta 15 MiB. Ajusta el encuadre y comprueba las páginas antes de exportar. Puedes añadir un reverso en blanco para imprimir a doble cara.
+
+![Vista previa de la portada frontal de La última luz](docs/imagenes/4.2.0/04-portada.png)
+
+En Linux, **Ayuda → Manual de usuario** abre el PDF incluido dentro de Tramíndigo. Antes de actualizar, conserva una copia de tus archivos y de la biblioteca. Si usaste la beta en Windows, exporta tus novelas de prueba como archivos .tramindigo y ábrelas en la estable.
+
+## Otras herramientas de escritura
 
 ### Guarda versiones sin repetir capítulos idénticos
 
@@ -24,7 +40,7 @@ En **Novela → Mapa mental**, crea un mapa por trama, agrupa tarjetas, etiqueta
 
 ### Consulta sinónimos mientras escribes
 
-Haz clic derecho en una palabra para consultar OpenThesaurus Español sin conexión. En **Herramientas → Recursos lingüísticos** puedes editar el glosario y ajustar los perfiles de revisión. LanguageTool es opcional y se instala por separado.
+Haz clic derecho en una palabra para consultar OpenThesaurus Español sin conexión. En **Herramientas → Recursos lingüísticos** puedes editar el glosario y ajustar los perfiles de revisión. El motor opcional LanguageTool se instala desde Herramientas.
 
 ![Recursos lingüísticos de Tramíndigo 4.1](docs/imagenes/4.1.0/lex410.png)
 
@@ -44,7 +60,7 @@ Cada meta se guarda con su capítulo en el archivo `.tramindigo` y se conserva a
 
 El paquete incluye la clasificación OARS 1.1 para todos los públicos y datos sobre el tamaño de pantalla compatible. Si reduces la ventana, el editor adapta la distribución. Para trabajar con comodidad, recomendamos **1024 × 600 píxeles** o más.
 
-[Ver las notas de la versión y descargar Tramíndigo 4.1.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.1.0)
+[Ver las notas de la versión y descargar Tramíndigo 4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.2.0)
 
 ## Retoma la escritura donde la dejaste
 
@@ -81,7 +97,7 @@ Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74
 | Mac con Intel | `macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
 | Linux x86-64 | `Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
 
-Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.1.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.1.0/SHA256SUMS.txt).
+Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.2.0/SHA256SUMS.txt).
 
 ### Linux con Flatpak
 
@@ -89,10 +105,10 @@ El paquete declara una clasificación OARS 1.1 para todos los públicos. La vent
 
 [Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
 
-Desde la carpeta de descarga de la 4.1.0, ejecuta
+Desde la carpeta de descarga de la 4.2.0, ejecuta
 
 ```sh
-flatpak install --user --bundle ./Tramindigo-4.1.0-Linux-x86_64.flatpak
+flatpak install --user --bundle ./Tramindigo-4.2.0-Linux-x86_64.flatpak
 flatpak run com.tramindigo.Tramindigo
 ```
 
@@ -104,7 +120,7 @@ La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-on
 **Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
 
 ```sh
-flatpak install --user --reinstall --bundle ./Tramindigo-4.1.0-Linux-x86_64.flatpak
+flatpak install --user --reinstall --bundle ./Tramindigo-4.2.0-Linux-x86_64.flatpak
 ```
 
 **Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
@@ -113,17 +129,17 @@ flatpak install --user --reinstall --bundle ./Tramindigo-4.1.0-Linux-x86_64.flat
 
 ## Código fuente y pruebas
 
-La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.1.0](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.1.0). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
+La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.2.0). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
 
 ```sh
-git fetch origin tag v4.1.0
-git switch --detach v4.1.0
+git fetch origin tag v4.2.0
+git switch --detach v4.2.0
 npm ci
 npm run build
 go test -buildvcs=false ./...
 ```
 
-Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.1.0/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/.github/workflows/tramindigo.yml).
+Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.2.0/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/.github/workflows/tramindigo.yml).
 
 ## Proyecto y comunidad
 
@@ -135,7 +151,7 @@ Creado en República Dominicana por **Manuel Antonio González Cabrera**, escrit
 
 ## Licencia
 
-Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.1.0/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
+Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
 
 ## Créditos y agradecimientos
 
@@ -150,3 +166,5 @@ Tramíndigo es un proyecto independiente. OpenAI no lo patrocina, respalda ni ad
 ### Agradecimientos
 
 Gracias a quienes desarrollan y mantienen las bibliotecas de software libre que hacen posible Tramíndigo y a los escritores que comparten sus experiencias, señalan errores y proponen mejoras.
+
+Gracias a los equipos de LanguageTool y Eclipse Adoptium por los componentes opcionales para la revisión local. Consulta [las condiciones y avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/Licencia-Tramindigo-4.2.0.txt).
