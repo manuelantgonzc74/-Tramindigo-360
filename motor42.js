@@ -1,7 +1,14 @@
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 const call=(request,op,data={})=>request('motor42',{op,...data})
 export const status42=request=>call(request,'status')
-export async function analyze42(request,lines,alive=()=>true){
+// El proceso conserva una sola respuesta. Recogerla antes de iniciar otra revisión.
+let pending42=Promise.resolve()
+export function analyze42(request,lines,alive=()=>true){
+ const job=pending42.then(()=>run42(request,lines,alive))
+ pending42=job.catch(()=>{})
+ return job
+}
+async function run42(request,lines,alive){
  const result=[]
  let batch=[],count=0
  async function send(){
@@ -11,8 +18,9 @@ export async function analyze42(request,lines,alive=()=>true){
   while(s.Busy){
    await pause(180)
    s=await status42(request)
-   if(s.ID!==id||!alive())throw Error('Revisión interrumpida.')
+   if(s.ID!==id)throw Error('Revisión interrumpida.')
   }
+  if(!alive())throw Error('Revisión cancelada.')
   if(s.Failed||!s.Matches)throw Error(s.Phase||'Revisión incompleta.')
   for(const m of s.Matches){
    const {i,start}=batch[m.line]

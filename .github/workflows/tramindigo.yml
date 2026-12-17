@@ -46,6 +46,7 @@ jobs:
           go test -buildvcs=false ./...
           go vet ./...
           node history41.mjs
+          node queue42.mjs
       - name: Probar la instalación real y la concordancia en español
         working-directory: src
         env:
