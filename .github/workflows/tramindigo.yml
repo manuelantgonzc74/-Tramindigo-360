@@ -22,6 +22,7 @@ jobs:
           go-version-file: go.mod
       - name: Preparar aplicación de escritorio
         run: |
+          python3 -m pip install "Pillow>=11,<13"
           npm ci --ignore-scripts
           npm run build
           go test ./...
@@ -29,9 +30,9 @@ jobs:
           echo fi >> /tmp/core.sh
           bash /tmp/core.sh
       - name: Crear e instalar paquete
-        run: dbus-run-session -- bash flatpak/build.sh
+        run: dbus-run-session -- bash -x flatpak/build.sh
       - name: Probar dos sesiones
-        run: xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash flatpak/test.sh
+        run: xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux
