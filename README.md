@@ -1,38 +1,89 @@
-# Tramíndigo 3.7.0
+<div align="center">
+  <img src="icono.png" alt="" width="92">
+  <h1>Tramíndigo</h1>
+  <p>Planifica, escribe y revisa tu novela sin conexión, sin cuenta y sin suscripciones.</p>
+  <p><strong>Versión estable 4.0.2</strong> · Windows 11 · macOS · Linux con Flatpak</p>
+  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.0.2/Manual-Tramindigo-4.0.2.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
+</div>
 
-**Acceso anticipado · Gratis y de código abierto · Windows, Ubuntu y macOS**
+![El capítulo La señal en el editor oscuro, con la portada, las carpetas de la novela y la regla visibles](docs/imagenes/4.0.2/oscuro.png)
 
-Planifica, escribe y revisa tu novela en español desde tu computadora. Trabaja sin conexión, guarda tus proyectos localmente y exporta tu obra a PDF, Word o EPUB. Si quieres utilizar IA, puedes conectar un modelo local.
+## Retoma la escritura donde la dejaste
 
-[Descargar Tramíndigo](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v3.7.0) · [Manual de usuario en PDF](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/Manual-Tramindigo-3.7.0.pdf) · [Código fuente de los instaladores](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/94ac82e15d3b19ce2c59fb903f88830cb39074e9)
+En la **4.0.2**, pulsa **Continuar** para volver al último archivo abierto. Si desactivaste la pantalla de bienvenida, Tramíndigo intentará abrirlo al iniciar. El tema, la paleta y los patrones se guardan en cada equipo.
 
-![Dos capítulos de Donde acaba la marea abiertos para editar en paralelo](https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/94ac82e15d3b19ce2c59fb903f88830cb39074e9/manual/Paralelo37.png)
+¿Ves una página en blanco después de actualizar desde la 4.0.1? El borrador de la biblioteca local y el archivo externo son independientes. Elige **Reabrir último archivo** o **Archivo → Abrir** y selecciona tu novela `.tramindigo`. Si la versión anterior olvidó tus preferencias, aplícalas una vez en **Vista**.
 
-## Novedades de la versión 3.7.0
+## De la primera idea al libro
 
-- **Compara dos capítulos.** En **Vista → Dos capítulos en paralelo**, edita dos escenas en la misma ventana. Usa **Manuscrito continuo** para leer las transiciones sin cambiar de capítulo.
-- **Organiza la novela.** Agrupa capítulos en carpetas sin cambiar el orden de lectura. En **Novela → Pizarra de capítulos**, edita las sinopsis y arrastra las fichas para reordenar el libro.
-- **Conecta ideas.** Traza relaciones entre pistas y personajes en el mapa mental. Añade imágenes a tus notas para consultarlas mientras escribes.
-- **Revisa el texto.** Comenta fragmentos, busca y reemplaza palabras en toda la novela o divide y une capítulos. Al unirlos se conservan ambas sinopsis.
-- **Personaliza el editor.** Activa la cinta opcional desde **Vista → Mostrar cinta de opciones**. En **Ayuda** puedes elegir si quieres recibir consejos de escritura al iniciar.
-- **Recupera tu trabajo.** Configura las copias automáticas y recupera capítulos o fichas eliminados desde **Archivo → Papelera**.
-
-| Pizarra de capítulos | Mapa mental |
+| Organiza la historia | Escribe en el orden que prefieras |
 | --- | --- |
-| ![Ocho fichas con títulos, sinopsis y carpetas](https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/94ac82e15d3b19ce2c59fb903f88830cb39074e9/manual/Pizarra37.png) | ![Ideas conectadas en torno al misterio de una carta](https://raw.githubusercontent.com/manuelantgonzc74/-Tramindigo-360/94ac82e15d3b19ce2c59fb903f88830cb39074e9/manual/Mapa37.png) |
+| ![Pizarra con seis capítulos y sus sinopsis](docs/imagenes/4.0.2/pizarra.png) | ![Creación del capítulo 10 en la carpeta Segunda parte](docs/imagenes/4.0.2/capitulo.png) |
+| Lee las sinopsis en la pizarra para detectar saltos en la trama. Completa la planificación con mapas mentales, fichas de personajes y lugares. | ¿Ya sabes qué sucede en el capítulo 10? Asígnale su número y su carpeta sin crear capítulos vacíos. Puedes cambiar el orden más tarde. |
 
-## Descargas
-
-| Sistema | Instalación |
+| Personaliza el manuscrito | Revisa dos capítulos a la vez |
 | --- | --- |
-| Windows 11 x64 | [Descargar ZIP](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/Tramindigo-3.7.0-Windows11.zip) · Extrae el archivo y abre el instalador. Requiere WebView2. |
-| Ubuntu amd64 | [Descargar DEB](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/Tramindigo-3.7.0-1-Ubuntu-amd64.deb) · Instala el paquete con el gestor de aplicaciones. |
-| macOS con Apple Silicon | [Descargar ZIP arm64](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/Tramindigo-3.7.0-macOS-arm64.zip) · Arrastra la aplicación a Aplicaciones. |
-| macOS con Intel | [Descargar ZIP x64](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/Tramindigo-3.7.0-macOS-x64.zip) · Arrastra la aplicación a Aplicaciones. |
+| ![Manuscrito en tema claro con patrones de caligrafía y controles de formato](docs/imagenes/4.0.2/manuscrito.png) | ![La señal y El mapa de sal abiertos en paralelo](docs/imagenes/4.0.2/paralelo.png) |
+| Ajusta la tipografía y las sangrías, define una meta diaria o activa el modo concentración con sonidos ambientales. | Compara el final de una escena con el inicio de la siguiente. Edita ambos textos sin cambiar de ventana. |
 
-Los paquetes incluyen el [manual de 49 páginas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/Manual-Tramindigo-3.7.0.pdf). Ábrelo desde **Ayuda → Manual de usuario**. Las novedades de la 3.7.0 se explican en las páginas 36 a 49.
+Las capturas muestran la interfaz de la versión 4.0.2 con *La última luz*, una novela ficticia creada para esta demostración. Pulsa cada imagen para ampliarla.
 
-**Antes de actualizar**, guarda una copia desde **Archivo → Copia de la biblioteca**, conserva aparte los audios importados y cierra la aplicación. Los instaladores carecen de firma comercial y la versión de macOS está pendiente de notarización. [Verificar descargas con SHA-256](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v3.7.0/SHA256SUMS.txt).
+- **Investigación**. Guarda notas, imágenes y grabaciones de voz junto al manuscrito.
+- **Revisión**. Consulta sugerencias de ortografía, gramática y estilo. También puedes conectar un modelo de IA local.
+- **Publicación**. Previsualiza el libro impreso y exporta a PDF, DOCX o EPUB.
+
+## Instalación
+
+Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest) y busca **Assets**. Los archivos «Source code» son para quienes quieran compilar el programa.
+
+| Equipo | Archivo que debes elegir | Instalación |
+| --- | --- | --- |
+| Windows 11 x64 | `Windows11.zip` | Extrae el ZIP y abre el instalador. |
+| Mac con Apple Silicon | `macOS-arm64.zip` | Descomprime y arrastra la app a Aplicaciones. |
+| Mac con Intel | `macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
+| Linux x86-64 | `Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
+
+Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.0.2](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.0.2/SHA256SUMS.txt).
+
+### Linux con Flatpak
+
+[Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
+
+Desde la carpeta de descarga de la 4.0.2, ejecuta
+
+```sh
+flatpak install --user --bundle ./Tramindigo-4.0.2-Linux-x86_64.flatpak
+flatpak run com.tramindigo.Tramindigo
+```
+
+La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-only, utiliza **Wayland** cuando está disponible y conserva **X11** como alternativa.
+
+<details>
+<summary>Ya tenía el Flatpak 4.0.2 o el antiguo DEB</summary>
+
+**Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
+
+```sh
+flatpak install --user --reinstall --bundle ./Tramindigo-4.0.2-Linux-x86_64.flatpak
+```
+
+**Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
+
+</details>
+
+## Código fuente y pruebas
+
+La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.0.2](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.0.2). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
+
+```sh
+git fetch origin tag v4.0.2
+git switch --detach v4.0.2
+npm ci
+npm run build
+go test -buildvcs=false ./...
+```
+
+Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.2/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.2/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/d0efd74bacd5aec7835bdf6b7a756ae7ebf5f973/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/d0efd74bacd5aec7835bdf6b7a756ae7ebf5f973/.github/workflows/tramindigo.yml).
 
 ## Proyecto y comunidad
 
@@ -42,23 +93,9 @@ Creado en República Dominicana por **Manuel Antonio González Cabrera**, escrit
 
 [Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
 
-## Compilar la edición publicada
-
-Para reproducir los paquetes que incluyen el manual actualizado, usa la [revisión 94ac82e](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/94ac82e15d3b19ce2c59fb903f88830cb39074e9). Desde un clon limpio, con Node.js 24, Go 1.24.4 y Python 3.12, ejecuta lo siguiente.
-
-```sh
-git switch --detach 94ac82e15d3b19ce2c59fb903f88830cb39074e9
-npm ci
-npm run build
-go test -buildvcs=false ./...
-```
-
-- Windows x64 requiere WebView2 y NSIS 3. Ejecuta `node compilar.mjs --instalador` y luego `python empaquetar31.py`.
-- Linux amd64 requiere ImageMagick, Xvfb, xauth, dpkg, unzip y las bibliotecas de Electron. macOS requiere las herramientas de línea de comandos de Xcode. En ambos sistemas instala Pillow 11 o 12, crea la carpeta `out` y ejecuta `bash ci/unix.sh`. Descarga Electron y comprueba sus sumas. macOS genera ZIP para Intel y Apple Silicon con firma ad hoc, sin notarización.
-
 ## Licencia
 
-Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
+Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.0.2/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
 
 ## Créditos y agradecimientos
 
