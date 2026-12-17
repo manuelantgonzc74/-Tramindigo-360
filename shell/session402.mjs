@@ -17,7 +17,7 @@ async function run(task){
   await task(p,app)
   await p.waitForFunction(()=>!document.querySelector('#app').inert)
   await app.evaluate(({BrowserWindow})=>{BrowserWindow.getAllWindows()[0].close()})
-  await p.waitForEvent('close',{timeout:6000}).catch(e=>{if(!p.isClosed())throw e})
+  if(!p.isClosed())await p.waitForEvent('close',{timeout:6000})
  }finally{await app.close().catch(()=>{})}
  assert.deepEqual(errors,[])
 }
@@ -28,7 +28,7 @@ await run(async(p,app)=>{
  await p.keyboard.press('Control+Shift+s')
  await p.waitForFunction(()=>document.title.includes('Una novela')&&!document.querySelector('#app').inert)
  await p.fill('#text','Texto exclusivo del archivo')
- await p.click('.bar [data-a=theme]')
+ await p.click('.bar > [data-a=theme]:visible')
  await p.getByText('Vista',{exact:true}).first().click()
  await p.click('[data-a=patterns36]:visible')
  await p.click('[data-motif=script]')

@@ -1055,10 +1055,12 @@ async function start() {
      if(fileBusy||busy||recording()||(d.open&&!$('#resume35')))return
      if(await request('pending4').catch(()=>false)){d.close();await files4('startup')}
     },1500)
+    const last402=desktop4&&!info4?.startup&&db.resume402!==false
+      ? (await request('docRecent').catch(()=>[]))?.[0] : null
     if(info4?.startup)await files4('startup')
     else if(info4?.unclean&&confirm('La sesión anterior se interrumpió. Se ha cargado el último guardado válido. ¿Consultar también el historial?'))await historyList()
-    else if(desktop4&&db.resume402!==false&&(await request('docRecent').catch(()=>[]))?.[0]){
-      const [last]=await request('docRecent')
+    else if(typeof last402==='string'&&last402){
+      const last=last402
       if(db.resume402&&db.welcome===false)await files4('open',0)
       else{
        wizard('start',false)
