@@ -6,7 +6,7 @@ El indicador cuenta las palabras ya escritas y muestra cuántas faltan. Si alcan
 
 Las metas acompañan a sus capítulos al reordenarlos y al guardar el proyecto. También puedes consultar el avance en las vistas en paralelo y continua.
 
-El Flatpak incluye la clasificación de contenido OARS 1.1 para todos los públicos.
+El Flatpak incluye la clasificación de contenido OARS 1.1 para todos los públicos. La ventana se adapta al espacio disponible. Recomendamos al menos 1024 × 600 píxeles para trabajar con comodidad.
 
 ## Instalación
 

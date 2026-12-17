@@ -4,6 +4,14 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <content_rating type="oars-1.1"/>
+  <supports>
+    <display_length compare="ge" side="shortest">600</display_length>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <recommends>
+    <display_length compare="ge" side="longest">1024</display_length>
+  </recommends>
   <name>Tramíndigo</name>
   <summary>Planifica y escribe novelas</summary>
   <description><p>Organiza capítulos, personajes y notas, revisa el manuscrito y guarda tus proyectos en archivos locales.</p></description>
