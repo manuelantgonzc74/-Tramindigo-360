@@ -17,8 +17,11 @@ convert icono.png -resize 256x256 logo256.png
 install -Dm644 logo256.png "$d/share/icons/hicolor/256x256/apps/$id.png"
 install -Dm644 LICENSE "$d/share/licenses/$id/LICENSE"
 desktop-file-validate "$d/share/applications/$id.desktop"
+install -Dm644 "flatpak/$id.metainfo.xml" "$d/share/metainfo/$id.metainfo.xml"
+appstreamcli validate --no-net "$d/share/metainfo/$id.metainfo.xml"
+python3 flatpak/catalog.py "$d" "$id"
 test -x "$d/bin/zypak-wrapper.sh"
-flatpak build-finish --command=tramindigo --share=ipc --share=network --socket=x11 --socket=wayland --socket=pulseaudio --device=dri --filesystem=xdg-documents --talk-name=org.freedesktop.Notifications fp
+flatpak build-finish --command=tramindigo --share=ipc --share=network --socket=fallback-x11 --socket=wayland --socket=pulseaudio --device=dri --filesystem=xdg-documents fp
 flatpak build-export repo fp stable
 flatpak remote-add --user --no-gpg-verify local-ci "file://$PWD/repo"
 flatpak install --user --noninteractive local-ci "$id"
