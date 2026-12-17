@@ -8,6 +8,23 @@ fs.mkdirSync(profile,{recursive:true})
 app.setPath('userData',profile)
 const library=path.join(profile,'Biblioteca')
 let launch=process.argv.slice(1).find(v=>v.toLowerCase().endsWith('.tramindigo'))
+let reader
+async function openManual(){
+ const name='Manual-Tramindigo-'+app.getVersion()+'.pdf'
+ const file=path.join(resources,name)
+ await fs.promises.access(file,fs.constants.R_OK)
+ if(process.platform!=='linux'&&!(await shell.openPath(file)))return true
+ if(reader&&!reader.isDestroyed()){reader.show();reader.focus();return true}
+ const view=new BrowserWindow({parent:win,title:'Manual · Tramíndigo '+app.getVersion(),width:960,height:780,show:false,autoHideMenuBar:true,webPreferences:{plugins:true,sandbox:true,nodeIntegration:false,contextIsolation:true,devTools:false}})
+ reader=view
+ view.on('closed',()=>{if(reader===view)reader=null})
+ view.webContents.setWindowOpenHandler(()=>({action:'deny'}))
+ view.webContents.on('will-navigate',e=>e.preventDefault())
+ view.on('page-title-updated',e=>e.preventDefault())
+ try{await view.loadFile(file);if(!view.isDestroyed())view.show()}
+ catch(e){if(!view.isDestroyed())view.destroy();throw e}
+ return true
+}
 let pendingFile
 app.on('open-file',(e,file)=>{e.preventDefault();if(core)pendingFile=file;else launch=file})
 let win,core,ready=false,closing=false,seq=0
@@ -68,7 +85,7 @@ async function start(){
  case 'titleTheme':require('electron').nativeTheme.themeSource=p.dark?'dark':'light';win.setBackgroundColor(p.dark?'#242435':'#ffffff');return true
  case 'updateFolder':return shell.openPath(path.join(library,'Actualizaciones'))
  case 'folder':return shell.openPath(library)
- case 'manual':if(await shell.openPath(path.join(resources,'Manual-Tramindigo-4.2.0.pdf')))throw Error('Manual');return true
+ case 'manual':return openManual()
  case 'fullscreen':win.setFullScreen(!!p.on);return true
  case 'ready':ready=true;return true
  case 'exit':closing=true;setImmediate(()=>win.destroy());return true
