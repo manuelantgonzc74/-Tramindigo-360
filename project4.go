@@ -1,3 +1,7 @@
+// Formato de proyecto y copias de recuperación. pack4 y unpack4 comparten los límites del índice y
+// del archivo completo.
+// La protección con contraseña envuelve el contenedor y es independiente del historial local de la
+// biblioteca.
 package main
 
 import (

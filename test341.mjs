@@ -1,3 +1,5 @@
+// Comprueba la barra lateral de notas y los controles para reiniciar y restaurar el objetivo de
+// escritura.
 import assert from "node:assert/strict"
 import { chromium } from "playwright";
 let browser = await chromium.launch({

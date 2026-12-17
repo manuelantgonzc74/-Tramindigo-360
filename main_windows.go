@@ -1,3 +1,7 @@
+// Entrada de Windows. Inicializa la biblioteca, abre WebView2 y enlaza las acciones de la interfaz
+// con Go.
+// El proceso mantiene el estado de la ventana y recibe solicitudes de apertura de archivos
+// asociados.
 package main
 
 import (

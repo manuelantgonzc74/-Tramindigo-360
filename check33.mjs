@@ -1,3 +1,5 @@
+// Comprueba la interacción entre la interfaz, la preferencia de movimiento y la salida del modo de
+// concentración.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

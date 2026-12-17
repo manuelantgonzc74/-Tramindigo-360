@@ -1,3 +1,5 @@
+// Registra las señales de sonido solicitadas por el editor al alcanzar una meta o terminar una
+// sesión.
 import { chromium } from "playwright";
 let browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,

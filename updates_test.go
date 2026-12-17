@@ -1,3 +1,5 @@
+// Comprueba las reglas de selección y verificación de actualizaciones y las operaciones de
+// grabación.
 package main
 
 import (

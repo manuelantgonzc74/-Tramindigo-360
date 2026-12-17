@@ -1,3 +1,5 @@
+# Construye el archivo ASAR y copia el núcleo y los recursos en cada destino de Electron.
+# ci/unix.sh selecciona las llamadas a setup según el sistema de compilación.
 from pathlib import Path as P
 import os,shutil,plistlib,struct,json
 from PIL import Image

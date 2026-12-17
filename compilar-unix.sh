@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Entrada de compilación para sistemas Unix. Comprueba las herramientas necesarias antes de
+# preparar los paquetes.
 set -euo pipefail
 cd "$(dirname "$0")"
 command -v rcodesign >/dev/null || { echo 'Se requiere rcodesign 0.29.0'; exit 1; }

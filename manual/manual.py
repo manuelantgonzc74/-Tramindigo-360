@@ -1,3 +1,4 @@
+# Prepara las fuentes y compone las páginas del manual con ReportLab a partir de las capturas.
 from fontTools.ttLib import TTFont as T
 from fontTools.varLib.instancer import instantiateVariableFont
 from reportlab.pdfgen.canvas import Canvas

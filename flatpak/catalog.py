@@ -1,3 +1,5 @@
+# Recibe el árbol de instalación y el identificador de la aplicación. Genera el catálogo y los
+# iconos para el paquete local.
 import sys, gzip, shutil
 from pathlib import Path
 import xml.etree.ElementTree as ET

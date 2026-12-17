@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Metadatos que lee el catálogo de aplicaciones. La licencia de los metadatos y la del programa se -->
+<!-- declaran por separado. -->
 <component type="desktop-application">
   <id>com.tramindigo.Tramindigo</id>
   <metadata_license>CC0-1.0</metadata_license>

@@ -1,3 +1,5 @@
+// Comprueba las condiciones de aceptación de un paquete de actualización antes de utilizar el
+// instalador.
 package main
 
 import (

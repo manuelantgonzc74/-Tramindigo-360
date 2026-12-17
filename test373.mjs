@@ -1,3 +1,4 @@
+// Simula la ruta de actualización y ejercita los controles de grabación y de tema del editor.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})

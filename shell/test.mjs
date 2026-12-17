@@ -1,3 +1,5 @@
+// Ejercita el ejecutable Linux empaquetado en un perfil temporal. Comprueba el manual y la
+// grabación con audio simulado.
 import {_electron} from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'

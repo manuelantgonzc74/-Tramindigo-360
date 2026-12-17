@@ -1,3 +1,6 @@
+// Historial de capítulos. Conviven instantáneas antiguas con capítulos completos y referencias
+// numéricas a pool41.
+// Validar las referencias antes de expandirlas para evitar restauraciones parciales.
 // Each reference points to an immutable chapter in this book's snapshot pool.
 const chapter=c=>c&&['title','note','body'].every(k=>typeof c[k]==='string')
 export function validHistory(b){

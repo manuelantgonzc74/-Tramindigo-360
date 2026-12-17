@@ -1,3 +1,5 @@
+// Prueba de carga del historial. Comprueba que las versiones compactadas conserven los capítulos
+// al expandirse.
 import {compact,expand,validHistory} from './archive41.mjs'
 import assert from 'node:assert/strict'
 const rows=Array.from({length:500},(_,i)=>({title:String(i),note:'',body:'La noche cae sobre el río y todo está tranquilo. '.repeat(200)}))

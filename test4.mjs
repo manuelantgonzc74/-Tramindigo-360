@@ -1,3 +1,5 @@
+// Verifica herramientas del estudio narrativo, incluidas las referencias y las alertas sobre
+// tiempos de viaje.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

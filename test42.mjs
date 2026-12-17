@@ -1,3 +1,5 @@
+// Prueba de extremo a extremo con el motor real en un perfil aislado. Cambia preferencias del
+// motor y comprueba el PDF exportado.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'

@@ -1,3 +1,6 @@
+// Interfaz del proceso LanguageTool. Convierte párrafos en lotes y devuelve propuestas referidas
+// al texto original.
+// El identificador del trabajo permite reconocer resultados que pertenecen a otra solicitud.
 const pause=ms=>new Promise(r=>setTimeout(r,ms))
 const call=(request,op,data={})=>request('motor42',{op,...data})
 export const status42=request=>call(request,'status')

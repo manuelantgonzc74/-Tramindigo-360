@@ -1,3 +1,5 @@
+// Comprueba los límites de pantalla completa y la recuperación de la posición de ventana previa en
+// Windows.
 package main
 
 import (

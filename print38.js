@@ -1,3 +1,6 @@
+// Maquetación del libro impreso. La conversión de milímetros a puntos se comparte entre la vista
+// previa y el PDF.
+// El tamaño en pantalla puede variar sin cambiar los saltos de página del archivo.
 import {cover42} from './cover42'
 import {heading} from './numbering'
 import {extras4,clearMarks,roman4} from './edition4'

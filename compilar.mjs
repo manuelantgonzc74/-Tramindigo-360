@@ -1,3 +1,5 @@
+// Compila el editor y los recursos de Windows antes del ejecutable x64. La opción --instalador
+// invoca NSIS.
 import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
 import {join} from 'node:path'

@@ -1,3 +1,6 @@
+// Gestiona la imagen de la barra lateral. showBanner presenta la elección y chooseBanner permite
+// cambiarla.
+// Este recurso visual es independiente de la portada de impresión de cover42.js.
 import {landscape} from './art'
 const names=['Valle índigo','Bosque de bruma','Faro al alba','Ciudad de noche','Dunas de cobre','Cumbres de hielo']
 function paint(canvas,id){

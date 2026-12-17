@@ -1,3 +1,4 @@
+// Comprueba la recuperación del contenido empaquetado y los casos de proyectos grandes.
 package main
 
 import (

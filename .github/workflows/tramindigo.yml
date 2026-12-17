@@ -1,3 +1,6 @@
+# Compilación manual por plataforma. El borrador depende del éxito de la matriz y se limita al
+# repositorio y rama indicados.
+# La verificación de los archivos subidos se realiza antes de publicar la versión.
 name: Tramíndigo
 on:
   workflow_dispatch:

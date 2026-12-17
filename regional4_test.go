@@ -1,3 +1,4 @@
+// Comprueba la selección de los recursos regionales de español incrustados al compilar.
 package main
 
 import (

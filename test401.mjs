@@ -1,3 +1,5 @@
+// Comprueba la numeración personalizada al elegir carpeta y posición y su presentación en la vista
+// previa.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

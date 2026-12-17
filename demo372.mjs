@@ -1,3 +1,5 @@
+// Mezcla pulsaciones y retornos de ambos perfiles en archivos WAV para comparar el sonido y la
+// campanilla.
 import {sample} from './typewriter.mjs'
 import fs from 'node:fs'
 for(const profile of ['classic','pc']){

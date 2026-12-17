@@ -1,3 +1,6 @@
+// Mapas de la novela. validAtlas controla la estructura y atlas conecta las tarjetas con el
+// editor.
+// El mapa inicial se conserva en map37 para poder abrir proyectos anteriores.
 import {download} from './publication'
 import {resize} from './patterns'
 import {PDFDocument} from 'pdf-lib'

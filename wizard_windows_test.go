@@ -1,3 +1,5 @@
+// Prueba el asistente en Windows. TRAM_TEST_SETUP identifica el instalador que debe abrirse
+// durante la prueba.
 package main
 
 import (

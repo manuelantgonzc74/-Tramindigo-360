@@ -1,3 +1,5 @@
+// Interfaz de grabación y escucha. Mientras hay una grabación, el editor consulta recording antes
+// de cambiar de proyecto.
 let locked=false
 export const recording=()=>locked
 const valid=k=>/^[a-f0-9]{32}\.(wav|webm)$/.test(k)

@@ -1,3 +1,6 @@
+// Proceso principal de Electron. Coordina ventanas y permisos y relaciona cada respuesta de Go con
+// su petición.
+// La vista del manual se crea sin el puente de datos que utiliza el editor.
 const {app,BrowserWindow,ipcMain,shell,protocol,session,Menu,dialog}=require('electron')
 const path=require('node:path'),fs=require('node:fs'),{spawn}=require('node:child_process')
 const resources=process.resourcesPath

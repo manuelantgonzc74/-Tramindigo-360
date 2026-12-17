@@ -1,3 +1,5 @@
+// Planificación de la novela. Agrupa carpetas, fichas de capítulos, pizarra y enlaces al mapa.
+// Recibe del editor las funciones que actualizan la vista y programan el guardado.
 import {atlas,validAtlas} from './atlas'
 import {numberAt} from './numbering'
 // SPDX-License-Identifier: GPL-3.0-only

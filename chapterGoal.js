@@ -1,3 +1,6 @@
+// Meta individual de palabras. Se calcula con el texto de un capítulo, independientemente del
+// objetivo diario.
+// El indicador y el diálogo de edición deben interpretar de la misma manera la ausencia de meta.
 // SPDX-License-Identifier: GPL-3.0-only
 export const targetWords = c => Number.isSafeInteger(c.wordGoal) && c.wordGoal>0 && c.wordGoal<=9999999 ? c.wordGoal : 0
 const fmt = n => n.toLocaleString('es-ES',{useGrouping:'always'})

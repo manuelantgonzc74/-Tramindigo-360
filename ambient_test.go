@@ -1,3 +1,4 @@
+// Comprueba el acceso a los sonidos ambientales a través del mismo controlador que usa el editor.
 package main
 
 import (

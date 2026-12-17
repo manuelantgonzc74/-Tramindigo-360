@@ -1,3 +1,5 @@
+// Genera una secuencia breve en WAV para escuchar el resultado del sintetizador sin abrir el
+// editor.
 import {sample} from './typewriter.mjs'
 import fs from 'node:fs'
 const rate=44100,pcm=new Float32Array(rate*6)

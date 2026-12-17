@@ -1,3 +1,6 @@
+// Organiza el manuscrito y los accesos de la interfaz. El menú contextual recibe el elemento sobre
+// el que se actuó,
+// que puede ser distinto del capítulo abierto en el editor.
 // SPDX-License-Identifier: GPL-3.0-only
 const states=['Sin estado','Por escribir','Borrador','En revisión','Terminado']
 const colors=['Sin etiqueta','Violeta','Azul','Verde','Ámbar','Rosa']

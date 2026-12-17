@@ -1,3 +1,4 @@
+// Prueba el adaptador de IA local y el tratamiento de solicitudes que no se pueden completar.
 package main
 
 import (

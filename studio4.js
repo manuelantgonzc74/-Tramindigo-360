@@ -1,3 +1,6 @@
+// Herramientas de saga y universo narrativo. Combina los datos de la novela con la biblioteca que
+// contiene sus relaciones.
+// validWorld comprueba la estructura al recuperar datos de proyectos.
 import {validHistory,expand,compact} from './archive41.mjs'
 // SPDX-License-Identifier: GPL-3.0-only
 import {diffWordsWithSpace} from 'diff'

@@ -1,3 +1,5 @@
+// Prueba la lectura y escritura directa de archivos de novela y la detección de cambios ajenos a
+// la sesión.
 package main
 
 import (

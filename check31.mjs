@@ -1,3 +1,4 @@
+// Recorre las herramientas de la edición 3.1 para mapas, puntos de vista y borradores.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

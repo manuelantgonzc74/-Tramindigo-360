@@ -1,3 +1,4 @@
+// Ilustración de paisajes para el editor. landscape dibuja el fondo en el lienzo recibido.
 export function landscape(canvas) {
   let c = canvas.getContext("2d"),
     s = 43,

@@ -1,4 +1,6 @@
 #!/bin/sh
+# Lanzador del paquete DEB. La opción --diagnostico informa de la sesión y las restricciones del
+# sistema.
 set -eu
 umask 077
 app=/opt/tramindigo4/electron

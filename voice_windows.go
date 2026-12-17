@@ -1,3 +1,5 @@
+// Grabación mediante MCI y ajuste de la barra de título mediante DWM.
+// El cambio de apariencia puede fallar aunque la grabación funcione correctamente.
 package main
 
 import (

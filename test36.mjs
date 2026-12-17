@@ -1,3 +1,4 @@
+// Prueba la selección y recuperación de patrones y fondos del espacio de escritura.
 import { chromium } from "playwright";
 let browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,

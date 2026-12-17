@@ -1,3 +1,5 @@
+# Crea el ZIP de Windows con el instalador, el manual y los avisos de licencia. Los nombres siguen
+# la convención de publicación.
 import zipfile,hashlib,pathlib
 P=pathlib.Path
 files='Instalar-Tramindigo-4.2.0.exe PRUEBAS-4.md Manual-Tramindigo-4.2.0.pdf Licencia-Tramindigo-4.2.0.txt LEEME.txt Novedades.txt Privacidad.txt Licencias.txt'.split()

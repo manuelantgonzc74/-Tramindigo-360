@@ -1,3 +1,5 @@
+# Perfil de compatibilidad del ejecutable DEB. Declara el uso de espacios de nombres de usuario en
+# modo unconfined.
 abi <abi/4.0>,
 include <tunables/global>
 profile tramindigo4 /opt/tramindigo4/electron flags=(unconfined) {

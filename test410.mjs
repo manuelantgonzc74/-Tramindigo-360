@@ -1,3 +1,5 @@
+// Conecta el editor de prueba al núcleo indicado por CORE4 para comprobar Atlas, recursos
+// lingüísticos y exportaciones.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'

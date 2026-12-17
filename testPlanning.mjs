@@ -1,3 +1,4 @@
+// Recorre la planificación desde la interfaz, con carpetas, notas y tarjetas de ideas.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

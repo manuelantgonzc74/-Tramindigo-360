@@ -1,3 +1,5 @@
+// Prueba del asistente en Chromium con respuestas simuladas. Permite revisar el contexto enviado
+// sin iniciar un modelo.
 import { chromium } from "playwright";
 let browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,

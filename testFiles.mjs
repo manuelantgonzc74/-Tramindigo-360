@@ -1,3 +1,5 @@
+// Abre un núcleo independiente en un directorio temporal para probar archivos .tramindigo desde la
+// interfaz.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'

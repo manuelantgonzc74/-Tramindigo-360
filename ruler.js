@@ -1,3 +1,5 @@
+// Regla del editor. Convierte las posiciones de los controles en sangrías y vuelve a medirlas al
+// cambiar la vista.
 const unit=96/2.54
 export const indents=chapter=>[0,1,2].map(i=>{
  const n=chapter.indents?.[i]

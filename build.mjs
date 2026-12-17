@@ -1,3 +1,5 @@
+// Genera los diccionarios comprimidos y convierte la salida de Vite en editor.html.
+// Los archivos incrustados por Go deben estar actualizados antes de compilar el núcleo.
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";

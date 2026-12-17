@@ -1,3 +1,4 @@
+// Prueba la papelera y la instalación de una actualización con respuestas simuladas del núcleo.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

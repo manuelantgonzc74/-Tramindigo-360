@@ -1,3 +1,4 @@
+// Comprueba la copia inicial de migración para preservar la biblioteca al cambiar de versión.
 package main
 
 import (

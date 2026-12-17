@@ -1,3 +1,6 @@
+// Persistencia de la biblioteca. El núcleo comprueba la revisión y conserva el historial antes de
+// reemplazar los datos.
+// Las escrituras de archivos independientes tienen su propio control de cambios en document.go.
 package main
 
 import (

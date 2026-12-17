@@ -1,3 +1,5 @@
+// Ejercita la búsqueda de términos en el tesauro integrado para detectar errores de lectura del
+// índice.
 package main
 
 import (

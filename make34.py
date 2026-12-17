@@ -1,3 +1,4 @@
+# Genera material sonoro con una semilla fija para que las muestras de ruido sean reproducibles.
 import numpy as np,subprocess as sp
 from scipy.signal import butter,sosfilt
 r=24000

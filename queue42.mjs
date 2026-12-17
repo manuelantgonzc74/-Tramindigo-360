@@ -1,3 +1,5 @@
+// Simula una respuesta pendiente a la vez. Lanza revisiones simultáneas para detectar resultados
+// perdidos o intercambiados.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const {analyze42}=await import('data:text/javascript;base64,'+readFileSync('motor42.js').toString('base64'))

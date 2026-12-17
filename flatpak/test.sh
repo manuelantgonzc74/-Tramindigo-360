@@ -1,4 +1,6 @@
 #!/bin/bash
+# Prueba de sesión con un perfil de ensayo. Compara el manual instalado y vuelve a abrir el editor
+# para verificar la persistencia.
 set -euo pipefail
 id=com.tramindigo.Tramindigo
 cmp Manual-Tramindigo-4.2.0.pdf "$(flatpak info --user --show-location "$id")/files/tramindigo/resources/Manual-Tramindigo-4.2.0.pdf"

@@ -1,3 +1,5 @@
+# Comprueba el número de páginas y el índice de la edición 3.8.1. Sus expectativas corresponden a
+# ese PDF histórico.
 import fitz
 from PIL import Image
 d=fitz.open('../Manual-Tramindigo-3.8.1.pdf')

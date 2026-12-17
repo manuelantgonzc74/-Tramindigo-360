@@ -1,3 +1,5 @@
+// Consulta local de sinónimos. El índice del tesauro se construye bajo demanda y se comparte entre
+// consultas.
 package main
 
 import (

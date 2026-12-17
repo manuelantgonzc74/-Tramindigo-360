@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Compila el núcleo y comprueba las sumas de Electron antes del empaquetado para macOS y Linux.
+# En Linux, las pruebas de instalación y reinstalación requieren un entorno desechable de GitHub.
 set -euo pipefail
 # Run in a clean checkout. Reuse the release's installer scripts.
 mkdir -p .electron341/bundle

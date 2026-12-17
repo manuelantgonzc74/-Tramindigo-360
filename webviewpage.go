@@ -1,3 +1,6 @@
+// Prepara el documento para WebView2. Comprime el módulo del editor y entrega una página que lo
+// descomprime al cargar.
+// Devuelve un error si falta el módulo esperado o se supera el límite de tamaño.
 package main
 
 import (

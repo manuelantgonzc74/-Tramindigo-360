@@ -1,3 +1,6 @@
+// Selección de diccionario regional. El número guardado en las preferencias corresponde al orden
+// de la tabla de variantes.
+// Mantener ese orden al añadir idiomas para conservar la elección de las bibliotecas existentes.
 package main
 
 import (

@@ -1,5 +1,9 @@
 //go:build !windows
 
+// Entrada del núcleo para Linux y macOS. Recibe la carpeta de datos y, opcionalmente, una novela
+// que abrir.
+// Electron intercambia mensajes JSON por las tuberías del proceso. Los diagnósticos se envían a la
+// salida de errores.
 package main
 
 import (

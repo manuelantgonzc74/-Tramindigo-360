@@ -1,3 +1,7 @@
+// Instalación y ejecución del corrector opcional. Los paquetes de Java dependen del sistema y la
+// arquitectura.
+// motor42.js consulta el estado mientras el trabajo de descarga o revisión avanza en segundo
+// plano.
 package main
 
 import (

@@ -1,3 +1,6 @@
+// Distingue las pruebas de rechazo y cancelación de la prueba real del motor.
+// LT42_TEST debe señalar un directorio de ensayo. Sin esa variable se omite la prueba que puede
+// descargar Java y LanguageTool.
 package main
 
 import (

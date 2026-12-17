@@ -1,3 +1,5 @@
+// Selector de archivos de Windows. La estructura que recibe comdlg32 debe mantener la disposición
+// de campos de la API nativa.
 package main
 
 import (

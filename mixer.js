@@ -1,3 +1,6 @@
+// Mezclador de ambientes. Coordina la reproducción, las preferencias de volumen y la selección de
+// pistas.
+// Los sonidos breves de las teclas se sintetizan aparte en typewriter.mjs.
 import {createIcons,CloudRain,Coffee,Flame,Waves,Trees,CloudLightning,BookOpen,Moon,Building2,Wind,TrainFront,Ship,Keyboard,Orbit,AudioLines,Play,Pause,Headphones} from 'lucide'
 const icons={CloudRain,Coffee,Flame,Waves,Trees,CloudLightning,BookOpen,Moon,Building2,Wind,TrainFront,Ship,Keyboard,Orbit,AudioLines,Play,Pause,Headphones}
 const tracks=[

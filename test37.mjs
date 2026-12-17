@@ -1,3 +1,4 @@
+// Recorre la búsqueda, la división y unión de capítulos y la configuración de copias de seguridad.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {unzipSync,strFromU8} from 'fflate'

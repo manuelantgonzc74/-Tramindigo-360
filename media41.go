@@ -1,3 +1,6 @@
+// Imágenes del contenedor .tramindigo. El índice enlaza posiciones del JSON con entradas de imagen
+// del ZIP.
+// El lector debe reconstruir la secuencia original de bytes antes de comprobar el resumen.
 package main
 
 import (

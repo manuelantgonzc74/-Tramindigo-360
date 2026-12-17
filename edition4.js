@@ -1,3 +1,6 @@
+// Herramientas de edición compartidas por la exportación y la impresión.
+// extras4 organiza los preliminares y las páginas finales. roman4 da formato a los números de
+// página.
 // SPDX-License-Identifier: GPL-3.0-only
 export function extras4(book){
  const m=book.edition4||{}

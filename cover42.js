@@ -1,3 +1,6 @@
+// Prepara una portada frontal para print38.js. Recibe un archivo, dimensiones de página y una
+// opción de recorte.
+// El resultado es un lienzo con fondo blanco para componer el PDF.
 // La misma imagen normalizada alimenta la vista previa y el PDF.
 export async function cover42(file,w,h,crop){
  if(file.size>15*1024*1024)throw Error('La portada supera los 15 MiB.')

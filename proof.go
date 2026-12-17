@@ -1,3 +1,7 @@
+// Segunda revisión mediante un servidor en el equipo del usuario. El adaptador acepta párrafos y
+// devuelve hallazgos por línea.
+// El análisis de posiciones también se utiliza al consultar el proceso Java administrado por
+// lt42.go.
 package main
 
 import (

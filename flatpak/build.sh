@@ -1,4 +1,6 @@
 #!/bin/bash
+# Construye e instala el paquete de prueba. Los permisos de acceso del programa se definen en
+# build-finish.
 set -euo pipefail
 id=com.tramindigo.Tramindigo
 runtime=org.freedesktop.Platform

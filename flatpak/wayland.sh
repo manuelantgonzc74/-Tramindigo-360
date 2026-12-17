@@ -1,4 +1,6 @@
 #!/bin/bash
+# Prueba el arranque del paquete con Wayland. Complementa la prueba de escritorio ejecutada bajo
+# Xvfb.
 set -euo pipefail
 id=com.tramindigo.Tramindigo
 unset DISPLAY

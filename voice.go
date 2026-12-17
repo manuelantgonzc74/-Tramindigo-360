@@ -1,3 +1,5 @@
+// Almacenamiento local de notas de voz. La novela conserva una clave y los datos de audio viven en
+// la carpeta Voces.
 package main
 
 import (

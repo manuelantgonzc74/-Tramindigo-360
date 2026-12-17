@@ -1,3 +1,5 @@
+// Prueba de reapertura de Electron para comprobar que los datos de la sesión anterior sigan
+// disponibles.
 import {_electron} from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'

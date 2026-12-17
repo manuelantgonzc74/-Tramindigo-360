@@ -1,3 +1,5 @@
+// Prueba opciones de maquetación, navegación por páginas enfrentadas y exportación del libro
+// impreso.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

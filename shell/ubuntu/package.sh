@@ -1,4 +1,6 @@
 #!/bin/bash
+# Adapta un árbol de instalación DEB con el lanzador y el perfil de AppArmor antes de
+# empaquetarlo.
 set -eu
 root=$1
 out=$2

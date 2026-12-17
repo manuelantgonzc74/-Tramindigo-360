@@ -1,3 +1,7 @@
+// Revisión del manuscrito. Relaciona reglas locales, diccionarios y sugerencias externas con
+// rangos editables.
+// El texto que se propone corregir debe seguir coincidiendo con la selección cuando se aplica un
+// cambio.
 import {status42,analyze42} from './motor42'
 import {extraTerms} from './words41'
 import nspell from "nspell";

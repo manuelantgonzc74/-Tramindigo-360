@@ -1,3 +1,6 @@
+// Consulta de versiones de GitHub. stableInfo identifica el canal estable. Las funciones de
+// descarga conservan el flujo anterior.
+// El nombre de cada paquete debe coincidir con el que publica el proceso de compilación.
 package main
 
 import (

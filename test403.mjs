@@ -1,3 +1,4 @@
+// Comprueba los objetivos individuales de escritura y su relación con los capítulos del proyecto.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

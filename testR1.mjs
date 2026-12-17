@@ -1,3 +1,5 @@
+// Comprueba que una corrección y la alineación del párrafo persistan después de recargar el
+// editor.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

@@ -1,3 +1,7 @@
+// Adaptador del motor de español. El proceso de Go envía una cadena JSON por línea y espera una
+// respuesta JSON.
+// Reservar la salida original para las respuestas evita mezclar diagnósticos de Java con el
+// protocolo.
 import com.google.gson.Gson;
 import java.io.*;
 import java.nio.charset.StandardCharsets;

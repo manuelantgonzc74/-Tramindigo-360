@@ -1,3 +1,5 @@
+// Panel de vocabulario. Combina los términos guardados por el autor, las preferencias de revisión
+// y las consultas al tesauro.
 import {universe} from './studio4'
 const packs={
  Dominicana:'chin mangú manguses mangús chinola chinolas guagua guaguas motoconcho motoconchos pariguayo pariguaya tíguere tígueres zafacón zafacones yipeta yipetas quipe quipes bachata bachatero bachatera concho colmado guandul guandules habichuelas sancocho tostones yaniqueque dominicanismo chichigua chichiguas cachú un chin mamajuana',

@@ -1,3 +1,5 @@
+; Asistente de Windows para el usuario actual. Instala la aplicación, registra la extensión y
+; genera el desinstalador.
 Unicode true
 Name "Tramíndigo 4"
 VIProductVersion "4.2.0.2"

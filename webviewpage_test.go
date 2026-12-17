@@ -1,3 +1,5 @@
+// Verifica la preparación de la página para WebView2. TRAM_PAGE_TEST permite guardar el resultado
+// para probarlo en navegador.
 package main
 
 import (

@@ -1,3 +1,6 @@
+// Síntesis de pulsaciones. sample devuelve muestras de audio para una frecuencia, perfil y
+// variante determinados.
+// La campanilla depende del retorno de carro y del perfil elegido.
 // Original impact synthesis. Times in seconds, mode frequencies in Hz.
 export function sample(kind,rate,variant=0,profile='classic',bell=false){
  const pc=profile==='pc', carriage=!pc&&kind==='return', ring=carriage&&bell

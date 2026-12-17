@@ -1,4 +1,6 @@
 #!/bin/sh
+# Configura el perfil de AppArmor en instalaciones compatibles sin sustituir un perfil ya
+# existente.
 set -e
 if [ "$1" = configure ] && [ -f /etc/apparmor.d/abi/4.0 ] && [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ] && command -v apparmor_parser >/dev/null; then
  target=/etc/apparmor.d/tramindigo4

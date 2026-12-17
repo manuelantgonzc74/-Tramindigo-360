@@ -1,3 +1,5 @@
+// Ciclo de vida del archivo .tramindigo. Distingue una ruta elegida del documento activo.
+// La selección permite leer y validar el archivo antes de cambiar el destino del guardado.
 package main
 
 import (

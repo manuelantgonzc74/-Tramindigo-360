@@ -1,3 +1,6 @@
+// Ruta de actualización de Windows para versiones con instalación automática.
+// La extracción depende del tamaño, la huella y el nombre comunicado para la versión. El canal
+// estable 4 usa instalación manual.
 package main
 
 import (

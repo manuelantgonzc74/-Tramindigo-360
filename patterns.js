@@ -1,3 +1,5 @@
+// Personalización del escritorio y la barra lateral. Aplica los patrones elegidos y adapta el
+// fondo al espacio disponible.
 // SPDX-License-Identifier: GPL-3.0-only
 const motifs = {
   none: ['Sin fondo', ''],

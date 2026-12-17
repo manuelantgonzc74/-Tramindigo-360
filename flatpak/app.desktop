@@ -1,3 +1,4 @@
+# Entrada del menú de Linux. El marcador %f entrega al lanzador una ruta de archivo local.
 [Desktop Entry]
 Type=Application
 Name=Tramíndigo

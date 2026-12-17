@@ -1,3 +1,5 @@
+# Lee el catálogo integrado en el archivo Flatpak final mediante BundleRef para verificar lo que
+# recibe el usuario.
 import sys, gi, gzip, configparser
 import xml.etree.ElementTree as ET
 gi.require_version("Flatpak","1.0")

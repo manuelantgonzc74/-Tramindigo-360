@@ -1,3 +1,4 @@
+// Comprueba la activación del sonido de teclas, la preescucha y el control de volumen.
 import { chromium } from "playwright";
 let browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,

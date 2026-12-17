@@ -1,3 +1,5 @@
+// Mide la respuesta del editor con mil capítulos y verifica que al guardar se conserven la edición
+// y el resto de capítulos.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

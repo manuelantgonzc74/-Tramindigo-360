@@ -1,3 +1,6 @@
+// Exporta el manuscrito a formatos de lectura y edición. Recibe la función de limpieza del editor
+// antes de recorrer el HTML.
+// La generación de las páginas del PDF impreso se encuentra en print38.js.
 import {heading} from './numbering'
 import {extras4,clearMarks} from './edition4'
 import {indents} from './ruler'

@@ -1,3 +1,4 @@
+// Prueba la selección del perfil de teclado, el volumen y la preferencia de campanilla.
 import { chromium } from "playwright";
 let browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,

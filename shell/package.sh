@@ -1,3 +1,5 @@
+# Script de empaquetado de escritorio. Prepara el árbol DEB histórico y los archivos de macOS.
+# La distribución de Linux en la serie 4.2 se construye con flatpak/build.sh.
 set -e
 out="$PWD"
 cd .electron341

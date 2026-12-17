@@ -1,3 +1,7 @@
+// Punto de entrada del editor. Coordina la novela activa, los menús, el estado de edición y la
+// persistencia.
+// Para seguir una escritura desde el teclado hasta el disco, empieza por schedule, flush y
+// request.
 import {panel42} from './motor42'
 import {lexPanel} from './words41'
 import {compact} from './archive41.mjs'
@@ -770,6 +774,8 @@ function fileStatus(){
 }
 // Local appearance belongs to the profile. Do not put it in shared documents.
 const appearance402=['author41','tone','dark','warm','palette','patterns']
+// Guarda en la biblioteca la referencia para reanudar y una copia de las preferencias visuales del
+// proyecto.
 async function profile402(resume){
  const next={...home4,resume402:resume}
  for(const k of appearance402)next[k]=structuredClone(db[k])
@@ -780,10 +786,14 @@ async function profile402(resume){
  revision=result.rev
  home4=next
 }
+// Devuelve todos los libros del archivo abierto o solo el activo de la biblioteca. El índice se
+// calcula dentro de esa selección y solo viajan las sagas vinculadas.
 function docData(){
  const books=file4?db.books:[b]
  return {books,id:books.indexOf(b),sagas4:(db.sagas4||[]).filter(s=>books.some(n=>n.saga4===s.id))}
 }
+// Espera el guardado en curso y fuerza el último volcado. El error pending impide continuar con
+// cambios sin guardar o en conflicto.
 async function settleFile(){
  while(busy)await new Promise(r=>setTimeout(r,60))
  await flush()

@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
+<!-- Asocia la extensión de novela al tipo MIME que reconoce el escritorio de Linux. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
  <mime-type type="application/x-tramindigo">
   <comment>Novela de Tramíndigo</comment>

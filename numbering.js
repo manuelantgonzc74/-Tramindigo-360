@@ -1,3 +1,6 @@
+// Numeración de capítulos. numberAt y heading resuelven el número y el encabezado que se
+// mostrarán.
+// La edición del número se gestiona aparte de la posición física en la lista.
 // SPDX-License-Identifier: GPL-3.0-only
 export const numberAt=(c,i)=>Number.isSafeInteger(c?.number401)&&c.number401>=1&&c.number401<=999999?c.number401:i+1
 export const heading=(book,c,i)=>book.printNumbers401?'Capítulo '+numberAt(c,i)+' · '+c.title:c.title

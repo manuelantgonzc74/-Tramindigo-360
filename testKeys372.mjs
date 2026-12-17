@@ -1,3 +1,4 @@
+// Compara perfiles, variaciones, niveles y campanilla en las muestras de sonido del teclado.
 import assert from 'node:assert/strict'
 import {sample} from './typewriter.mjs'
 for(const rate of [44100,48000,96000]){

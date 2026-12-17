@@ -1,3 +1,4 @@
+// Verifica la separación y reconstrucción de imágenes en el contenedor de proyecto.
 package main
 import("testing";"bytes";"encoding/json";"strings")
 func TestMedia41(t *testing.T){

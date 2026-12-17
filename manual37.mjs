@@ -1,3 +1,5 @@
+// Genera ejemplos de uso para la documentación con una novela ficticia y un navegador controlado
+// por Playwright.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined})

@@ -1,3 +1,6 @@
+# Publicador de paquetes para la ruta anterior de distribución. Comprueba los artefactos antes de
+# subirlos.
+# La versión 4.2.0 prepara su borrador en el flujo de GitHub Actions.
 """Publish only verified packages. Never replace existing assets."""
 import hashlib, json, os, pathlib, subprocess, tempfile
 def gh(*args):
