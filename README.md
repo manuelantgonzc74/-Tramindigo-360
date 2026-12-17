@@ -129,6 +129,17 @@ flatpak install --user --reinstall --bundle ./Tramindigo-4.2.0-Linux-x86_64.flat
 
 ## Código fuente y pruebas
 
+### Guía para revisar el código
+
+La [rama comentada de la serie 4.2](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/estable/4.2.0) incluye las modificaciones de empaquetado posteriores a la publicación. Puedes [ver solo los comentarios añadidos](https://github.com/manuelantgonzc74/-Tramindigo-360/commit/bf1c3ec5a35cff14830e538bfb5caea28e535449) o seguir estos recorridos en el código.
+
+- **Guardado y recuperación.** Empieza en `flush` en [main.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/main.js). Sigue `save` en [store.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/store.go) para la biblioteca o `writeDoc` en [document.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/document.go) para un archivo abierto.
+- **Formato de las novelas.** [project4.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/project4.go) contiene el cifrado y la validación. [media41.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/media41.go) reconstruye las imágenes y [archive41.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/archive41.mjs) organiza las instantáneas.
+- **Privacidad.** Sigue la revisión desde [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/revision.js) y [motor42.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/motor42.js) hasta el proceso local de [lt42.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/lt42.go). Las consultas al servidor propio y a la IA tienen rutas distintas en [proof.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/proof.go) y [local.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/local.go).
+- **Acceso al sistema.** Examina la entrada de WebView2 en [main_windows.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/main_windows.go) y la de Electron en [shell/main.cjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/bf1c3ec5a35cff14830e538bfb5caea28e535449/shell/main.cjs).
+
+### Reproducir la versión publicada
+
 La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.2.0). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
 
 ```sh
