@@ -83,6 +83,7 @@ try {
   await p.setInputFiles('.realm43 input[type=file]','icono.png')
   await p.click('.realmCanvas img')
   await p.fill('[aria-label="Lugar 1"]','Río de plata')
+  assert.equal(await p.locator(".realmCanvas button").evaluate(el=>getComputedStyle(el).color),"rgb(255, 255, 255)")
   await p.keyboard.press('Escape')
   await p.waitForTimeout(1700)
   assert.ok(data.includes('Río de plata'))

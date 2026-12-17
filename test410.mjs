@@ -82,6 +82,8 @@ try{
  await note.fill('Habían dos barcos en el puerto. Quiero escrivir una carta.')
  await note.click({button:'right'})
  const review=p.locator('.ideaReview43[open]')
+ await review.locator("strong").first().waitFor()
+ assert.ok(await review.evaluate(el=>getComputedStyle(el.querySelector("strong")).color===getComputedStyle(el).color && getComputedStyle(el).color!==getComputedStyle(el).backgroundColor))
  await review.getByRole('button',{name:'escribir',exact:true}).click()
  assert.match(await note.inputValue(),/Quiero escribir una carta/)
  await note.click({button:'right'})

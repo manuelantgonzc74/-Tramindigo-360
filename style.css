@@ -2793,3 +2793,10 @@ dialog.ideaReview43 {position:fixed;inset:auto;margin:0;width:min(360px,94vw);ma
 .ideaReview43 small {display:block;margin:6px 0}
 .ideaReview43>div button {background:var(--soft);margin:3px;padding:6px 9px}
 .ideaReview43>div button:hover {outline:1px solid var(--accent)}
+
+/* Aislar estos controles de los colores del logotipo y de los enlaces del diálogo. */
+dialog.ideaReview43 strong {display:block;font:600 15px/1.4 "DM Sans",sans-serif;padding:0;color:inherit}
+dialog.ideaReview43 small {font:13px/1.4 "DM Sans",sans-serif;color:inherit;letter-spacing:normal}
+dialog.ideaReview43>div button {color:var(--ink);font-weight:600}
+dialog .realm43 .realmCanvas button,dialog .realm43 .realmCanvas button:hover {color:#fff;background:#382676}
+dialog .realm43 .realmCanvas button:hover {outline:2px solid #382676}
