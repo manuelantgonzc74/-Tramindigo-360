@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tramíndigo
+Comment=Planifica y escribe novelas
+Exec=tramindigo %f
+Terminal=false
+Categories=Office;WordProcessor;
+Icon=com.tramindigo.Tramindigo
+StartupWMClass=com.tramindigo.Tramindigo
+MimeType=application/x-tramindigo;

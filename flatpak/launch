@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+umask 077
+export TMPDIR="${XDG_RUNTIME_DIR}/app/${FLATPAK_ID}"
+mkdir -p "$TMPDIR"
+exec zypak-wrapper /app/tramindigo/electron --ozone-platform-hint=auto --class=com.tramindigo.Tramindigo "$@"
