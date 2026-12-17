@@ -1,5 +1,6 @@
 // Panel de vocabulario. Combina los términos guardados por el autor, las preferencias de revisión
 // y las consultas al tesauro.
+import {status42} from './motor42'
 import {universe} from './studio4'
 const packs={
  Dominicana:'chin mangú manguses mangús chinola chinolas guagua guaguas motoconcho motoconchos pariguayo pariguaya tíguere tígueres zafacón zafacones yipeta yipetas quipe quipes bachata bachatero bachatera concho colmado guandul guandules habichuelas sancocho tostones yaniqueque dominicanismo chichigua chichiguas cachú un chin mamajuana',
@@ -26,14 +27,36 @@ function enabled(b,k){return b.packs41?.[k]??(['','Dominicana','','México','Rí
 export function extraTerms(b){
  return ['vámonos','dámelo','dímelo','dígaselo','dáselo','cuéntamelo','explícamelo','déjame','déjalo','entérate',...Object.keys(packs).filter(k=>enabled(b,k)).flatMap(k=>tokenize(packs[k])),...tokenize(b.author41),...tokenize(b.gloss41?.map?.(x=>x.term)?.join(' '))]
 }
-export function lexPanel({b,db,save,request,chapterText},range){
+export function lexPanel({b,db,save,request,chapterText,reviewChapter},range){
  document.getElementById('lex41')?.remove()
  const box=document.createElement('section')
  box.id='lex41';box.setAttribute('aria-label','Recursos lingüísticos')
- box.innerHTML='<button type="button" id="closeLex">Cerrar ×</button><h3>Recursos lingüísticos</h3><button type="button" id="manage42">LanguageTool · Instalar o configurar</button><form><label>Palabra<input maxlength="70" id="w41"></label><button class="primary">Consultar</button></form><p id="count41"></p><section id="lexOut"></section><details><summary>Diccionarios y revisión</summary><label>Perfil<select id="mode41"></select></label><div id="rules41"></div><div id="packs41"></div><label>Autor · este equipo<textarea id="author41"></textarea></label><label>Saga o universo<textarea id="saga41"></textarea></label><label>Novela<textarea id="book41"></textarea></label><label>Glosario · una entrada por línea (término = definición)<textarea id="defs41"></textarea></label><label>Fragmentos protegidos · uno por línea<textarea id="skip41"></textarea></label><button type="button" id="apply41">Guardar preferencias</button><p id="msg41" role="status"></p></details><details><summary>Avanzado · Servidor externo en este equipo</summary><p>Solo para quienes prefieran administrar su propio servidor. El motor integrado no necesita estos pasos.</p><p>Instala LanguageTool y Java desde sus sitios oficiales. En la carpeta del servidor ejecuta:</p><code>java -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081</code><p>Usa F7 → Segunda revisión. Mantén el servidor limitado a tu equipo.</p><button id="testLT" type="button">Comprobar conexión</button></details>'
+ box.innerHTML='<button type="button" id="closeLex">Cerrar ×</button><h3>Recursos lingüísticos</h3><div class="lexEngine43"><b>LanguageTool</b><p role="status">Consultando el motor local…</p><button type="button" id="manage42">Abrir corrección avanzada</button><button type="button" hidden id="checkLex43">Revisar capítulo</button></div><form><label>Palabra<input maxlength="70" id="w41"></label><button class="primary">Consultar</button></form><p id="count41"></p><section id="lexOut"></section><details><summary>Diccionarios y revisión</summary><label>Perfil<select id="mode41"></select></label><div id="rules41"></div><div id="packs41"></div><label>Autor · este equipo<textarea id="author41"></textarea></label><label>Saga o universo<textarea id="saga41"></textarea></label><label>Novela<textarea id="book41"></textarea></label><label>Glosario · una entrada por línea (término = definición)<textarea id="defs41"></textarea></label><label>Fragmentos protegidos · uno por línea<textarea id="skip41"></textarea></label><button type="button" id="apply41">Guardar preferencias</button><p id="msg41" role="status"></p></details>'
  document.body.append(box)
  const q=s=>box.querySelector(s),out=q('#lexOut')
- q('#manage42').onclick=()=>{box.remove();document.dispatchEvent(new Event('openMotor42'))}
+ // Consultar el motor privado existente. Solo el instalador de Corrección
+ // avanzada descarga componentes, tras una acción explícita del usuario.
+ const manage=q('#manage42'),check=q('#checkLex43'),state=q('.lexEngine43 p')
+ async function refresh(){
+   if(!box.isConnected)return
+   try{
+     const s=await status42(request)
+     if(!box.isConnected)return
+     if(typeof s?.Installed!=='boolean')throw Error()
+     state.textContent=s.Busy?(s.Phase||'Motor ocupado…'):!s.Installed?'Sin instalar. Los sinónimos funcionan sin descargar el motor.':
+       !s.Enabled?'Instalado · Desactivado':s.Live?'Activo · Revisión al escribir':'Activo · Revisión manual'
+     manage.textContent=s.Busy?'Ver progreso':!s.Installed?'Descargar LanguageTool y Java…':s.Enabled?'Configurar LanguageTool':'Activar LanguageTool…'
+     check.hidden=!s.Installed||!s.Enabled||s.Busy||!reviewChapter||!document.querySelector('#text')
+     if(s.Busy)setTimeout(refresh,1000)
+   }catch{state.textContent='Estado no disponible. Los sinónimos siguen disponibles.'}
+ }
+ manage.onclick=()=>{
+   document.dispatchEvent(new Event('openMotor42'))
+   const dialog=document.querySelector('#motor42')?.closest('dialog')
+   dialog?.addEventListener('close',refresh,{once:true})
+ }
+ check.onclick=()=>{box.remove();reviewChapter()}
+ refresh()
  q('#closeLex').onclick=()=>box.remove()
  const input=q('#w41'),orig=range?.toString()||''
  input.value=orig.slice(0,70)
@@ -96,7 +119,6 @@ export function lexPanel({b,db,save,request,chapterText},range){
  b.mode41=q('#mode41').selectedIndex;b.rules41=rules.map(c=>c.checked)
  save();q('#msg41').textContent='Preferencias aplicadas.';search()
  }
- q('#testLT').onclick=async e=>{try{await request('proof32',{lines:['Una prueba.']});e.target.textContent='Conectado'}catch{e.target.textContent='Servidor no disponible'}}
  if(orig)search();else input.focus()
 }
 

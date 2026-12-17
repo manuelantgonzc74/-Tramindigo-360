@@ -382,7 +382,7 @@ ${
     };
     writingMode($("#text"),db,b,c=>workspace4().card(c))
     stopRuler=mountRuler($("#text"),x,db,save)
-    attachReview({lex:r=>lexPanel({db,b,save,request,chapterText},r),sendAtlas:t=>planner().mind(t),editor:$("#text"), book:b, modal, esc, btn, save, request});
+    attachReview({lex:r=>vocabulary43(r),sendAtlas:t=>planner().mind(t),editor:$("#text"), book:b, modal, esc, btn, save, request});
     $("#text").onpaste = (e) => {
       e.preventDefault();
       document.execCommand(
@@ -462,7 +462,7 @@ document.onclick = async (e) => {
     x = chap(),
     l = list();
   if(a==='motor42')return openMotor42()
-  if(a==='lex41')return lexPanel({db,b,save,request,chapterText})
+  if(a==='lex41')return vocabulary43()
   if(a==='health41'){
    const size=v=>new Blob([JSON.stringify(v)]).size/1048576
    const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...(x.realms43||[]).flatMap(r=>r.maps.map(m=>m.src)),...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
@@ -2753,6 +2753,14 @@ function replaceDialog(){
  }
 }
 
+// El menú y el clic derecho comparten la revisión del capítulo activo.
+function vocabulary43(range){
+  const reviewChapter=()=>{
+    const editor=$('#text')
+    if(editor&&!d.open)return review({editor,book:b,modal,esc,btn,save,request})
+  }
+  lexPanel({db,b,save,request,chapterText,reviewChapter},range)
+}
 function openMotor42(){
     function openChapter(index,all){
       d.close()

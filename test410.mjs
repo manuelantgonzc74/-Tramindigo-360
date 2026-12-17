@@ -37,6 +37,10 @@ try{
  await p.waitForSelector('#text')
  const menu=async(a,k)=>{await p.getByText(a,{exact:true}).first().click();await p.click('[data-a="'+k+'"]:visible')}
  await menu('Herramientas','lex41')
+ await p.waitForFunction(()=>document.querySelector("#manage42")?.textContent.includes("Descargar"))
+ await p.click("#manage42")
+ await p.waitForSelector("#motor42 [data-op=install]")
+ await p.keyboard.press("Escape")
  await p.fill('#w41','oscuro');await p.click('#lex41 form button')
  await p.waitForSelector('#lexOut button')
  await p.waitForFunction(()=>document.querySelectorAll('#lexOut button').length>10)
