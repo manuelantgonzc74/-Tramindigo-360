@@ -2,13 +2,37 @@
   <img src="icono.png" alt="" width="92">
   <h1>Tramíndigo</h1>
   <p>Planifica, escribe y revisa tu novela sin conexión, sin cuenta y sin suscripciones.</p>
-  <p><strong>Versión estable 4.2.0</strong> · Windows · macOS · Linux con Flatpak</p>
-  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.2.0/Manual-Tramindigo-4.2.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
+  <p><strong>Versión estable 4.3.0</strong> · Windows · macOS · Linux con Flatpak</p>
+  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.3.0/Manual-Tramindigo-4.3.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
 </div>
 
 ![El capítulo La señal en el editor oscuro, con la portada, las carpetas de la novela y la regla visibles](docs/imagenes/4.0.3/oscuro.png)
 
-## Novedades de Tramíndigo 4.2.0
+## Novedades de Tramíndigo 4.3.0
+
+**Reinos de fantasía.** Desde Novela, crea fichas de geografía, gobierno y cultura. Importa varios mapas por reino y pulsa para marcar lugares. La novela conserva una copia reducida de cada imagen. Guarda los originales por separado.
+
+| Mapas y lugares | Geografía y sociedad |
+| --- | --- |
+| ![Mapa de las islas del Alba](docs/imagenes/4.3.0/reinos.png) | ![Ficha geográfica de un reino](docs/imagenes/4.3.0/geografia.png) |
+
+**Atlas.** Arrastra la esquina inferior derecha de una idea para ampliar el espacio de escritura. Elige uno de seis patrones para la cabecera o déjala lisa. Con un clic derecho en la anotación puedes consultar y aplicar sugerencias de ortografía y gramática.
+
+| Tarjetas ajustables | Revisión local de una idea |
+| --- | --- |
+| ![Ideas conectadas con cabeceras decoradas](docs/imagenes/4.3.0/oscuro/atlas.png) | ![Opciones para corregir una idea](docs/imagenes/4.3.0/revision.png) |
+
+**Símbolos en el manuscrito.** Pulsa Ω en la barra de formato y busca por nombre, carácter o código Unicode. Recientes conserva hasta 16 símbolos durante la sesión.
+
+![Selector de símbolos del manuscrito](docs/imagenes/4.3.0/oscuro/simbolos.png)
+
+**Sinónimos y vocabulario.** Haz clic derecho sobre una palabra del manuscrito. El panel reconoce el motor local de LanguageTool de Corrección avanzada y muestra su estado. Si falta, puedes iniciar la instalación desde ahí. Los sinónimos funcionan también sin el motor.
+
+![Recursos lingüísticos con LanguageTool activo](docs/imagenes/4.3.0/vocabulario.png)
+
+[Ver las capturas en ambos temas](docs/imagenes/4.3.0)
+
+## Corrección avanzada y portadas PDF
 
 ### Revisa tu novela con LanguageTool
 
@@ -60,7 +84,7 @@ Cada meta se guarda con su capítulo en el archivo `.tramindigo` y se conserva a
 
 El paquete incluye la clasificación OARS 1.1 para todos los públicos y datos sobre el tamaño de pantalla compatible. Si reduces la ventana, el editor adapta la distribución. Para trabajar con comodidad, recomendamos **1024 × 600 píxeles** o más.
 
-[Ver las notas de la versión y descargar Tramíndigo 4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.2.0)
+[Ver las notas de la versión y descargar Tramíndigo 4.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.3.0)
 
 ## Retoma la escritura donde la dejaste
 
@@ -97,7 +121,7 @@ Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74
 | Mac con Intel | `macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
 | Linux x86-64 | `Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
 
-Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.2.0/SHA256SUMS.txt).
+Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 4.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.3.0/SHA256SUMS.txt).
 
 ### Linux con Flatpak
 
@@ -105,10 +129,10 @@ El paquete declara una clasificación OARS 1.1 para todos los públicos. La vent
 
 [Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
 
-Desde la carpeta de descarga de la 4.2.0, ejecuta
+Desde la carpeta de descarga de la 4.3.0, ejecuta
 
 ```sh
-flatpak install --user --bundle ./Tramindigo-4.2.0-Linux-x86_64.flatpak
+flatpak install --user --bundle ./Tramindigo-4.3.0-Linux-x86_64.flatpak
 flatpak run com.tramindigo.Tramindigo
 ```
 
@@ -120,7 +144,7 @@ La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-on
 **Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
 
 ```sh
-flatpak install --user --reinstall --bundle ./Tramindigo-4.2.0-Linux-x86_64.flatpak
+flatpak install --user --reinstall --bundle ./Tramindigo-4.3.0-Linux-x86_64.flatpak
 ```
 
 **Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
@@ -131,26 +155,29 @@ flatpak install --user --reinstall --bundle ./Tramindigo-4.2.0-Linux-x86_64.flat
 
 ### Guía para revisar el código
 
-La [rama comentada de la serie 4.2](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/estable/4.2.0) incluye las modificaciones de empaquetado posteriores a la publicación. Puedes [revisar la primera ronda de comentarios](https://github.com/manuelantgonzc74/-Tramindigo-360/commit/bf1c3ec5a35cff14830e538bfb5caea28e535449) y la [ampliación a 134 archivos de código, pruebas y empaquetado](https://github.com/manuelantgonzc74/-Tramindigo-360/commit/c852aeebdc1522114f2c9eda5f01cf0bef86c462). Para seguir una operación de principio a fin, empieza por uno de estos recorridos.
+La [rama estable de la serie 4.3](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/estable/4.3.0) incluye comentarios en español en los 137 archivos propios de código, pruebas y empaquetado.
 
-- **Guardado y recuperación.** Empieza en `flush` en [main.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/main.js). Sigue `save` en [store.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/store.go) para la biblioteca o `writeDoc` en [document.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/document.go) para un archivo abierto.
-- **Formato de las novelas.** [project4.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/project4.go) contiene el cifrado y la validación. [media41.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/media41.go) reconstruye las imágenes y [archive41.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/archive41.mjs) organiza las instantáneas.
-- **Privacidad.** Sigue la revisión desde [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/revision.js) y [motor42.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/motor42.js) hasta el proceso local de [lt42.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/lt42.go). Las consultas al servidor propio y a la IA tienen rutas distintas en [proof.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/proof.go) y [local.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/local.go).
-- **Acceso al sistema.** Examina la entrada de WebView2 en [main_windows.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/main_windows.go) y la de Electron en [shell/main.cjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/c852aeebdc1522114f2c9eda5f01cf0bef86c462/shell/main.cjs).
+- **Vocabulario.** [words41.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/words41.js) consulta el estado de LanguageTool. [test42.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/test42.mjs) prueba el motor real con un perfil aislado.
+- **Símbolos y geografía.** [symbols.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/symbols.js) conserva la selección del manuscrito. [realms.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/realms.js) valida los reinos, mapas y coordenadas. [testSymbols.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/testSymbols.mjs) comprueba la inserción y la recuperación de los datos al recargar.
+- **Ideas y correcciones.** [atlas.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/atlas.js) gestiona el tamaño, las conexiones y la exportación de tarjetas. En [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/revision.js), busca `ideaReview` para seguir una sugerencia hasta su aplicación. [test410.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/test410.mjs) prueba estos cambios.
+- **Guardado y recuperación.** Empieza en `flush` en [main.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/main.js). Sigue `save` en [store.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/store.go) para la biblioteca o `writeDoc` en [document.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/document.go) para un archivo abierto.
+- **Formato de las novelas.** [project4.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/project4.go) contiene el cifrado y la validación. [media41.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/media41.go) reconstruye las imágenes y [archive41.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/archive41.mjs) organiza las instantáneas.
+- **Privacidad.** Sigue la revisión desde [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/revision.js) y [motor42.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/motor42.js) hasta el proceso local de [lt42.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/lt42.go). Las consultas al servidor propio y a la IA tienen rutas distintas en [proof.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/proof.go) y [local.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/local.go).
+- **Acceso al sistema.** Examina la entrada de WebView2 en [main_windows.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/main_windows.go) y la de Electron en [shell/main.cjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/shell/main.cjs).
 
 ### Reproducir la versión publicada
 
-La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.2.0](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.2.0). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
+La rama predeterminada contiene una edición anterior del código. Para trabajar sobre la versión publicada, usa la [etiqueta v4.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.3.0). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
 
 ```sh
-git fetch origin tag v4.2.0
-git switch --detach v4.2.0
+git fetch origin tag v4.3.0
+git switch --detach v4.3.0
 npm ci
 npm run build
 go test -buildvcs=false ./...
 ```
 
-Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.2.0/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/.github/workflows/tramindigo.yml).
+Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/PRUEBAS-4.md). Para reproducir el Flatpak actualizado usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.3.0/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/.github/workflows/tramindigo.yml).
 
 ## Proyecto y comunidad
 
@@ -162,7 +189,7 @@ Creado en República Dominicana por **Manuel Antonio González Cabrera**, escrit
 
 ## Licencia
 
-Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
+Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
 
 ## Créditos y agradecimientos
 
@@ -178,4 +205,4 @@ Tramíndigo es un proyecto independiente. OpenAI no lo patrocina, respalda ni ad
 
 Gracias a quienes desarrollan y mantienen las bibliotecas de software libre que hacen posible Tramíndigo y a los escritores que comparten sus experiencias, señalan errores y proponen mejoras.
 
-Gracias a los equipos de LanguageTool y Eclipse Adoptium por los componentes opcionales para la revisión local. Consulta [las condiciones y avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.2.0/Licencia-Tramindigo-4.2.0.txt).
+Gracias a los equipos de LanguageTool y Eclipse Adoptium por los componentes opcionales para la revisión local. Consulta [las condiciones y avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v4.3.0/Licencia-Tramindigo-4.3.0.txt).
