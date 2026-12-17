@@ -216,6 +216,8 @@ function plain(h) {
   return el.textContent.trim();
 }
 const count = (s) => s.match(/[\p{L}\p{N}]+/gu)?.length || 0;
+import {drawGoal,editGoal,targetWords,progressText} from './chapterGoal'
+function chapterGoal(c){editGoal({c,n:count(chapterText(c)),modal,esc})}
 const counts = new WeakMap();
 function stats() {
   let words = b.lists[0].map((x) => {
@@ -240,6 +242,7 @@ function stats() {
       " palabras  ·  " +
       Math.ceil(words[b.index] / 220) +
       " min de lectura";
+  if(!page)drawGoal($('#chapterGoal'),words[b.index],targetWords(chap()))
   return sum;
 }
 function save() {
@@ -320,7 +323,7 @@ function render() {
 ${
   !page
     ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
-<div class="manuscriptPane"><div class="scroll"><article><section><small>CAPÍTULO ${numberAt(chap(),b.index)}</small>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
+<div class="manuscriptPane"><div class="scroll"><article><section><small>CAPÍTULO ${numberAt(chap(),b.index)}</small><button id="chapterGoal" data-a="goalChapter">${ic("Target")}<span></span><progress hidden aria-label="Progreso del capítulo"></progress></button>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
 <footer><button data-a="diary" id="today"></button><span id="words"></span><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
@@ -335,7 +338,7 @@ ${
   bindBinMenu($(".bin38"))
   const shared=universe(db,b)
   Object.defineProperty(b,"sharedTerms4",{configurable:true,enumerable:false,get:()=>[String(shared?.words||''),...(shared?.cards||[]).map(c=>c.name+' '+(c.aliases||''))].join(' ').match(/[\p{L}\p{M}]+/gu)||[]})
-  organize({addChapter,b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
+  organize({chapterGoal,addChapter,b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
   paint();
@@ -445,6 +448,7 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==="goalChapter")return chapterGoal(chap())
   if(a==="number401")return addChapter(chap())
   if(a.startsWith('file4-'))return files4(a.slice(6))
   if(file4&&["restore37",'history','settings37','restore','import'].includes(a))return alert('Vuelve a la biblioteca desde Archivo para usar esta función. Para revisar el documento usa Novela > Versiones y tareas.')
@@ -1181,6 +1185,7 @@ function menuBar() {
       ["folder", "Abrir carpeta", "Book"],
     ]) +
     group("Novela", [
+      ["goalChapter","Objetivo del capítulo…","Target"],
       ["number401","Cambiar número del capítulo…","Pencil"],
       ["studio4-series","Sagas literarias","BookOpen"],
       ["studio4-world","Universo narrativo","MapPin"],
@@ -1955,7 +1960,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.0.2.txt?raw'
+import terms from './Licencia-Tramindigo-4.0.3.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2549,12 +2554,16 @@ function openDesk(continuous){
    paper.className='sheet37'
    paper.innerHTML='<small>CAPÍTULO '+numberAt(c,i)+'</small><h2>'+esc(c.title)+'</h2><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+esc(c.title)+'">'+clean(c.body)+'</div>'
    const editor=paper.lastChild
+   const goal=targetWords(c)
+   const updateGoal=()=>{if(goal)paper.querySelector('small').textContent='CAPÍTULO '+numberAt(c,i)+' · '+progressText(count(chapterText(c)),goal)}
+   updateGoal()
    const [left,first,right]=indents(c)
    editor.style.paddingInline=left+'cm '+right+'cm'
    editor.style.textIndent=first+'cm'
    editor.oninput=()=>{
      const old=count(chapterText(c))
      c.body=clean(editor.innerHTML)
+     updateGoal()
      const delta=count(chapterText(c))-old
      record(delta);checkVictory(delta,stats());tick();schedule()
    }

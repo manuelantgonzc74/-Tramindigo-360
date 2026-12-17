@@ -11,7 +11,8 @@ export function chapterDialog({b,modal,esc,entry,onSelect},current=null,folder=n
  '<label>Carpeta<select id="folder401"><option value="-1">Sin carpeta</option>'+choices+'<option value="-2">+ Crear carpeta…</option></select></label>'+
  '<label id="group401" hidden>Nombre de la carpeta<input id="name401" maxlength="80" placeholder="Segunda parte" pattern=".*\\S.*"></label>'
  modal(editing?'Cambiar número de capítulo':'Nuevo capítulo','<div class="studio numbering401">'+
- (editing?'<b>'+esc(current.title)+'</b>':newFields)+
+ (editing?'<b>'+esc(current.title)+'</b>':newFields+
+ '<label>Objetivo del capítulo en palabras (opcional)<input type="number" id="target401" min="1" max="9999999" step="1" placeholder="Ej. 1500"></label>')+
  '<label>Número de capítulo<input type="number" id="num401" min="1" max="999999" step="1" placeholder="Automático" value="'+(editing?(current.number401??''):'')+'"></label>'+
  '<small>Déjalo vacío para usar la posición en el manuscrito.</small>'+
  (editing?'<label><input type="checkbox" id="next401"> Renumerar también los siguientes</label><label>Posición en el manuscrito<input type="number" id="at401" required min="1" max="'+items.length+'" value="'+(pos+1)+'"></label>':'<label><input type="checkbox" id="order401" checked> Insertar según el número indicado</label>')+
@@ -19,6 +20,7 @@ export function chapterDialog({b,modal,esc,entry,onSelect},current=null,folder=n
  '<p id="preview401" role="status"></p></div>',()=>{
   const {value,at}=preview()
   const c=current||entry(document.getElementById('new38').value.trim())
+  if(!editing&&q('target').value)c.wordGoal=q('target').valueAsNumber
   if(value)c.number401=value
   else delete c.number401
   b.printNumbers401=q('print').checked

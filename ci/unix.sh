@@ -13,15 +13,24 @@ core(){
   GOOS=$1 GOARCH=$2 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags='-s -w' -o ".electron341/$1-$2-core" .
 }
 if [[ $(uname) == Linux ]];then
+  if [[ ${RUNNER_ENVIRONMENT:-} != github-hosted ]]; then echo "Las pruebas de reinstalación requieren un runner desechable de GitHub."; exit 1; fi
   fetch linux-x64 linux
   core linux amd64
   sed '/^for a in /,$d' shell/install.py | python3
-  sed '/^for arch in /,$d' shell/package.sh | bash -e
-  dpkg-deb --info ./*.deb
-  dpkg-deb -c ./*.deb | grep 'usr/bin/tramindigo'
   xvfb-run -a node shell/test.mjs
   xvfb-run -a node shell/session402.mjs
-  mv ./*.deb out/
+  dbus-run-session -- bash -x flatpak/build.sh
+  xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
+  file=Tramindigo-4.0.3-Linux-x86_64.flatpak
+  flatpak uninstall --user --noninteractive com.tramindigo.Tramindigo
+  flatpak remote-delete --user local-ci
+  flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$file" com.tramindigo.Tramindigo stable
+  /usr/bin/python3 flatpak/verify.py "$file"
+  flatpak install --user --noninteractive --bundle "$file"
+  sed 's/test ! -e .*Biblioteca.json"/grep -q textodos "$root\/Biblioteca.json"/; /^echo .*Inicio/d; s/in uno dos/in tres cuatro/' flatpak/test.sh > /tmp/check-final.sh
+  xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x /tmp/check-final.sh
+  dbus-run-session -- bash flatpak/wayland.sh
+  mv "$file" out/
 else
   for arch in arm64 x64;do
     fetch "darwin-$arch" "mac-$arch"

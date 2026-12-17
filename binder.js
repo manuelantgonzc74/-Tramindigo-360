@@ -3,7 +3,7 @@ const states=['Sin estado','Por escribir','Borrador','En revisión','Terminado']
 const colors=['Sin etiqueta','Violeta','Azul','Verde','Ámbar','Rosa']
 const dots=['','#bb9cff','#70c5ff','#78e1ae','#ffc66d','#ff95bc']
 const swap=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]}
-export function organize({addChapter,b,modal,esc,render,save,folder,entry,chapterText,count}){
+export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,entry,chapterText,count}){
  const rail=document.querySelector('.chapters'),items=b.lists[0],groups=b.folders||[]
  const current=items[b.index]
  function finish(active=current){
@@ -84,6 +84,7 @@ export function organize({addChapter,b,modal,esc,render,save,folder,entry,chapte
   return [
    ['Cambiar título',()=>modal('Cambiar título','<input id="rename38" required maxlength="200" value="'+esc(c.title)+'">',()=>{c.title=document.querySelector('#rename38').value.trim()||c.title})],
    ['Cambiar número…',()=>addChapter(c)],
+   ['Objetivo del capítulo…',()=>chapterGoal(c)],
    ['Estado y etiqueta',()=>annotate(c)],
    ['Añadir capítulo después',()=>newChapter(f,c)],
    ['Duplicar capítulo',()=>{const copy=structuredClone(c);delete copy.id4;delete copy.number401;copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],

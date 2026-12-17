@@ -55,7 +55,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows11.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.2.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.0.3.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
       - name: Probar editor y sonidos
@@ -63,7 +63,7 @@ jobs:
         working-directory: src
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick xvfb xauth
+          sudo apt-get install -y flatpak desktop-file-utils imagemagick xvfb xauth xdotool openbox weston appstream gir1.2-flatpak-1.0 python3-gi
           export CHROMIUM="$(command -v google-chrome)"
           npm test
           node testR5.mjs
@@ -72,6 +72,7 @@ jobs:
           node test373.mjs
           node test380.mjs
           node test401.mjs
+          node test403.mjs
           node test381.mjs
           node test4.mjs
           go build -buildvcs=false -o /tmp/tram-core .
@@ -79,6 +80,7 @@ jobs:
           node testLoad4.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
+          WIN38=win38.html node test403.mjs
           node testPlanning.mjs
       - name: Empaquetar Linux y macOS
         if: runner.os != 'Windows'
@@ -91,7 +93,7 @@ jobs:
         run: |
           cp src/PRUEBAS-4.md src/out/
           cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.deb']))"
+          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.flatpak']))"
       - uses: actions/upload-artifact@v4
         with:
           name: instaladores-${{ runner.os }}
@@ -99,8 +101,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft402:
-    if: github.ref == 'refs/heads/estable/4.0.2' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft403:
+    if: github.ref == 'refs/heads/estable/4.0.3' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -119,10 +121,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-4.0.2.pdf Licencia-Tramindigo-4.0.2.txt packages/
+          cp Manual-Tramindigo-4.0.3.pdf Licencia-Tramindigo-4.0.3.txt packages/
           cd packages
-          files=(Tramindigo-4.0.2-Windows11.zip Tramindigo-4.0.2-macOS-{arm64,x64}.zip Tramindigo-4.0.2-1-Ubuntu-amd64.deb Manual-Tramindigo-4.0.2.pdf Licencia-Tramindigo-4.0.2.txt)
+          files=(Tramindigo-4.0.3-Windows11.zip Tramindigo-4.0.3-macOS-{arm64,x64}.zip Tramindigo-4.0.3-Linux-x86_64.flatpak Manual-Tramindigo-4.0.3.pdf Licencia-Tramindigo-4.0.3.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.0.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.0.2 · Recuperación de sesión y preferencias' -F ../Notas402.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.0.2 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v4.0.3 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.0.3 · Objetivos por capítulo' -F ../Notas403.md "${files[@]}" SHA256SUMS.txt
+          gh release view v4.0.3 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

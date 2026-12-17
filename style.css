@@ -2713,3 +2713,12 @@ dialog:has(.studio4) form{display:block}
 @media(max-width:740px){.studio4 .cols4{grid-template-columns:1fr}}
 .recent4{overflow-wrap:anywhere;white-space:normal;display:block;width:100%;text-align:left;padding:10px}dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .numbering401 [hidden]{display:none!important}.numbering401 label{display:block;margin:10px 0}.numbering401 input[type=checkbox]{width:auto;margin-right:6px}#preview401{color:var(--accent);font-weight:600}
+
+/* Objetivo opcional del capítulo */
+#chapterGoal{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;line-height:1.4;white-space:normal;flex-wrap:wrap;color:var(--accent);min-width:0;padding:5px 9px;margin-left:auto}
+#chapterGoal svg{width:16px;height:16px}
+#chapterGoal progress{width:68px;height:6px;accent-color:var(--accent)}
+#chapterGoal progress[hidden]{display:none}
+#chapterGoal.reached{font-weight:700}
+article>section:has(#chapterGoal){flex-wrap:wrap;gap:4px}
+@media(max-width:920px){#chapterGoal progress{display:none}}
