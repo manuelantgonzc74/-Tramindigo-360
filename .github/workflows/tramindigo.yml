@@ -139,5 +139,5 @@ jobs:
           files=(Tramindigo-4.3.0-Windows.zip Tramindigo-4.3.0-macOS-{arm64,x64}.zip Tramindigo-4.3.0-Linux-x86_64.flatpak Manual-Tramindigo-4.3.0.pdf Licencia-Tramindigo-4.3.0.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.3.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.3.0 · Símbolos y reinos de fantasía' -F ../Notas430.md "${files[@]}" SHA256SUMS.txt
+          gh release create v4.3.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.3.0 · Símbolos, reinos de fantasía y mejoras de Atlas' -F ../Notas430.md "${files[@]}" SHA256SUMS.txt
           gh release view v4.3.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

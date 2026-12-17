@@ -637,3 +637,66 @@ function liveReview42({editor,book,request}){
  schedule()
  return line=>cache.find(v=>v.node===line.parts[0].node&&v.text===line.text)?.extra||[]
 }
+
+// El texto de las ideas es plano. Se revisa con las reglas locales en español
+// y el diccionario de la novela, sin enviar la nota a un servicio externo.
+export async function ideaReview(event,field,book,request,remember){
+ if(event.shiftKey)return
+ event.preventDefault()
+ const original=field.value
+ const popup=document.createElement('dialog')
+ popup.className='ideaReview43'
+ popup.setAttribute('aria-label','Revisar idea')
+ popup.innerHTML='<section><strong>Revisar idea</strong><button type="button">Cerrar</button></section><div role="status">Revisando ortografía y gramática…</div>'
+ document.body.append(popup)
+ const status=popup.lastChild
+ popup.querySelector('button').onclick=()=>popup.close()
+ popup.onclose=()=>popup.remove()
+ popup.onclick=e=>{if(e.target===popup)popup.close()}
+ popup.onkeydown=e=>e.stopPropagation()
+ popup.showModal()
+ const x=Math.max(6,Math.min(event.clientX,innerWidth-popup.offsetWidth-8))
+ popup.style.left=x+'px'
+ popup.style.top=Math.max(6,Math.min(event.clientY,innerHeight-Math.min(370,innerHeight*.7)-10))+'px'
+ try{
+   const dict=await spanish(book,request)
+   if(!popup.open)return
+   // Mantener las exclusiones del autor sin heredar un filtro de solo estilo.
+   const lex=lexicon(book)
+   lex.book={...book,mode41:0}
+   const start=Math.max(0,field.selectionStart-2000)
+   const sample=original.slice(start,start+4000)
+   const items=scan({text:sample},dict,lex).filter(x=>x.kind===1||x.kind===2)
+   status.textContent=items.length?'Elige una sugerencia.':'Sin sugerencias de ortografía o gramática.'
+   if(sample.length<original.length)status.textContent+=' Se revisó un fragmento alrededor del cursor.'
+   if(items.length>12)status.textContent+=' Se muestran las primeras 12.'
+   for(const issue of items.slice(0,12)){
+     const {word,kind}=issue
+     const pos=start+issue.pos
+     const row=document.createElement('div')
+     const label=document.createElement('strong')
+     label.textContent=(kind===1?'Ortografía':'Gramática')+' · '+word
+     const reason=document.createElement('small')
+     reason.textContent=issue.label
+     row.append(label,reason)
+     popup.append(row)
+     for(const fix of (issue.fix??suggestions(word,dict)).filter(v=>v!==word).slice(0,4)){
+       const option=document.createElement('button')
+       option.type='button'
+       option.textContent=fix||'Eliminar'
+       option.onclick=()=>{
+         if(!field.isConnected||field.value!==original||original.slice(pos,pos+word.length)!==word){
+           status.textContent='La idea cambió. Vuelve a revisarla.'
+           return
+         }
+         popup.close()
+         field.focus()
+         remember()
+         field.setRangeText(fix,pos,pos+word.length,'end')
+         field.dispatchEvent(new Event('input',{bubbles:true}))
+       }
+       row.append(option)
+     }
+   }
+ }catch{status.textContent='No se pudo revisar la idea. Comprueba el diccionario.'}
+}

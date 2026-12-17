@@ -2782,3 +2782,14 @@ dialog:has(.realm43){width:min(880px,94vw)}
 .realmCanvas img {display:block;width:100%;cursor:crosshair}
 .realmCanvas button {position:absolute;transform:translate(-50%,-50%);background:#382676;color:white;border:2px solid white;border-radius:24px;min-width:26px;height:26px;padding:0 5px;justify-content:center;font-weight:bold}
 .realmMap small {display:block;margin:10px 0}
+
+/* El tirador queda fuera del texto para que se pueda seleccionar y desplazar. */
+#atlas .resize43 {position:absolute;right:0;bottom:0;cursor:nwse-resize;touch-action:none;width:21px;height:21px;user-select:none;background:repeating-linear-gradient(135deg,transparent 0 3px,#52406a 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#atlas .resize43:hover{background:#643cca}
+
+/* Menú contextual de la idea, limitado a la ventana incluso con muchas sugerencias. */
+dialog.ideaReview43 {position:fixed;inset:auto;margin:0;width:min(360px,94vw);max-height:min(370px,70vh);overflow:auto;padding:16px;background:var(--paper);color:var(--ink);font-size:14px}
+.ideaReview43>div {padding:10px 0;border-top:1px solid var(--edge)}
+.ideaReview43 small {display:block;margin:6px 0}
+.ideaReview43>div button {background:var(--soft);margin:3px;padding:6px 9px}
+.ideaReview43>div button:hover {outline:1px solid var(--accent)}

@@ -1,27 +1,52 @@
 // Mapas de la novela. validAtlas controla la estructura y atlas conecta las tarjetas con el
 // editor.
 // El mapa inicial se conserva en map37 para poder abrir proyectos anteriores.
+import {ideaReview} from "./revision"
 import {download} from './publication'
 import {resize} from './patterns'
 import {PDFDocument} from 'pdf-lib'
 const id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
 const btn=(t,f)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.onclick=f;return e}
 const colors=['#fff4ce','#ccecdc','#d7e8ff','#ecdfff','#ffd7cc']
+// Solo se guarda el índice del diseño. La textura es decorativa, no recibe
+// eventos y se restringe a la cabecera para dejar limpia la zona de lectura.
+const designs=[
+ ['Sin patrón',''],
+ ['Puntos','M4 4h.2 M16 16h.2'],
+ ['Cuadrícula','M0 12H24M12 0V24'],
+ ['Ondas','M0 6 Q6 0 12 6 T24 6 M0 18 Q6 12 12 18 T24 18'],
+ ['Rombos','M0 12 12 0 24 12 12 24Z'],
+ ['Hojas','M4 20Q2 4 20 4Q20 20 4 20L16 8'],
+ ['Estrellas','M12 3Q12 12 21 12Q12 12 12 21Q12 12 3 12Q12 12 12 3Z']
+]
+function motif(i){
+ return svgEl('path',{d:designs[i][1],stroke:'#443166','stroke-opacity':i===1 ? .19 : .13,'stroke-linecap':'round','stroke-width':i===1?3:1.2,fill:'none'})
+}
+function texture(i){
+ const tile=svgEl('svg',{width:24,height:24})
+ tile.append(motif(i))
+ return 'url("data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(tile))+'")'
+}
 const types=['Idea','Escena','Personaje','Lugar','Nota','Capítulo','Acontecimiento','Pregunta','Conflicto','Secreto','Tarea','Objeto','Imagen']
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n))
 const photo=x=>typeof x==='string'&&x.length<1500000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+={0,2}$/.test(x)
+// El tamaño se guarda en unidades del lienzo, nunca en píxeles de pantalla.
+// Las tarjetas anteriores conservan sus dimensiones sin migrar los proyectos.
+const widthOf=n=>n.cardWidth43??210
+const heightOf=n=>n.cardHeight43??164
+const dimension=(v,min,max=960)=>Number.isInteger(v)&&v>=min&&v<=max
 const text=x=>typeof x==='string'
 // Las conexiones apuntan a identificadores de tarjetas. Comprobar que son
 // únicos y que ambos extremos existen antes de trabajar con el mapa.
 export function validAtlas(m){
  if(!m||Array.isArray(m)||!Array.isArray(m.nodes)||!Array.isArray(m.edges)||m.title!=null&&!text(m.title))return false
  const ids=new Set(m.nodes.map(n=>n?.id))
- return ids.size===m.nodes.length&&m.nodes.every(n=>n&&text(n.id)&&text(n.text)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&(!n.photo||photo(n.photo))&&(!n.link||[0,2,3,4].includes(n.link.kind)&&text(n.link.key)))&&
+ return ids.size===m.nodes.length&&m.nodes.every(n=>n&&dimension(n.pattern43??0,0,designs.length-1)&&dimension(widthOf(n),210)&&dimension(heightOf(n),164)&&text(n.id)&&text(n.text)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&(!n.photo||photo(n.photo))&&(!n.link||[0,2,3,4].includes(n.link.kind)&&text(n.link.key)))&&
  m.edges.every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>text(x)&&ids.has(x)))&&(!m.styles||Array.isArray(m.styles)&&m.styles.every(v=>v&&text(v.name)))
 }
 const words=s=>String(s).replace(/[\x00-\x1f]/g,' ').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const svgEl=(name,attr)=>{const g=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attr))g.setAttribute(k,v);return g}
-export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
+export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  const base=b.map37??={nodes:[],edges:[],title:'Mapa general'}
  const other=b.maps41??=[]
  const maps=[base,...other]
@@ -65,7 +90,7 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  group(bar,['Tarjeta…',...types.slice(1)],i=>add(null,null,'',{kind:i}))
  bar.append(btn('Deshacer',()=>undo(past,future)),btn('Rehacer',()=>undo(future,past)))
  function scale(z){const x=(view.scrollLeft+view.clientWidth/2)/zoom,y=(view.scrollTop+view.clientHeight/2)/zoom;zoom=map.zoom=clamp(z,.1,4);size();view.scrollTo(x*zoom-view.clientWidth/2,y*zoom-view.clientHeight/2);schedule()}
- function bounds(){let x=Infinity,y=Infinity,r=0,h=0;for(const n of map.nodes){x=Math.min(x,n.x);y=Math.min(y,n.y);r=Math.max(r,n.x+210);h=Math.max(h,n.y+170)}return {x:Math.max(0,(map.nodes.length?x:0)-30),y:Math.max(0,(map.nodes.length?y:0)-30),r:r+30,h:h+30}}
+ function bounds(){let x=Infinity,y=Infinity,r=0,h=0;for(const n of map.nodes){x=Math.min(x,n.x);y=Math.min(y,n.y);r=Math.max(r,n.x+widthOf(n));h=Math.max(h,n.y+heightOf(n))}return {x:Math.max(0,(map.nodes.length?x:0)-30),y:Math.max(0,(map.nodes.length?y:0)-30),r:r+30,h:h+30}}
  function fit(){const {x,y,r,h}=bounds();scale(Math.min(1,view.clientWidth/(r-x),view.clientHeight/(h-y)));view.scrollTo(x*zoom,y*zoom)}
  bar.append(btn('−',()=>scale(zoom-.1)),btn('+',()=>scale(zoom+.1)),btn('Centrar',fit),btn('Ampliar',()=>d.classList.toggle('atlasWide')))
  d.addEventListener('close',()=>d.classList.remove('atlasWide'),{once:true})
@@ -90,7 +115,8 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  edit(()=>{
  if(i===7||i===9)cut(selected)
  if(i===9){map.nodes=map.nodes.filter(n=>!selected.has(n.id));selected.clear();return}
- ns.forEach((n,j)=>{
+ let rowY=y,colX=x
+ ns.forEach(n=>{
  if(i===1)n.group=g
  if(i===2)delete n.group
  if(i===6)n.lock=!n.lock
@@ -99,9 +125,14 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  if(i===13)n.serif=!n.serif
  if(i===14)n.large=!n.large
  if(i===15)n.border=!n.border
- if(!n.lock){if(i===3)n.y=y;if(i===4){n.x=x;n.y=Math.min(99000,y+j*180)}if(i===5){n.x=Math.min(99000,x+j*230);n.y=y}}
+ if(!n.lock){if(i===3)n.y=y;if(i===4){n.x=x;n.y=Math.min(99000,rowY);rowY+=heightOf(n)+16}if(i===5){n.x=Math.min(99000,colX);colX+=widthOf(n)+20;n.y=y}}
  })
  })
+ })
+ group(tools,['Diseño…',...designs.map(v=>v[0])],i=>{
+   const targets=chosen()
+   if(!targets.length)return tell('Selecciona una idea o varias con Mayús.')
+   edit(()=>{for(const n of targets)n.pattern43=i-1})
  })
  const linkTarget=n=>n.link&&b.lists[n.link.kind].find(x=>x.atlasId===n.link.key)
  const targetName=n=>linkTarget(n)?.title||types[n.kind]||'Idea'
@@ -141,14 +172,17 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  const svg=svgEl('svg',{width:spanX,height:spanY,style:'width:'+spanX+'px;height:'+spanY+'px;stroke:none'})
  const nodes=new Map(map.nodes.map(n=>[n.id,n])),areas=new Map()
  for(const n of map.nodes)if(n.group){
- const g=areas.get(n.group)||{l:n.x,t:n.y,r:n.x,h:n.y};g.l=Math.min(g.l,n.x);g.t=Math.min(g.t,n.y);g.r=Math.max(g.r,n.x);g.h=Math.max(g.h,n.y);areas.set(n.group,g)
+ const g=areas.get(n.group)||{l:n.x,t:n.y,r:n.x,h:n.y};g.l=Math.min(g.l,n.x);g.t=Math.min(g.t,n.y);g.r=Math.max(g.r,n.x+widthOf(n));g.h=Math.max(g.h,n.y+heightOf(n));areas.set(n.group,g)
  }
- for(const g of areas.values())svg.append(svgEl('rect',{x:g.l-12,y:g.t-12,width:g.r-g.l+234,height:g.h-g.t+188,rx:20,fill:'#8074c52a',stroke:'#8976ba'}))
+ for(const g of areas.values())svg.append(svgEl('rect',{x:g.l-12,y:g.t-12,width:g.r-g.l+24,height:g.h-g.t+24,rx:20,fill:'#8074c52a',stroke:'#8976ba'}))
  map.edges.forEach(([a,b],j)=>{
  const n=nodes.get(a),m=nodes.get(b);if(!n||!m)return
  const style=map.styles?.[j]||{},c=/^#[0-9a-f]{6}$/i.test(style.color)?style.color:'#9684c4'
- const dx=m.x-n.x,dy=m.y-n.y,t=Math.min(.45,1/Math.max(Math.abs(dx)/105,Math.abs(dy)/82))
- const x=n.x+105+t*dx,y=n.y+82+t*dy,u=m.x+105-t*dx,v=m.y+82-t*dy
+ // Intersección de la línea entre centros con los bordes de cada tarjeta.
+ const cx=o=>o.x+widthOf(o)/2,cy=o=>o.y+heightOf(o)/2
+ const dx=cx(m)-cx(n),dy=cy(m)-cy(n)
+ const edge=o=>Math.min(.5,1/Math.max(Math.abs(dx)*2/widthOf(o),Math.abs(dy)*2/heightOf(o)))
+ const x=cx(n)+edge(n)*dx,y=cy(n)+edge(n)*dy,u=cx(m)-edge(m)*dx,v=cy(m)-edge(m)*dy
  const mid=(x+u)/2,top=(y+v)/2
  svg.append(svgEl('path',{d:'M'+x+' '+y+(style.type===4?' Q'+mid+' '+(top-100):' L')+' '+u+' '+v,fill:'none',stroke:c,'stroke-width':[2,4,7][style.width]||2,'stroke-dasharray':style.type===3?'8 5':'none'}))
  function arrow(px,py,angle){svg.append(svgEl('path',{d:'M0 0 L-16 7 L-16 -7 Z',transform:'translate('+px+' '+py+') rotate('+angle+')',fill:c}))}
@@ -161,7 +195,7 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  }
  function preview(){
  const s=svgEl('svg',{viewBox:'0 0 '+spanX+' '+spanY,width:'100%',height:'100%',preserveAspectRatio:'none'})
- for(const n of map.nodes)s.append(svgEl('rect',{x:n.x,y:n.y,width:210,height:164,fill:'#a397ed'}))
+ for(const n of map.nodes)s.append(svgEl('rect',{x:n.x,y:n.y,width:widthOf(n),height:heightOf(n),fill:'#a397ed'}))
  s.append(svgEl('rect',{x:view.scrollLeft/zoom,y:view.scrollTop/zoom,width:view.clientWidth/zoom,height:view.clientHeight/zoom,stroke:'#29c49b','stroke-width':spanX/90,fill:'none'}))
  mini.replaceChildren(s)
  }
@@ -192,13 +226,46 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  card.ondragover=e=>e.preventDefault()
  card.ondrop=e=>{e.preventDefault();const a=e.dataTransfer.getData('application/x-idea');if(map.nodes.some(x=>x.id===a))join(a,n.id)}
  const del=btn('×',()=>edit(()=>{cut(new Set([n.id]));map.nodes.splice(map.nodes.indexOf(n),1);selected.delete(n.id)}))
+ if(n.pattern43){
+   top.style.backgroundImage=texture(n.pattern43)
+   top.style.borderRadius='5px'
+ }
  top.append(handle,connect,btn('◉',()=>edit(()=>n.color=((+n.color||0)+1)%5)),del)
  const title=btn(targetName(n),()=>{const item=linkTarget(n);if(item){d.close();openItem(n.link.kind,b.lists[n.link.kind].indexOf(item))}else tell(n.link?'El elemento vinculado ya no está disponible.':'Selecciona Convertir en… para crear una ficha.')})
  title.className='atTitle'
  const field=document.createElement('textarea');field.value=n.text;field.placeholder='Escribe una idea…';field.onfocus=()=>remember();field.oninput=()=>{n.text=field.value;schedule()}
  if(n.large)field.style.fontSize='19px';if(n.serif)field.style.fontFamily='Georgia,serif'
  card.append(top,title,field)
+ field.oncontextmenu=e=>ideaReview(e,field,b,request,remember)
  if(n.photo){const img=new Image();img.src=n.photo;img.alt='Referencia';card.append(img);field.style.width='52%'}
+ function layout(){
+   card.style.width=widthOf(n)+'px'
+   card.style.height=heightOf(n)+'px'
+   field.style.height=(heightOf(n)-78)+'px'
+   if(n.photo)card.querySelector('img').style.height=field.style.height
+ }
+ layout()
+ if(!n.lock){
+   const grip=document.createElement('span')
+   grip.className='resize43'
+   grip.title='Arrastra para cambiar el tamaño de la idea'
+   grip.onpointerdown=e=>{
+     if(e.button!==0)return
+     e.stopPropagation()
+     const w=widthOf(n),h=heightOf(n),scale=zoom
+     // Una entrada en el historial por gesto, aunque se reciban muchos movimientos.
+     remember()
+     drag(e,(dx,dy)=>{
+       n.cardWidth43=clamp(Math.round(w+dx/scale),210,960)
+       n.cardHeight43=clamp(Math.round(h+dy/scale),164,960)
+       layout()
+       size()
+       plane.firstChild.replaceWith(lines())
+       preview()
+     },()=>{schedule();draw()})
+   }
+   card.append(grip)
+ }
  card.onpointerdown=e=>{if(e.shiftKey){e.preventDefault();selected.has(n.id)?selected.delete(n.id):selected.add(n.id);highlight();return}
  if(!selected.has(n.id))selected=new Set([n.id])
  if(n.group)map.nodes.filter(o=>o.group===n.group).forEach(o=>selected.add(o.id))
@@ -215,11 +282,26 @@ export function atlas({b,d,modal,schedule,render,openItem},snippet=''){
  async function exportMap(i,name){
  const {x,y,r,h}=bounds(),w=Math.max(100,r-x),height=Math.max(100,h-y)
  const svg=lines();svg.removeAttribute('style');svg.setAttribute('viewBox',[x,y,w,height].join(' '));svg.setAttribute('width',w);svg.setAttribute('height',height)
+ // Los patrones de la exportación proceden del mismo catálogo cerrado.
+ const defs=svgEl('defs',{})
+ for(const i of new Set(map.nodes.map(n=>n.pattern43).filter(Boolean))){
+   const pattern=svgEl('pattern',{id:'design'+i,width:24,height:24,patternUnits:'userSpaceOnUse'})
+   pattern.append(motif(i))
+   defs.append(pattern)
+ }
+ svg.append(defs)
  for(const n of map.nodes){
- svg.append(svgEl('rect',{x:n.x,y:n.y,width:210,height:164,rx:n.square?0:10,fill:colors[n.color]||colors[0]}))
- if(n.photo)svg.append(svgEl('image',{x:n.x+110,y:n.y+35,width:92,height:115,href:n.photo}))
- const content=[targetName(n),...(n.text.match(n.photo?/.{1,12}/gu:/.{1,25}/gu)||[])]
- content.slice(0,8).forEach((v,j)=>{const t=svgEl('text',{x:n.x+8,y:n.y+18+j*19,'font-size':13,fill:'#282437'});t.textContent=v.slice(0,26)+(j===7&&content.length>8?'…':'');svg.append(t)})
+ svg.append(svgEl('rect',{x:n.x,y:n.y,width:widthOf(n),height:heightOf(n),rx:n.square?0:10,fill:colors[n.color]||colors[0]}))
+ if(n.pattern43)svg.append(svgEl('rect',{x:n.x+5,y:n.y+3,width:widthOf(n)-10,height:19,rx:4,fill:'url(#design'+n.pattern43+')'}))
+ if(n.photo)svg.append(svgEl('image',{x:n.x+widthOf(n)*.53,y:n.y+35,width:widthOf(n)*.44,height:heightOf(n)-45,href:n.photo}))
+ // Limitar el texto a la superficie disponible también en SVG, PNG y PDF.
+ const cols=Math.floor((widthOf(n)*(n.photo ? .51 : 1)-12)/8),rows=Math.floor((heightOf(n)-8)/19)
+ const content=[targetName(n),...(n.text.match(new RegExp('.{1,'+cols+'}','gu'))||[])]
+ content.slice(0,rows).forEach((v,j)=>{
+   const t=svgEl('text',{x:n.x+8,y:n.y+18+j*19,'font-size':13,fill:'#282437'})
+   t.textContent=Array.from(v).slice(0,cols).join('')+(j===rows-1&&content.length>rows?'…':'')
+   svg.append(t)
+ })
  }
  const data=new XMLSerializer().serializeToString(svg)
  if(i===4)return download(name+'.svg',data,'image/svg+xml')

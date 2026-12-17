@@ -29,7 +29,7 @@ export function validPlan(b){
  (!b.map37||validAtlas(b.map37))&&optional(b.maps41,validAtlas)
 
 }
-export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count,openItem}){
+export function planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem}){
  const chapters=b.lists[0],folders=b.folders||[]
  const q=s=>d.querySelector(s)
  function rail(){
@@ -152,6 +152,6 @@ export function planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count
    box.firstChild.onclick=()=>box.remove()
    setTimeout(()=>box.remove(),18000)
  }
- function mind(snippet){atlas({b,d,modal,schedule,render,openItem},snippet)}
+ function mind(snippet){atlas({b,d,request,modal,schedule,render,openItem},snippet)}
  return {rail,mount,folder,chapterFields,readFields,cork,gallery,tips,toast,mind}
 }

@@ -1,6 +1,6 @@
 **Tramíndigo 4.3.0** · [Manual actualizado](Manual-Tramindigo-4.3.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.3.0)
 
-[Símbolos y reinos de fantasía](Notas430.md)
+[Símbolos, reinos de fantasía y mejoras de Atlas](Notas430.md)
 
 Desde la 4.0.2, Tramíndigo recuerda el último archivo y la apariencia del editor. [Guía de reanudación](Notas402.md). También puedes escribir capítulos fuera de orden, crear su carpeta y cambiar la numeración desde el menú contextual. [Licencia de esta versión](Licencia-Tramindigo-4.3.0.txt) · GPL-3.0-only.
 Abre novelas con Ctrl+O y guarda directamente con Ctrl+S. Usa Ctrl+Mayús+S para crear otra copia. La primera apertura de un archivo externo se realiza en un espacio independiente. [Guía de migración y límites](PRUEBAS-4.md). La documentación histórica se conserva debajo.

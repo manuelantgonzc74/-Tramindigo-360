@@ -2,7 +2,8 @@
 
 - **Insertar símbolo (Ω)** en la barra de formato del manuscrito. Busca por nombre, carácter o código Unicode, elige una categoría o vuelve a usar los símbolos recientes de la sesión. Inserta en el cursor o sustituye la selección. Puedes deshacer la operación.
 - **Novela → Reinos de fantasía**. Crea fichas de geografía, ciudades, clima, fronteras, gobierno, pueblos, recursos e historia. Añade varios mapas por reino, pulsa sobre ellos y escribe los nombres de los lugares en la leyenda.
-- Los mapas se guardan en la novela como copias reducidas. Conserva los originales. El manual incluido explica ambas herramientas en las dos primeras páginas.
+- **Atlas**. Arrastra la esquina inferior derecha de cada idea para cambiar su tamaño. Elige entre seis patrones de cabecera o deja la tarjeta lisa. Haz clic derecho sobre la anotación para aplicar sugerencias locales de ortografía y gramática.
+- Los mapas se guardan en la novela como copias reducidas. Conserva los originales. El manual incluido explica todas las novedades en las tres primeras páginas.
 
 ## Instalación
 

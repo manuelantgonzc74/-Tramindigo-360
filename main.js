@@ -315,7 +315,7 @@ function toggleFocus(){
  change.then(()=>requestAnimationFrame(align))
 }
 
-const planner=()=>planning({b,db,d,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
+const planner=()=>planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
 function render() {
   document.getElementById('lex41')?.remove()
   stopRuler?.();
