@@ -45,6 +45,8 @@ func runtime42() bundle42 {
 
 var err42 = errors.New("No se pudo verificar o iniciar LanguageTool local")
 
+// unpack42 verifica el SHA-256 del paquete antes de extraerlo. El límite de
+// datos extraídos es independiente del límite de descarga de fetch42.
 func unpack42(dir, file string, b bundle42) error {
 	f, e := os.Open(file)
 	if e != nil {
@@ -188,6 +190,9 @@ func (w *worker42) close() {
 		w.cmd = nil
 	}
 }
+// run reutiliza el proceso Java. Cada línea del canal privado lleva una cadena
+// JSON completa, incluidos los saltos de párrafo escapados. El otro extremo
+// del protocolo está en motor/Trama.java.
 func (w *worker42) run(ctx context.Context, dir, text string) ([]byte, error) {
 	if w.cmd == nil {
 		cp := strings.Join([]string{".", "LanguageTool-6.6/languagetool-commandline.jar", "LanguageTool-6.6/libs/*"}, string(os.PathListSeparator))
@@ -229,6 +234,8 @@ func (w *worker42) run(ctx context.Context, dir, text string) ([]byte, error) {
 
 var hide42 = func(*exec.Cmd) {}
 
+// install42 prepara ambos paquetes en un directorio temporal y comprueba
+// una respuesta en español antes de publicar el directorio del motor.
 func install42(ctx context.Context, dest string, phase func(string)) error {
 	if e := os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
 		return e

@@ -206,6 +206,8 @@ const list = () => b.lists[page === 1 ? 0 : page],
       ],
     });
 const cachedText=new WeakMap()
+// La caché se invalida al cambiar el HTML del capítulo. La identidad del objeto
+// por sí sola no basta porque el editor modifica el capítulo en memoria.
 function chapterText(c){
  const old=cachedText.get(c)
  if(old?.body===c.body)return old.text
@@ -866,6 +868,8 @@ function message(text, error = false) {
   status.classList.toggle("warning", error);
   status.title = file4||"Estado y opciones de guardado";
 }
+// Las acciones del editor llegan a plumaAPI. Sigue el recorrido en main_windows.go
+// para WebView2 o en shell/preload.cjs y shell/main.cjs para Electron.
 async function request(action, payload = {}) {
   if(action==="voiceDelete"&&home4?.books.some(n=>n.voices?.some(v=>v.key===payload.key)))return true
   return window.plumaAPI("PLUMA_TOKEN", action, payload);
@@ -914,6 +918,9 @@ function schedule() {
   if (!conflict) timer = setTimeout(flush, Number.isInteger(db.seconds4)?Math.max(1,Math.min(30,db.seconds4))*1000:850);
   else message("Conflicto · Ver opciones", true);
 }
+// Una pulsación durante el guardado cambia serial. Al terminar la escritura,
+// solo se limpia dirty si seguimos en la misma edición. De lo contrario se
+// programa otro guardado para incluir lo que se escribió durante la espera.
 async function flush() {
   clearTimeout(timer);
   timer = null;
@@ -923,6 +930,8 @@ async function flush() {
   try {
     if(!validCollection(db))throw Error("Datos incompletos")
     if(file4){
+      // El manuscrito y las preferencias se guardan por separado. Si solo falla
+      // el perfil, el aviso debe distinguirlo de un fallo al escribir la novela.
       await request('docWrite',{library:docData()})
       try{await profile402(true)}catch{
         dirty=current!==serial
@@ -935,6 +944,8 @@ async function flush() {
       else fileStatus()
       return
     }
+    // La biblioteca usa la revisión que devolvió el núcleo. Un conflicto detiene
+    // los reintentos automáticos para evitar sobrescribir cambios de otra sesión.
     const result = await request("save", { rev: revision, library: db });
     if(result.conflict)throw Error("409");if(!Number.isSafeInteger(result.rev))throw Error();
     revision = result.rev;

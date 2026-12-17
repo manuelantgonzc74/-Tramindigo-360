@@ -14,6 +14,8 @@ import (
 //go:embed editor.html
 var pageHTML string
 
+// handle recibe las acciones reenviadas por Electron a través de la entrada
+// estándar. Las operaciones compartidas con Windows se delegan en call.
 func handle(a string, p json.RawMessage) (any, error) {
 	switch a {
 	case "page":

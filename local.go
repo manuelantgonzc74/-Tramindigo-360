@@ -59,6 +59,8 @@ func assistant(action string, payload json.RawMessage) (any, error) {
 	}(task.seq)
 	return true, nil
 }
+// localRequest elige entre dos direcciones de bucle local y rechaza redirecciones.
+// El tratamiento posterior del texto depende del servidor que ejecuta el usuario.
 func localRequest(ctx context.Context, q query, listing bool) result {
 	ollama := q.Provider == "ollama"
 	base, path := "http://127.0.0.1:1234", "/v1/models"

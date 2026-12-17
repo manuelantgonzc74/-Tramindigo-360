@@ -64,6 +64,8 @@ async function start(){
  if(process.platform!=='darwin')Menu.setApplicationMenu(null)
  else Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Tramíndigo',submenu:[{role:'about'},{role:'hide'},{role:'quit'}]},{label:'Edición',submenu:[{role:'undo'},{role:'redo'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]}]))
  wc.on('before-input-event',(e,k)=>{if(k.type==='keyDown'&&(k.key==='F5'||((k.meta||k.control)&&k.key.toLowerCase()==='r')))e.preventDefault()})
+ // Aceptar solicitudes solo desde el marco principal del editor. La ventana
+ // del manual también pertenece a la aplicación, pero no debe acceder a la biblioteca.
  ipcMain.handle('tramindigo',async(e,a,p)=>{
  if(e.sender!==wc||e.senderFrame!==wc.mainFrame||e.senderFrame.url!==url)throw Error('Acceso denegado')
  switch(a){

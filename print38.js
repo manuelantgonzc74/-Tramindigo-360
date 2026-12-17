@@ -23,6 +23,8 @@ async function fontFor(i){
  }
  return 'Interior'+i
 }
+// La vista previa y el PDF consumen las mismas filas en puntos tipográficos.
+// La portada ilustrada y su reverso se insertan después de numerar el interior.
 function layout(cfg,chapters,face){
  const {w,h,inside,outside,size,leading}=cfg
  const pages=[],width=w-inside-outside

@@ -41,6 +41,9 @@ func proof(raw json.RawMessage) ([]finding, error) {
 	}
 	return parse42(q.Lines, res.Body)
 }
+// parse42 traduce posiciones globales a posiciones dentro de cada párrafo.
+// Java y el editor cuentan unidades UTF-16. Los dos saltos añadidos entre
+// párrafos también ocupan dos posiciones, incluso después de un emoji.
 func parse42(lines []string, body io.Reader) ([]finding, error) {
 	bad := errors.New("Respuesta inválida")
 	var r struct {

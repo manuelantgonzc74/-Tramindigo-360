@@ -8,6 +8,8 @@ export function analyze42(request,lines,alive=()=>true){
  pending42=job.catch(()=>{})
  return job
 }
+// Los lotes pueden partir un párrafo largo. Guardar el índice de la línea y
+// su desplazamiento inicial permite devolver sugerencias en coordenadas del editor.
 async function run42(request,lines,alive){
  const result=[]
  let batch=[],count=0

@@ -64,6 +64,8 @@ func main() {
 	defer w.Destroy()
 	ready := false
 	var screen presentation
+	// Comprobar la clave de esta instancia antes de despachar cualquier acción
+	// del editor. La clave no es la contraseña de un proyecto.
 	w.Bind("plumaAPI", func(secret, action string, payload json.RawMessage) (any, error) {
 		if secret != key {
 			return nil, errors.New("Acceso denegado")

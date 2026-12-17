@@ -8,6 +8,8 @@ const types=['Idea','Escena','Personaje','Lugar','Nota','Capítulo','Acontecimie
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,n))
 const photo=x=>typeof x==='string'&&x.length<1500000&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+={0,2}$/.test(x)
 const text=x=>typeof x==='string'
+// Las conexiones apuntan a identificadores de tarjetas. Comprobar que son
+// únicos y que ambos extremos existen antes de trabajar con el mapa.
 export function validAtlas(m){
  if(!m||Array.isArray(m)||!Array.isArray(m.nodes)||!Array.isArray(m.edges)||m.title!=null&&!text(m.title))return false
  const ids=new Set(m.nodes.map(n=>n?.id))

@@ -14,6 +14,8 @@ import (
 var voiceKey = regexp.MustCompile("^[0-9a-f]{32}\\.(webm|wav)$")
 var invalidVoice = errors.New("Nota de voz no válida")
 
+// voiceFile limita la lectura y el borrado a claves de la carpeta Voces.
+// Lstat permite rechazar enlaces simbólicos en la entrada final.
 func voiceFile(action string, data json.RawMessage) (any, error) {
 	var p struct {
 		Key   string

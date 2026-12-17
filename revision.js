@@ -246,6 +246,8 @@ function suggestions(word,dict){
  return [...new Set([Object.hasOwn(common,w)?common[w]:null,...variants,...(w.length<=22?dict.suggest(w):[])].filter(Boolean).map(x=>caps(word,x)))].slice(0,6)
 }
 // Preserve inline formatting by mapping each paragraph back to its text nodes.
+// Cada párrafo conserva los nodos de texto originales y su posición inicial.
+// Esto permite encontrar una palabra aunque el formato la divida entre nodos.
 function paragraphs(editor){
  const out=[];let line
  function visit(n){
@@ -261,6 +263,8 @@ function paragraphs(editor){
  }
  visit(editor);return out
 }
+// Convierte el desplazamiento de la revisión en un rango del editor.
+// El final es exclusivo, incluso cuando coincide con un cambio de formato.
 function span(line,pos,len){
  const r=new Range()
  for(const {node,start} of line.parts){
@@ -577,6 +581,8 @@ export function attachReview(opts){
  }
 }
 let dispose42
+// Cada nueva edición invalida el análisis pendiente mediante epoch. Una respuesta
+// tardía no debe subrayar texto que el usuario ya modificó.
 function liveReview42({editor,book,request}){
  dispose42?.()
  if(!globalThis.CSS?.highlights||!globalThis.Highlight)return ()=>[]

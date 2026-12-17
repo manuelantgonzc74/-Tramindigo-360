@@ -20,6 +20,8 @@ var root string
 var diskMu sync.Mutex
 
 // Content-based revision survives restarts and fits exactly in JS Numbers.
+// diskRev reserva el cero para datos vacíos. Los 52 bits del resumen más uno
+// caben en un entero exacto de JavaScript. Es un indicador de cambios, no una firma.
 func diskRev(data []byte) int64 {
 	if len(data) == 0 {
 		return 0
@@ -28,6 +30,8 @@ func diskRev(data []byte) int64 {
 	return int64(binary.BigEndian.Uint64(sum[:])>>12) + 1
 }
 
+// atomic escribe el temporal en el directorio de destino para que el cambio
+// de nombre no cruce sistemas de archivos. Sincroniza y cierra antes de sustituir.
 func atomic(path string, data []byte) error {
 	f, e := os.CreateTemp(filepath.Dir(path), ".pluma-*")
 	if e != nil {
@@ -159,6 +163,8 @@ func call(action string, payload json.RawMessage) (any, error) {
 			return nil, e
 		}
 		now := time.Now().UnixMilli()
+		// Si queda historial, una biblioteca ausente podría necesitar recuperación.
+		// No tratarla como una instalación nueva.
 		if len(old) == 0 && len(list) > 0 {
 			return map[string]any{"conflict": true}, nil
 		}
@@ -191,6 +197,8 @@ func call(action string, payload json.RawMessage) (any, error) {
 }
 
 // La recuperación solo se ofrece a petición del usuario. Conserva el original.
+// repairLibrary descarta copias ilegibles y conserva los bytes del original
+// dañado antes de sustituirlo por una versión válida del historial.
 func repairLibrary() error {
 	path := filepath.Join(root, "Biblioteca.json")
 	old, e := os.ReadFile(path)

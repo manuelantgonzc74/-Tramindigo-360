@@ -5,6 +5,9 @@ export function validHistory(b){
  return Array.isArray(pool)&&pool.every(chapter)&&(!b.snap4||Array.isArray(b.snap4)&&b.snap4.every(s=>s&&typeof s.name==='string'&&Array.isArray(s.chapters)&&s.chapters.length&&s.chapters.every(c=>Number.isSafeInteger(c)?c>=0&&c<pool.length:chapter(c))))
 }
 export const expand=(b,s)=>({...s,chapters:s.chapters.map(c=>Number.isSafeInteger(c)?b.pool41[c]:c)})
+// Reconstruir el conjunto de capítulos compartidos desde las versiones vigentes.
+// La clave incluye todos los campos para distinguir capítulos con el mismo texto
+// pero con títulos, notas o metas diferentes.
 export function compact(b){
  if(!b.snap4?.length){delete b.pool41;return}
  if(!validHistory(b))throw Error('Historial incompleto')

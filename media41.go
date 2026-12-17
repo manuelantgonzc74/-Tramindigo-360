@@ -20,6 +20,8 @@ type mediaIndex struct {
 	Digest string
 }
 
+// detach41 guarda cada JPEG codificado una sola vez por contenido. Las posiciones
+// del índice son desplazamientos en bytes del JSON reducido, no índices de caracteres.
 func detach41(data []byte, z *zip.Writer) (json.RawMessage, *mediaIndex, int, error) {
 	// Offsets refer to canonical JSON. Leave empty strings so the index stays valid JSON.
 	if !bytes.Contains(data, []byte("data:image/jpeg;base64,")) {
@@ -63,6 +65,8 @@ func detach41(data []byte, z *zip.Writer) (json.RawMessage, *mediaIndex, int, er
 	buf.Write(raw[pos:])
 	return buf.Bytes(), meta, len(seen), nil
 }
+// attach41 reconstruye el JSON usando las posiciones del índice. Los nombres
+// basados en el contenido y el resumen del documento permiten detectar cambios.
 func attach41(m *projectPayload, files map[string][]byte) error {
 	if m.Media == nil {
 		return nil

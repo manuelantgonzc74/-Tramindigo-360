@@ -10,6 +10,8 @@ export function download(name,data,type='text/plain;charset=utf-8'){
  link.click()
  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
 }
+// Las páginas preliminares y finales rodean los capítulos solo durante la
+// exportación. La numeración se obtiene de heading, igual que en el editor.
 export function publish(book,kind,clean,font){
  const files={}
  const add=(path,content)=>files[path]=strToU8(content)

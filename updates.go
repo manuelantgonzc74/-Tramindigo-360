@@ -212,6 +212,8 @@ func updateJob(action string, payload json.RawMessage) (any, error) {
 // Stable 4 only checks the public release feed. Installers are obtained manually.
 var stableTag = regexp.MustCompile(`^v4\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
 
+// stableInfo consulta etiquetas para el aviso de la serie 4. La interfaz envía
+// al usuario a la página de descargas y no instala el paquete desde esta función.
 func stableInfo() (string, error) {
 	res, e := githubClient(12 * time.Second).Get(releaseAPI)
 	if e != nil {

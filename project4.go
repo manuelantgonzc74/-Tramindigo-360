@@ -36,6 +36,9 @@ type projectPayload struct {
 }
 
 func checksum(v []byte) string { h := sha256.Sum256(v); return hex.EncodeToString(h[:]) }
+// projectCipher deriva una clave de 32 bytes con PBKDF2 y configura AES-GCM.
+// El lector y el escritor comparten estos parámetros. Cambiarlos sin versionar
+// el formato impediría abrir los archivos cifrados existentes.
 func projectCipher(pass string, salt []byte) (cipher.AEAD, error) {
 	key, e := pbkdf2.Key(sha256.New, pass, salt, 600000, 32)
 	if e != nil {
@@ -175,6 +178,9 @@ func voiceOK(key string, b []byte) bool {
 	}
 	return bytes.HasPrefix(b, []byte{26, 69, 223, 163})
 }
+// unpack4 valida el contenedor y sus referencias. Con restore=false comprueba
+// el proyecto sin crear grabaciones. Al restaurar, cada audio recibe una clave
+// local nueva y se actualiza su referencia en la biblioteca devuelta.
 func unpack4(raw []byte, pass string, restore bool) (json.RawMessage, error) {
 	if len(raw) > maxProject {
 		return nil, projectFailure
@@ -265,6 +271,8 @@ func unpack4(raw []byte, pass string, restore bool) (json.RawMessage, error) {
 	if !restore {
 		return m.Library, nil
 	}
+	// Si la importación falla a mitad del proceso, retirar únicamente los audios
+	// creados en este intento para conservar los de otras novelas.
 	written := []string{}
 	success := false
 	defer func() {
@@ -295,6 +303,8 @@ func backupFolder() string {
 	}
 	return filepath.Join(root, "Copias4")
 }
+// writeProject relee el temporal y lo pasa por el mismo lector que abrirá
+// la novela. El nombre definitivo se asigna después de ambas comprobaciones.
 func writeProject(dir string, data json.RawMessage, pass string) (string, error) {
 	raw, e := pack4(data, pass)
 	if e != nil {

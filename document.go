@@ -49,6 +49,8 @@ func recentFiles(add string) []string {
 	}
 	return result
 }
+// writeDoc usa la huella del último archivo leído o guardado para detectar
+// cambios externos. Una huella vacía exige crear un archivo nuevo.
 func writeDoc(target documentState, lib json.RawMessage) (any, error) {
 	if !docPath(target.path) {
 		return nil, projectFailure
@@ -82,6 +84,8 @@ func writeDoc(target documentState, lib json.RawMessage) (any, error) {
 		if e = atomic(backup, prev); e != nil {
 			return nil, e
 		}
+		// La copia de recuperación puede tardar. Volvemos a leer antes del cambio
+		// de nombre para reducir la ventana de conflicto. No hay bloqueo entre procesos.
 		current, e := readDoc(target.path)
 		if e != nil || !bytes.Equal(current, prev) {
 			return nil, staleDoc
@@ -169,6 +173,9 @@ func documentAction(action string, payload json.RawMessage) (any, error) {
 			return nil, e
 		}
 		return map[string]any{"library": data, "hash": checksum(raw)}, nil
+	// Aunque el campo se llama Path, aquí contiene la huella devuelta por docRead.
+	// La ruta procede de chosen. Confirmar que el archivo sigue siendo el mismo
+	// antes de convertirlo en destino de los próximos guardados.
 	case "docAttach":
 		raw, e := readDoc(chosen)
 		if e != nil || checksum(raw) != p.Path {
