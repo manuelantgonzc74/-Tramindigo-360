@@ -6,5 +6,5 @@ Exec=tramindigo %f
 Terminal=false
 Categories=Office;WordProcessor;
 Icon=com.tramindigo.Tramindigo
-StartupWMClass=com.tramindigo.Tramindigo
+StartupWMClass=tramindigo
 MimeType=application/x-tramindigo;

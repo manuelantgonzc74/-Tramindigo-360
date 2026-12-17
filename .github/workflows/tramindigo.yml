@@ -33,6 +33,15 @@ jobs:
         run: dbus-run-session -- bash -x flatpak/build.sh
       - name: Probar dos sesiones
         run: xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
+      - name: Verificar el paquete final
+        run: |
+          file=Tramindigo-4.0.2-Linux-x86_64.flatpak
+          flatpak uninstall --user --noninteractive com.tramindigo.Tramindigo
+          flatpak remote-delete --user local-ci
+          flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$file" com.tramindigo.Tramindigo stable
+          flatpak install --user --noninteractive --bundle "$file"
+          sed 's/test ! -e .*Biblioteca.json"/grep -q textodos "$root\/Biblioteca.json"/; /^echo .*Inicio/d; s/in uno dos/in tres cuatro/' flatpak/test.sh > /tmp/check-final.sh
+          xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x /tmp/check-final.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux

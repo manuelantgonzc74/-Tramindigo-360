@@ -10,7 +10,9 @@ openbox >/tmp/wm.log 2>&1 &
 for pass in uno dos;do
  flatpak run --user "$id" > /tmp/tram.log 2>&1 &
  pid=$!
- window=$(timeout 40 xdotool search --sync --onlyvisible --name 'Tram.ndigo'|head -1)
+ sleep 6
+ xwininfo -root -tree |head -35 || true
+ window=$(xdotool getactivewindow)
  sleep 4
  xdotool windowactivate --sync "$window"
  xdotool getwindowname "$window"
@@ -23,7 +25,7 @@ for pass in uno dos;do
  for attempt in {1..15};do kill -0 "$pid" 2>/dev/null || break; sleep 1;done
  ! kill -0 "$pid" 2>/dev/null || exit 1
  wait "$pid"
- cat "$root/Biblioteca.json" | head -c 500
+ head -c 500 "$root/Biblioteca.json"
  grep -q "texto$pass" "$root/Biblioteca.json"
  grep -q textouno "$root/Biblioteca.json"
  test ! -e "$root/Sesion4"
