@@ -52,7 +52,7 @@ func packageName(tag, platform, arch string) string {
 	base := "Tramindigo-" + tag[1:]
 	switch platform + "-" + arch {
 	case "windows-amd64":
-		return base + "-Windows11.zip"
+		return base + "-Windows.zip"
 	case "linux-amd64":
 		return base + "-1-Ubuntu-amd64.deb"
 	case "darwin-amd64":

@@ -62,7 +62,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows11.zip out/
+          Move-Item ../*-Windows.zip out/
           $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.2.0.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
@@ -132,7 +132,7 @@ jobs:
           set -eu
           cp Manual-Tramindigo-4.2.0.pdf Licencia-Tramindigo-4.2.0.txt packages/
           cd packages
-          files=(Tramindigo-4.2.0-Windows11.zip Tramindigo-4.2.0-macOS-{arm64,x64}.zip Tramindigo-4.2.0-Linux-x86_64.flatpak Manual-Tramindigo-4.2.0.pdf Licencia-Tramindigo-4.2.0.txt)
+          files=(Tramindigo-4.2.0-Windows.zip Tramindigo-4.2.0-macOS-{arm64,x64}.zip Tramindigo-4.2.0-Linux-x86_64.flatpak Manual-Tramindigo-4.2.0.pdf Licencia-Tramindigo-4.2.0.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
           gh release create v4.2.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.2.0 · LanguageTool local y portadas PDF' -F ../Notas420.md "${files[@]}" SHA256SUMS.txt
