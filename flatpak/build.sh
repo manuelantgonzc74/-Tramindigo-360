@@ -16,7 +16,7 @@ install -Dm644 flatpak/mime.xml "$d/share/mime/packages/$id.xml"
 install -Dm644 icono.png "$d/share/icons/hicolor/1024x1024/apps/$id.png"
 install -Dm644 LICENSE "$d/share/licenses/$id/LICENSE"
 desktop-file-validate "$d/share/applications/$id.desktop"
-test -x "$d/bin/zypak-wrapper"
+test -x "$d/bin/zypak-wrapper.sh"
 flatpak build-finish --command=tramindigo --share=ipc --share=network --socket=x11 --socket=wayland --socket=pulseaudio --device=dri --filesystem=xdg-documents --talk-name=org.freedesktop.Notifications fp
 flatpak build-export repo fp stable
 file=Tramindigo-4.0.2-Linux-x86_64.flatpak

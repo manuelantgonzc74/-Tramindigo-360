@@ -14,6 +14,7 @@ for pass in uno dos;do
  sleep 4
  xdotool windowactivate --sync "$window"
  xdotool getwindowname "$window"
+ import -window root "/tmp/test-$pass.png"
  xdotool mousemove --window "$window" 770 472 click 1
  xdotool key ctrl+End
  xdotool type --delay 80 " texto$pass"
@@ -22,6 +23,7 @@ for pass in uno dos;do
  for attempt in {1..15};do kill -0 "$pid" 2>/dev/null || break; sleep 1;done
  ! kill -0 "$pid" 2>/dev/null || exit 1
  wait "$pid"
+ cat "$root/Biblioteca.json" | head -c 500
  grep -q "texto$pass" "$root/Biblioteca.json"
  grep -q textouno "$root/Biblioteca.json"
  test ! -e "$root/Sesion4"
