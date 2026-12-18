@@ -1,162 +1,60 @@
-# Compilación manual por plataforma. El borrador depende del éxito de la matriz y se limita al
-# repositorio y rama indicados.
-# La verificación de los archivos subidos se realiza antes de publicar la versión.
 name: Tramíndigo
 on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: tramindigo-dev4
-  cancel-in-progress: false
-env:
-  TAG: ${{ github.event.release.tag_name || github.ref_name }}
 jobs:
-  build:
+  capture:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 13
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+        os: [windows-2025,macos-15,ubuntu-24.04]
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: false
-          path: automation
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-          path: src
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - uses: actions/setup-go@v6
         with:
-          go-version-file: src/go.mod
+          go-version-file: go.mod
           cache: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Preparar editor y probar el núcleo
-        working-directory: src
-        shell: bash
+      - run: npm ci
+      - if: runner.os == 'Windows'
         run: |
-          mkdir out
-          npm ci
-          npm run build
-          go test -buildvcs=false ./...
-          go vet ./...
-          node history41.mjs
-          node queue42.mjs
-      - name: Probar la instalación real y la concordancia en español
-        working-directory: src
-        env:
-          LT42_TEST: ${{ runner.temp }}/motor42
-        run: go test -count=1 -timeout=10m -run TestReal42 -v .
-      - name: Compilar instalador Windows
-        if: runner.os == 'Windows'
-        working-directory: src
-        shell: pwsh
-        run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
-          node compilar.mjs --instalador
-          if ($LASTEXITCODE) { exit 1 }
-          python empaquetar31.py
-          if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.7.1.exe"
-          go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
-          if ($LASTEXITCODE) { exit 1 }
-      - name: Captura de bienvenida de Windows
-        if: runner.os == 'Windows'
-        continue-on-error: true
-        working-directory: src
-        shell: pwsh
-        run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.7.1.exe"
-          ./ci/installer46.ps1
-      - uses: actions/upload-artifact@v6
-        if: runner.os == 'Windows'
-        with:
-          name: captura-asistente
-          path: src/instalador46.png
-          if-no-files-found: warn
-      - name: Probar editor y sonidos
-        if: runner.os == 'Linux'
-        working-directory: src
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak desktop-file-utils imagemagick xvfb xauth xdotool openbox weston appstream gir1.2-flatpak-1.0 python3-gi
-          export CHROMIUM="$(command -v google-chrome)"
-          npm test
-          node testSymbols.mjs
-          node testR5.mjs
-          node test36.mjs
-          node test37.mjs
-          node test373.mjs
-          node test380.mjs
-          node test401.mjs
-          node test403.mjs
-          node test381.mjs
-          node test4.mjs
-          go build -buildvcs=false -o /tmp/tram-core .
-          CORE4=/tmp/tram-core node testFiles.mjs
-          CORE4=/tmp/tram-core node test410.mjs
-          CORE4=/tmp/tram-core node test44.mjs
-          CORE4=/tmp/tram-core node test45.mjs
-          CORE4=/tmp/tram-core node test46.mjs
-          CORE4=/tmp/tram-core node test47.mjs
-          CORE4=/tmp/tram-core node test471.mjs
-          node testLoad4.mjs
-          TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
-          WIN38=win38.html node test380.mjs
-          WIN38=win38.html node test403.mjs
-          node testPlanning.mjs
-      - name: Empaquetar Linux y macOS
-        if: runner.os != 'Windows'
-        working-directory: src
+          node compilar.mjs
+          foreach($mode in @('Claro','Oscuro')){
+            $env:MODE=$mode
+            node ci/screens471.mjs
+            ./ci/window471.ps1
+          }
+      - if: runner.os != 'Windows'
         run: |
           python3 -m pip install 'Pillow>=11,<13'
-          bash ../automation/ci/unix.sh
-      - name: Adjuntar instrucciones y sumas
-        shell: bash
-        run: |
-          cp src/PRUEBAS-4.md src/out/
-          cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.flatpak']))"
+          npm run build
+          sed '/^if \[\[ $(uname) == Linux/,$d' ci/unix.sh > capture.sh
+          source capture.sh
+          if [[ $(uname) == Linux ]];then
+            sudo apt-get update -qq
+            sudo apt-get install -y metacity yaru-theme-gtk imagemagick xvfb xauth
+            fetch linux-x64 linux
+            core linux amd64
+            sed '/^for a in /,$d' shell/install.py | python3
+            xvfb-run -a -s "-screen 0 1410x930x24" dbus-run-session -- bash -c 'gsettings set org.gnome.desktop.wm.preferences button-layout ":minimize,maximize,close"; gsettings set org.gnome.desktop.interface gtk-theme Yaru; metacity --no-composite & sleep 3;node ci/screens471.mjs'
+          else
+            fetch darwin-arm64 mac-arm64
+            core darwin arm64
+            sed -e '/^setup(base.*linux/d' -e "s/\['x64','arm64'\]/['arm64']/" shell/install.py | python3
+            codesign --force --deep --sign - .electron341/mac-arm64/Tramindigo.app
+            swiftc ci/window.swift -o window
+            node ci/screens471.mjs
+          fi
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
-          name: instaladores-${{ runner.os }}
-          path: src/out/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-  draft471:
-    if: github.ref == 'refs/heads/estable/4.7.1' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: instaladores-*
-          merge-multiple: true
-          path: packages
-      - name: Preparar borrador tras las pruebas
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          cp Manual-Tramindigo-4.7.1.pdf Licencia-Tramindigo-4.7.1.txt packages/
-          cd packages
-          files=(Tramindigo-4.7.1-Windows.zip Tramindigo-4.7.1-macOS-{arm64,x64}.zip Tramindigo-4.7.1-Linux-x86_64.flatpak Manual-Tramindigo-4.7.1.pdf Licencia-Tramindigo-4.7.1.txt)
-          for z in *.zip;do unzip -tq "$z";done
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.7.1 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.7.1 · Numeración de hojas en el manuscrito' -F ../Notas471.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.7.1 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          name: capturas-${{ runner.os }}
+          path: shots/*.png
+          retention-days: 7
