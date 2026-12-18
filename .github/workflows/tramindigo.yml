@@ -1,21 +1,39 @@
 # Arranque de la versión publicada en un perfil desechable, sin abrir novelas reales.
-name: Comprobar inicio 4.5.0
+name: Comparar arranque en Windows
 on: workflow_dispatch
 permissions:
   contents: read
+  actions: read
 jobs:
   primera-apertura:
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['4.4.0', '4.5.0', '4.6.0']
     runs-on: windows-2025
     timeout-minutes: 6
+    env:
+      VERSION: ${{ matrix.version }}
     steps:
+      - uses: actions/download-artifact@v7
+        if: matrix.version == '4.6.0'
+        with:
+          name: instaladores-Windows
+          run-id: 50210644420
+          github-token: ${{ github.token }}
       - name: Instalar el paquete publicado y comprobar la creación de la biblioteca
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.5.0/Tramindigo-4.5.0-Windows.zip -OutFile original.zip
-          if ((Get-FileHash original.zip).Hash -ne "643e3a9136088ee78494ec0513074947ad1ddb686c8743d1608e917a37f7eab7") { throw "SHA256" }
-          Expand-Archive original.zip -DestinationPath Original
-          $installer = Start-Process .\Original\Instalar-Tramindigo-4.5.0.exe -ArgumentList '/S' -Wait -PassThru
+          $version = $env:VERSION
+          $zip = "Tramindigo-$version-Windows.zip"
+          if ($version -ne '4.6.0') {
+            Invoke-WebRequest "https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v$version/$zip" -OutFile $zip
+            $hash = if ($version -eq '4.4.0') {'d3962706e9fdd5917fe56342443af86634dff72b3ccb522caccaa2c4b512c5b2'} else {'643e3a9136088ee78494ec0513074947ad1ddb686c8743d1608e917a37f7eab7'}
+          } else { $hash = ((Get-Content SHA256SUMS.txt | Where-Object { $_.EndsWith($zip) }) -split ' ')[0] }
+          if ((Get-FileHash $zip).Hash -ne $hash) { throw "SHA256" }
+          Expand-Archive $zip -DestinationPath Original
+          $installer = Start-Process "./Original/Instalar-Tramindigo-$version.exe" -ArgumentList '/S' -Wait -PassThru
           if ($installer.ExitCode -ne 0) { throw "Instalador" }
           $app = Join-Path $env:LOCALAPPDATA 'Programs\Tramindigo4\Tramindigo.exe'
           $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'primera-apertura'
@@ -33,5 +51,7 @@ jobs:
                 exit 0
               }
             }
-            throw "El editor no creó la biblioteca en 60 segundos"
+            Write-Host "Ventana $($p.MainWindowHandle) Biblioteca $(Test-Path $file)"
+            if ($version -ne '4.5.0') { throw "El editor no creó la biblioteca en 60 segundos" }
+            Write-Warning "Se reproduce el fallo de 4.5.0."
           } finally { if(!$p.HasExited){ $p.Kill() } }
