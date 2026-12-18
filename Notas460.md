@@ -9,6 +9,8 @@ Abre **Herramientas → Taller de autor** para explorar cinco herramientas de es
 - Comprueba si el archivo .tramindigo abierto cambió en disco. La transferencia entre dispositivos depende de tu proveedor de sincronización. Evita editar en paralelo.
 - El asistente de Windows incorpora el logo y una nueva bienvenida. El manual incluye las cinco herramientas.
 
+- **Inicio de Windows**. WebView2 carga el editor por partes. Si la ventana permanece negra, cierra la aplicación y abre Tramíndigo 4 (modo compatible) desde Inicio. Usa otro perfil de WebView2 sin aceleración gráfica y conserva la biblioteca.
+
 ## Instalación
 
 Haz una copia de tus proyectos antes de actualizar. Cierra Tramíndigo y elige el archivo de tu sistema en Assets. Windows sin firma comercial y macOS sin notarización de Apple.

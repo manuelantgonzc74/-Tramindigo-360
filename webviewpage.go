@@ -8,6 +8,7 @@ import (
 	"compress/gzip"
 	"encoding/base64"
 	"errors"
+	"strconv"
 	"strings"
 )
 
@@ -41,4 +42,68 @@ func webviewPage(page string) (string, error) {
 		return "", errors.New("La página excede el límite de WebView2.")
 	}
 	return out, nil
+}
+
+// El documento inicial de Windows contiene solo los estilos, la marca y el cargador.
+// El módulo viaja después en fragmentos autenticados, sin servidor ni HTML temporal.
+func startupPage46(page, key string) (string, string, error) {
+	const open = `<script type="module">`
+	prefix, tail, ok := strings.Cut(page, open)
+	module, suffix, end := strings.Cut(tail, "</script>")
+	if !ok || !end || module == "" || len(key) != 64 {
+		return "", "", errors.New("El editor de Windows está incompleto.")
+	}
+	payload := base64.StdEncoding.EncodeToString([]byte(module))
+	loader := `<script>
+ (() => {
+ const token="` + key + `";
+ const splash=document.getElementById("splash45");
+ const api=(name,value={})=>window.plumaAPI(token,name,value);
+ function fail(){
+  if(!splash?.isConnected)return;
+  splash.querySelector("small").textContent="El inicio está tardando. Si persiste, cierra y usa Tramíndigo 4 (modo compatible) desde Inicio.";
+ }
+ const timer=setTimeout(fail,30000);
+ async function start(){
+  for(let n=0;n<150&&!window.plumaAPI;n++)await new Promise(resolve=>setTimeout(resolve,30));
+  await new Promise(resolve=>setTimeout(resolve,0));
+  const chunks=[];
+  for(let i=0;i<` + strconv.Itoa((len(payload)+chunk46-1)/chunk46) + `;i++){
+    const part=await api("startupChunk46",i);
+    if(typeof part!=="string"||part.length===0)throw Error();
+    chunks.push(part);
+  }
+  const raw=Uint8Array.from(atob(chunks.join("")),c=>c.charCodeAt(0));
+  const script=document.createElement("script");
+  script.type="module";
+  script.textContent=new TextDecoder("utf-8",{fatal:true}).decode(raw);
+  script.onerror=fail;
+  const observer=new MutationObserver(()=>{
+    if(splash.isConnected)return;
+    clearTimeout(timer);observer.disconnect();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(document.querySelector("#text") && !document.querySelector("#repair"))
+      api("painted46").catch(()=>{});
+    }));
+  });
+  observer.observe(document.body,{childList:true});
+  document.head.append(script);
+ }
+ start().catch(fail);
+ })()
+ </script>`
+	shell := prefix + strings.Replace(suffix, "</body>", loader+"</body>", 1)
+	if len(shell) >= 900000 || !strings.Contains(shell, "startupChunk46") {
+		return "", "", errors.New("La pantalla inicial supera el tamaño permitido.")
+	}
+	return shell, payload, nil
+}
+
+const chunk46 = 128 * 1024
+
+func readChunk46(source string, index int) (string, error) {
+	if index < 0 || index >= (len(source)+chunk46-1)/chunk46 {
+		return "", errors.New("Fragmento inválido")
+	}
+	return source[index*chunk46 : min(len(source), (index+1)*chunk46)], nil
 }

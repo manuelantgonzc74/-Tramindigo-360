@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"golang.org/x/sys/windows"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
@@ -80,4 +81,47 @@ func TestWindowsWizard(t *testing.T) {
 		time.Sleep(150 * time.Millisecond)
 	}
 	t.Fatal("No visible installer window")
+}
+
+// Verifica el ejecutable real con WebView2 en perfiles temporales. El indicador solo
+// aparece al retirar la bienvenida y pintar dos fotogramas con el editor disponible.
+func TestWindowsEditor46(t *testing.T) {
+	if os.Getenv("TRAM_TEST_SETUP") == "" {
+		t.Skip("Después de empaquetar")
+	}
+	exe, err := filepath.Abs("Tramindigo.exe")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, flag := range []string{"", "--modo-compatible"} {
+		t.Run("inicio"+flag, func(t *testing.T) {
+			cmd := exec.Command(exe)
+			if flag != "" {
+				cmd.Args = append(cmd.Args, flag)
+			}
+			cmd.Env = append(os.Environ(), "LOCALAPPDATA="+t.TempDir())
+			if err := cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+			defer func() { cmd.Process.Kill(); cmd.Wait() }()
+			found := false
+			prop, _ := windows.UTF16PtrFromString("TramindigoPainted46")
+			cb := windows.NewCallback(func(hwnd, lp uintptr) uintptr {
+				var pid uint32
+				screenCall("GetWindowThreadProcessId", hwnd, uintptr(unsafe.Pointer(&pid)))
+				if int(pid) == cmd.Process.Pid && screenCall("IsWindowVisible", hwnd) != 0 && screenCall("GetPropW", hwnd, uintptr(unsafe.Pointer(prop))) != 0 {
+					found = true
+					return 0
+				}
+				return 1
+			})
+			for i := 0; i < 240 && !found; i++ {
+				time.Sleep(250 * time.Millisecond)
+				screenCall("EnumWindows", cb, 0)
+			}
+			if !found {
+				t.Fatal("WebView2 no confirmó la presentación del manuscrito")
+			}
+		})
+	}
 }

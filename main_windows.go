@@ -52,7 +52,12 @@ func main() {
 		return
 	}
 	sessionStart()
-	if len(os.Args) == 2 {
+	profile := "WebView2"
+	if len(os.Args) == 2 && os.Args[1] == "--modo-compatible" {
+		// Perfil gráfico alternativo. Conserva la misma carpeta de proyectos.
+		profile = "WebView2-Compatible"
+		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-gpu")
+	} else if len(os.Args) == 2 {
 		openingPath = os.Args[1]
 	}
 	token := make([]byte, 32)
@@ -60,7 +65,12 @@ func main() {
 		return
 	}
 	key := hex.EncodeToString(token)
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", "WebView2"), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.6.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	page, payload46, err := startupPage46(strings.ReplaceAll(html, "PLUMA_TOKEN", key), key)
+	if err != nil {
+		alert(err.Error())
+		return
+	}
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", profile), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.6.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -75,6 +85,17 @@ func main() {
 			return nil, errors.New("Acceso denegado")
 		}
 		switch action {
+		case "startupChunk46":
+			var i int
+			if json.Unmarshal(payload, &i) != nil {
+				return nil, errors.New("Índice inválido")
+			}
+			return readChunk46(payload46, i)
+		case "painted46":
+			if ready {
+				screenCall("SetPropW", uintptr(w.Window()), ptr("TramindigoPainted46"), 1)
+			}
+			return true, nil
 		case "pending4":
 			name := filepath.Join(root, "Abrir4")
 			if content, err := os.ReadFile(name); err == nil && os.Remove(name) == nil && docPath(string(content)) {
@@ -160,11 +181,6 @@ func main() {
 	})
 	dll.NewProc("SetWindowSubclass").Call(uintptr(w.Window()), hook, 1, 0)
 	maximizeOnStart(uintptr(w.Window()))
-	page, err := webviewPage(strings.ReplaceAll(html, "PLUMA_TOKEN", key))
-	if err != nil {
-		alert(err.Error())
-		return
-	}
 	w.SetHtml(page)
 	w.Run()
 }

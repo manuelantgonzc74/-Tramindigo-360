@@ -67,7 +67,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
           $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.6.0.exe"
-          go test -buildvcs=false -count=1 -run TestWindowsWizard .
+          go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
           if ($LASTEXITCODE) { exit 1 }
       - name: Captura de bienvenida de Windows
         if: runner.os == 'Windows'
