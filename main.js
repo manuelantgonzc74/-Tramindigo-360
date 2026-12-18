@@ -2532,13 +2532,45 @@ async function autoCheck(){
   document.body.append(notice)
  }catch{}
 }
+// El navegador del sistema abre una dirección fija. Sin permisos para
+// navegar desde la vista del manuscrito ni para abrir URL arbitrarias.
+function releaseLink471(){
+ const link=document.createElement('button')
+ link.type='button'
+ link.id='openReleases471'
+ link.setAttribute('role','link')
+ link.textContent=tr('Abrir descargas en GitHub')
+ const url=document.createElement('input')
+ url.readOnly=true
+ url.setAttribute('aria-label','URL de GitHub')
+ url.value='https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest'
+ const address=document.createElement('span')
+ address.textContent=url.value
+ link.append(address)
+ url.hidden=true
+ url.onfocus=()=>url.select()
+ const error=document.createElement('span')
+ error.setAttribute('role','status')
+ link.onclick=async()=>{
+  link.disabled=true;error.textContent=''
+  try{
+   if(!await request('openReleases471'))throw Error()
+  }catch{
+   error.textContent=tr('Copia esta dirección en tu navegador.')
+   url.hidden=false
+   if(url.isConnected)url.focus()
+  }finally{link.disabled=false}
+ }
+ d.querySelector('form').append(link,url,error)
+}
 function checkUpdates(known){
  if(desktop4){
-  modal('Buscar actualizaciones','<p>Tramíndigo '+version+' · Canal estable</p><p>Consulta GitHub sin enviar el manuscrito. GitHub recibirá tu dirección IP. La instalación es manual.</p><button type="button" id="stable4">Comprobar ahora</button><p role="status" id="release4"></p><label>Descargas oficiales<input readonly value="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest"></label>')
+  modal('Buscar actualizaciones','<p>Tramíndigo '+version+' · Canal estable</p><p>Consulta GitHub sin enviar el manuscrito. GitHub recibirá tu dirección IP. La instalación es manual.</p><button type="button" id="stable4">Comprobar ahora</button><p role="status" id="release4"></p>')
+  releaseLink471()
   const button=$('#stable4'),out=$('#release4')
   button.onclick=async()=>{
    button.disabled=true;out.textContent='Consultando…'
-   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Abre el enlace en tu navegador.':'Tienes la última versión estable de la serie 4.'}
+   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Pulsa «Abrir descargas en GitHub».':'Tienes la última versión estable de la serie 4.'}
    catch{out.textContent='No se pudo consultar GitHub. Vuelve a intentarlo más tarde.'}
    finally{button.disabled=false}
   }
@@ -2546,6 +2578,7 @@ function checkUpdates(known){
  }
  notice?.remove()
  modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="install381" class="primary">Descargar e instalar</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
+ releaseLink471()
  const out=$('#answer37'),check=$('#check37'),get=$('#download373'),folder=$('#folder373'),auto=$('#auto373')
  const install=$('#install381')
  let windows=false

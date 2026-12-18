@@ -2,6 +2,8 @@
 
 En el manuscrito, abre **Vista → Numerar hojas del manuscrito**. Verás un número en el margen derecho de cada hoja y se destacará la que contiene el cursor. Para desactivar la opción, elige **Vista → Ocultar números de hoja**.
 
+En **Ayuda → Buscar actualizaciones**, pulsa **Abrir descargas en GitHub** para consultar la última versión estable en tu navegador. Si no se abre, copia la dirección que aparece en el panel.
+
 - La numeración continúa entre capítulos. Cada capítulo empieza en una hoja nueva. La opción se guarda en la novela.
 - El editor ajusta las hojas según el espacio disponible, la tipografía y el interlineado. En sistemas con un motor web antiguo se mantienen las marcas en el margen con desplazamiento continuo.
 - **Vista → Guía de páginas** sigue disponible como estimación por palabras. Puedes usar las dos opciones juntas o por separado.

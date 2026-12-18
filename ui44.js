@@ -309,6 +309,8 @@ Omitir similares|Skip similar|Ignorer les cas similaires|Ignorar semelhantes
 Todo|All|Tout|Tudo
 Numerar hojas del manuscrito|Number manuscript pages|Numéroter les pages du manuscrit|Numerar páginas do manuscrito
 Ocultar números de hoja|Hide page numbers|Masquer les numéros de page|Ocultar números de página
+Abrir descargas en GitHub|Open downloads on GitHub|Voir les téléchargements sur GitHub|Abrir downloads no GitHub
+Copia esta dirección en tu navegador.|Copy this address into your browser.|Copiez cette adresse dans votre navigateur.|Copie este endereço no navegador.
 Insertar|Insert|Insérer|Inserir
 Título del capítulo|Chapter title|Titre du chapitre|Título do capítulo
 Empieza a escribir…|Start writing…|Commencez à écrire…|Comece a escrever…

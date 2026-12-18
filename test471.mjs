@@ -27,7 +27,13 @@ try{
  const errors=[]
  p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
  p.on('dialog',async d=>{if(d.type()==='confirm')return d.accept();console.log(d.message());errors.push(d.message());await d.dismiss()})
- let resume;const gate=new Promise(r=>resume=r);await p.exposeFunction('plumaAPI',(_,a,v)=>a==='load'?gate.then(()=>call(a,v)):a==='docPick'?call('docSelect',{path:file}):['ready','titleTheme'].includes(a)?true:call(a,v))
+ let opens=0
+ async function openReleases(payload){
+  assert.deepEqual(payload,{})
+  if(++opens===1)throw Error('Sin navegador')
+  return true
+ }
+ let resume;const gate=new Promise(r=>resume=r);await p.exposeFunction('plumaAPI',(_,a,v)=>a==='openReleases471'?openReleases(v):a==='stableInfo'?Promise.reject(Error('Sin conexión')):a==='load'?gate.then(()=>call(a,v)):a==='docPick'?call('docSelect',{path:file}):['ready','titleTheme'].includes(a)?true:call(a,v))
  await p.route('http://localhost:3000/',r=>r.fulfill({path:'editor.html',contentType:'text/html'}))
  const c={title:'La llegada',body:'<p>Llegaba siempre con la última luz del día. Desde la cubierta, Alba buscaba el faro entre las islas.</p><p>Durante el invierno, el puerto se quedaba en silencio. Solo el viento se atrevía a cruzar la plaza.</p>',note:''}
  const lib={welcome:false,tips:false,auto373:false,id:0,books:[{index:0,title:'Las islas del Alba',goal:50000,lists:[[c,{...c,title:'La promesa',body:'<p>Una antigua promesa.</p>'}],[],['Alba','Mateo','Elena','Clara','Inés'].map(title=>({title,body:'',note:''})),[],[]],map37:{nodes:[{id:'x',text:'Puerto',x:20,y:30}],edges:[]},snap4:[{name:'Antes',chapters:[c]}]}]}
@@ -87,7 +93,7 @@ try{
  await p.waitForSelector('.sheet471')
  await p.locator('#text').evaluate(e=>{e.focus();getSelection().collapse(e.firstChild.firstChild,1)})
  await shot('hojas')
- await p.locator('#text').evaluate(e=>{getSelection().collapse(e.children[12].firstChild,2);e.closest('.scroll').scrollTop=e.offsetTop+754})
+ await p.locator('#text').evaluate(e=>{getSelection().collapse(e.children[12].firstChild,2);e.closest('.scroll').scrollTop=e.offsetTop+785})
  await shot('salto')
  await p.waitForSelector('.writing471[data-folio="2"]')
  const before=await p.evaluate(()=>getSelection().getRangeAt(0).getBoundingClientRect().top)
@@ -141,6 +147,17 @@ try{
  await toggle()
  assert.deepEqual(await pages(),[])
  assert.ok(await p.isVisible('#guide47'))
+ await menu('Ayuda','updates37')
+ await shot('descargas')
+ await p.click('#stable4')
+ await p.waitForSelector('#release4:has-text("No se pudo consultar")')
+ await p.click('#openReleases471 span')
+ await p.waitForSelector('dialog span:has-text("Copia esta dirección")')
+ assert.equal(await p.inputValue('#openReleases471 + input'),'https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest')
+ await p.click('#openReleases471 span')
+ await p.waitForSelector('#openReleases471:enabled')
+ assert.equal(opens,2)
+ assert.equal(p.url(),'http://localhost:3000/')
  assert.deepEqual(errors,[])
  console.log('Numeración, selección, deshacer, cambios de formato y reapertura verificados.')
 }finally{core.kill();await browser.close()}

@@ -2924,3 +2924,8 @@ article.numbered471{position:relative}
 @supports not ((column-wrap:wrap) and (column-height:960px)){
  .sheet471:last-child{height:auto;bottom:0}
 }
+dialog #openReleases471{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;justify-content:flex-start;white-space:normal}
+dialog #openReleases471+input{min-width:0;width:100%;font-size:13px;user-select:text}
+dialog #openReleases471{display:block;text-align:left;max-width:100%;min-width:0}
+#openReleases471 span{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:6px;font-size:12px;font-weight:400}
+dialog #openReleases471+input[hidden]{display:none}

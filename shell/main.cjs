@@ -90,6 +90,10 @@ async function start(){
  case 'titleTheme':require('electron').nativeTheme.themeSource=p.dark?'dark':'light';win.setBackgroundColor(p.dark?'#242435':'#ffffff');return true
  case 'updateFolder':return shell.openPath(path.join(library,'Actualizaciones'))
  case 'folder':return shell.openPath(library)
+ // Destino fijo. Nunca pasar a openExternal la entrada del editor o de GitHub.
+ case 'openReleases471':
+  await shell.openExternal('https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest')
+  return true
  case 'manual':return openManual()
  case 'fullscreen':win.setFullScreen(!!p.on);return true
  case 'ready':ready=true;return true

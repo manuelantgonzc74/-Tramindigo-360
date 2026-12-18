@@ -117,6 +117,13 @@ func main() {
 			return microphone(action)
 		case "repair":
 			return true, repairLibrary()
+		case "openReleases471":
+			// El editor no proporciona rutas, argumentos ni una URL que se pueda cambiar.
+			link, err := windows.UTF16PtrFromString("https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest")
+			if err != nil {
+				return nil, err
+			}
+			return true, windows.ShellExecute(windows.Handle(uintptr(w.Window())), nil, link, nil, nil, 1)
 		case "manual":
 			exe, err := os.Executable()
 			if err != nil {
