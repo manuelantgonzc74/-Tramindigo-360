@@ -1,3 +1,16 @@
+**[Manual de Tramíndigo 4.6.0](Manual-Tramindigo-4.6.0.pdf)**
+
+## Tramíndigo 4.6.0 · Taller de autor
+
+Abre **Herramientas → Taller de autor** para explorar cinco herramientas de escritura y documentación.
+
+- Importa bibliografía de Zotero mediante CSL JSON, inserta citas estáticas y exporta una lista de referencias.
+- Explora hasta cinco generaciones en el árbol familiar y vincula personajes sin crear ciclos de ascendencia.
+- Crea un guion por capítulo con vista previa y exportación Fountain y FDX. Se admite un subconjunto de estos formatos. Revisa el resultado antes de entregar.
+- Revisa un borrador de voz dictado con tu sistema antes de insertarlo. La lectura requiere una voz local disponible. El dictado del sistema puede usar Internet.
+- Comprueba si el archivo .tramindigo abierto cambió en disco. La transferencia entre dispositivos depende de tu proveedor de sincronización. Evita editar en paralelo.
+- El asistente de Windows incorpora el logo y una nueva bienvenida. El manual incluye las cinco herramientas.
+
 **[Manual de Tramíndigo 4.5.0](Manual-Tramindigo-4.5.0.pdf)**
 
 ## Tramíndigo 4.5.0 · Mesa de trabajo y archivo del mundo

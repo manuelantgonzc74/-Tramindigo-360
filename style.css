@@ -2852,3 +2852,37 @@ dialog:has(#desk45) form{display:block}
 @keyframes enter45{from{transform:translateY(9px) scale(.93);opacity:.55}}
 @keyframes load45{to{transform:translateX(123%)}}
 @media(prefers-reduced-motion:reduce){#splash45 img,#splash45 div:after{animation:none}}
+/* Taller de autor. Las columnas se apilan al reducir la ventana. */
+dialog:has(#lab46){width:min(960px,95vw);max-width:95vw;max-height:92vh;overflow:auto}
+dialog:has(#lab46) form{display:block}
+#lab46{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+#lab46 :is(h3,p){margin:12px 0}
+#lab46 h3{font:600 23px Georgia,serif}
+#lab46 .row46{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+#lab46>.row46{padding-bottom:12px;border-bottom:1px solid var(--edge)}
+#lab46 button{border:1px solid var(--edge);min-height:36px;height:auto;white-space:normal;max-width:100%}
+#lab46 :is(input,select,textarea){max-width:100%;min-width:0;padding:9px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:8px;box-sizing:border-box}
+#lab46 :is(textarea,#find46){width:100%}
+#lab46 textarea{resize:vertical;min-height:180px}
+#lab46 .card46{padding:15px;border:1px solid var(--edge);border-left:4px solid var(--accent);border-radius:10px;margin-top:10px}
+#hint46,#lab46 small{color:var(--accent)}
+#branches46{text-align:center;margin:14px auto}
+.branch46 small{display:block;margin:6px 0}
+.branch46+.branch46:before{content:"";display:block;margin:4px auto;height:15px;border-left:2px solid var(--accent);width:0}
+#lab46 .cols46{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+#screen46,#preview46{font:15px/1.5 monospace;height:clamp(220px,38vh,480px);overflow:auto}
+#preview46{background:var(--bg);padding:16px;border-radius:10px}
+#preview46 div{min-height:1.5em}
+.s46SceneHeading{font-weight:bold;text-transform:uppercase}
+.s46Character,.s46Parenthetical{text-align:center}
+.s46Dialogue{margin:0 15%}
+.s46Transition{text-align:right}
+#lab46 .card46 strong{display:block;font:600 17px/1.5 "DM Sans Variable",sans-serif;padding:0;color:var(--ink);height:auto;white-space:normal;overflow-wrap:anywhere}
+#lab46 .card46 button,#lab46 .branch46 button{display:inline-flex;vertical-align:middle;margin:4px 2px;align-items:center}
+#lab46 .branch46 button:not(.primary){background:var(--soft);color:var(--accent)}
+#lab46 .branch46 button[title]{background:transparent;border:0;color:var(--muted)}
+#lab46 .branch46 button:hover{background:var(--accent);color:var(--paper)}
+#lab46 .branch46 span{display:inline-flex;align-items:center;max-width:100%;vertical-align:middle}
+#lab46 .branch46 span button:first-child{min-width:0;overflow-wrap:anywhere}
+#lab46 label{display:grid;gap:6px}
+#lab46 #center46{width:100%}

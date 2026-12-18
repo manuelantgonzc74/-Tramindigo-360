@@ -51,6 +51,7 @@ func recentFiles(add string) []string {
 	}
 	return result
 }
+
 // writeDoc usa la huella del último archivo leído o guardado para detectar
 // cambios externos. Una huella vacía exige crear un archivo nuevo.
 func writeDoc(target documentState, lib json.RawMessage) (any, error) {
@@ -133,6 +134,16 @@ func documentAction(action string, payload json.RawMessage) (any, error) {
 		}
 		openingPath = p.Path
 		return true, nil
+	// Solo inspecciona el archivo activo. El editor no puede indicar rutas arbitrarias.
+	case "docCheck46":
+		raw, err := readDoc(activeDoc.path)
+		if err != nil {
+			return "unavailable", nil
+		}
+		if checksum(raw) != activeDoc.hash {
+			return "changed", nil
+		}
+		return "same", nil
 	case "docRecent":
 		return recentFiles(""), nil
 	case "docSelect":

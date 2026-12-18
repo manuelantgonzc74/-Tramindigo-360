@@ -66,9 +66,23 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.5.0.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.6.0.exe"
           go test -buildvcs=false -count=1 -run TestWindowsWizard .
           if ($LASTEXITCODE) { exit 1 }
+      - name: Captura de bienvenida de Windows
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        working-directory: src
+        shell: pwsh
+        run: |
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.6.0.exe"
+          ./ci/installer46.ps1
+      - uses: actions/upload-artifact@v6
+        if: runner.os == 'Windows'
+        with:
+          name: captura-asistente
+          path: src/instalador46.png
+          if-no-files-found: warn
       - name: Probar editor y sonidos
         if: runner.os == 'Linux'
         working-directory: src
@@ -92,6 +106,7 @@ jobs:
           CORE4=/tmp/tram-core node test410.mjs
           CORE4=/tmp/tram-core node test44.mjs
           CORE4=/tmp/tram-core node test45.mjs
+          CORE4=/tmp/tram-core node test46.mjs
           node testLoad4.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
@@ -116,8 +131,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft450:
-    if: github.ref == 'refs/heads/estable/4.5.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft460:
+    if: github.ref == 'refs/heads/estable/4.6.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -136,10 +151,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-4.5.0.pdf Licencia-Tramindigo-4.5.0.txt packages/
+          cp Manual-Tramindigo-4.6.0.pdf Licencia-Tramindigo-4.6.0.txt packages/
           cd packages
-          files=(Tramindigo-4.5.0-Windows.zip Tramindigo-4.5.0-macOS-{arm64,x64}.zip Tramindigo-4.5.0-Linux-x86_64.flatpak Manual-Tramindigo-4.5.0.pdf Licencia-Tramindigo-4.5.0.txt)
+          files=(Tramindigo-4.6.0-Windows.zip Tramindigo-4.6.0-macOS-{arm64,x64}.zip Tramindigo-4.6.0-Linux-x86_64.flatpak Manual-Tramindigo-4.6.0.pdf Licencia-Tramindigo-4.6.0.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.5.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.5.0 · Mesa de trabajo y archivo del mundo' -F ../Notas450.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.5.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v4.6.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.6.0 · Taller de autor' -F ../Notas460.md "${files[@]}" SHA256SUMS.txt
+          gh release view v4.6.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
