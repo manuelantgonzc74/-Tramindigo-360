@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025,macos-15,ubuntu-24.04]
+        os: [macos-15,windows-2025]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -22,12 +22,16 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - run: npm ci
       - if: runner.os == 'Windows'
         run: |
           node compilar.mjs
           foreach($mode in @('Claro','Oscuro')){
             $env:MODE=$mode
+            $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "prueba-$mode"
             node ci/screens471.mjs
             ./ci/window471.ps1
           }
@@ -58,3 +62,27 @@ jobs:
           name: capturas-${{ runner.os }}
           path: shots/*.png
           retention-days: 7
+  gallery:
+    if: always()
+    needs: capture
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: capturas-*
+          merge-multiple: true
+          path: galeria471
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: 50407656739
+          github-token: ${{ github.token }}
+          name: capturas-Linux
+          path: galeria471
+      - run: |
+          git add galeria471/*.png
+          git -c user.name="Tramindigo QA" -c user.email="manuelantgonzc74@users.noreply.github.com" commit -m "Capturas de escritorio con novela ficticia"
+          git push origin HEAD:qa/capturas-471
