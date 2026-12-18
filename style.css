@@ -2886,3 +2886,22 @@ dialog:has(#lab46) form{display:block}
 #lab46 .branch46 span button:first-child{min-width:0;overflow-wrap:anywhere}
 #lab46 label{display:grid;gap:6px}
 #lab46 #center46{width:100%}
+/* Maquetación digital y guía de extensión */
+#print38 [hidden],#guide47[hidden],#ebook47 [hidden]{display:none!important}
+#guide47{white-space:nowrap;color:var(--accent);font-weight:600}
+dialog:has(#ebook47){width:min(1100px,96vw);max-width:96vw;max-height:95vh;overflow:auto}
+#ebook47{display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px}
+#ebook47 label{display:block;font-size:13px;margin:6px 0}
+#ebook47 :is(select,input:not([type=checkbox]),textarea){width:100%;display:block;margin-top:3px}
+#ebook47 input[type=checkbox]{width:auto}
+.actions47{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;align-items:center}
+#digital47{background:white;color:#272336;padding:28px 8%;height:48vh;overflow:auto;margin:auto;border-radius:6px;overflow-wrap:anywhere;max-width:100%}
+#source47 textarea{height:135px}
+#kdp47{font-size:12px;line-height:1.3}
+@media(max-width:800px){#ebook47{grid-template-columns:minmax(0,1fr)}footer:has(#guide47:not([hidden])) #words{display:none}}
+#digital47.phone47{width:340px;padding:20px}
+.pre47{padding:9px 0}
+.pre47 summary{cursor:pointer;font-weight:bold}
+.pre47 textarea{display:block;width:100%;min-height:70px}
+#ebook47:has(#cb47) #digital47{height:clamp(140px,calc(86vh - 510px),42vh)}
+@media(min-width:801px){#ebook47 .options47{max-height:70vh;overflow:auto;padding-right:10px}}

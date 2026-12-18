@@ -1,3 +1,14 @@
+**[Manual de Tramíndigo 4.7.0](Manual-Tramindigo-4.7.0.pdf)**
+
+## Tramíndigo 4.7.0 · Edición para papel y Kindle
+
+- **Vista → Guía de páginas** muestra una estimación opcional por capítulo y novela, ajustable entre 200 y 400 palabras por página.
+- **Archivo → Compilar libro impreso** conserva la alineación de los párrafos, incluida la justificación. Incorpora seis fuentes libres, carga de TTF, interlineados, encabezados alternos, adornos, separadores y formatos de tapa blanda y dura. Guarda el diseño por novela.
+- **Archivo → Editar eBook · Kindle** permite modificar los metadatos, el diseño y una copia en texto plano de cada capítulo sin tocar el original. Genera EPUB adaptable para revisar en Kindle Previewer y subir a KDP.
+- **Copyright y dedicatoria** se comparten entre ambas ediciones. **Novela → Notas al pie** añade referencias vinculadas al texto, al pie en PDF y con enlaces de retorno en EPUB.
+
+La guía es aproximada. Para imprimir, revisa el PDF y las especificaciones de KDP. Los avisos corresponden a interiores sin sangrado en negro sobre blanco. Las fuentes del sistema dependen de su disponibilidad y permisos de incrustación.
+
 **[Manual de Tramíndigo 4.6.0](Manual-Tramindigo-4.6.0.pdf)**
 
 ## Tramíndigo 4.6.0 · Taller de autor

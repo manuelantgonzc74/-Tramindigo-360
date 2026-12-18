@@ -1,3 +1,6 @@
+import {foot47} from './notes47'
+import {guide47,bundled47,getFont47} from './design47'
+import {ebook47} from './ebook47'
 import {lab, validLab} from "./lab46"
 import {desk,validDesk} from "./desk45"
 import {languages,setUI,tr,localize} from './ui44'
@@ -42,6 +45,7 @@ const fonts = [
   "Courier New",
   "Consolas",
   "DM Sans Variable",
+  ...bundled47,
 ];
 const font = () => (fonts.includes(b.font) ? b.font : "Lora");
 const fontStyle = () =>
@@ -243,6 +247,7 @@ function stats() {
       return cached.n;
     }),
     sum = words.reduce((a, v) => a + v, 0);
+  if(!page)guide47(b,words);
   $("#progress").textContent =
     novelProgress(sum).toLocaleString("es-ES") +
     " / " +
@@ -354,7 +359,7 @@ ${
   !page
     ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr><button type="button" data-a="symbols" title="Insertar símbolo" aria-label="Insertar símbolo">Ω</button>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
 <div class="manuscriptPane"><div class="scroll"><article><section><small>${tr("CAPÍTULO")} ${numberAt(chap(),b.index)}</small><button id="chapterGoal" data-a="goalChapter">${ic("Target")}<span></span><progress hidden aria-label="Progreso del capítulo"></progress></button>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
-<footer><button data-a="diary" id="today"></button><span id="words"></span><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
+<footer><button data-a="diary" id="today"></button><span id="words"></span><button type="button" id="guide47" data-a="guide47" hidden></button><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
           (v, i) =>
@@ -378,6 +383,7 @@ ${
   showRefs();
   if (!page) {
     $("#text").style.fontSize = (db.zoom || 100) * 0.19 + "px";
+    if(bundled47.includes(font()))getFont47(font(),request).catch(()=>console.warn("Fuente no disponible"));
     $("#text").oninput = (e) => {
       let before = counts.get(x)?.n || 0;
       x.body = e.target.innerHTML;
@@ -423,6 +429,7 @@ ${
     $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
     $("#fontChoice").onchange = (e) => {
       b.font = e.target.value;
+    if(bundled47.includes(font()))getFont47(font(),request).catch(()=>console.warn("Fuente no disponible"));
       $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
       save();
     };
@@ -496,7 +503,9 @@ document.onclick = async (e) => {
   if(file4&&["restore37",'history','settings37','restore','import'].includes(a))return alert('Vuelve a la biblioteca desde Archivo para usar esta función. Para revisar el documento usa Novela > Versiones y tareas.')
   if(file4&&(a==="create"||a==="v3wizard")){await files4("home");if(file4)return}
   if(a.startsWith('studio4-'))return workspace4()[a.slice(8)]()
-  if(a==="print38")return compileBook({b,modal,esc,chapterText})
+  if(a==="print38")return compileBook({b,modal,esc,chapterText,clean,request,schedule})
+  if(a==="ebook47")return ebook47({b,modal,esc,chapterText,clean,schedule})
+  if(a==="guide47")return modal("Guía de páginas",`<label>Palabras por página<select id="density47"><option value="0">Desactivada</option>${[200,250,275,300,350,400].map(n=>'<option '+(n===b.density47?'selected':'')+'>'+n+'</option>').join('')}</select></label><p>La barra inferior estima las páginas del capítulo y el total de la novela. Cada capítulo con texto comienza en página nueva. Consulta la cantidad maquetada en Compilar libro impreso.</p>`,()=>{b.density47=Number(d.querySelector('#density47').value)})
   if(a==='reset38'){
     if(confirm('¿Restablecer la posición de los menús, accesos, cinta y formato?')){
       delete db.toolbar38;render();schedule()
@@ -568,6 +577,7 @@ document.onclick = async (e) => {
     return;
   }
   if (a === "diary") return diary();
+  if(a==="foot47")return foot47({b,editor:$("#text"),range:selected37(),modal,d,esc,schedule})
   if(a==="symbols")return symbols($("#text"),selected37(),modal,d)
   if(a==="selectChapter")return selectChapter($("#text"))
   if (a === "find") return find();
@@ -1239,6 +1249,7 @@ function menuBar() {
       ["rename", "Renombrar novela", "Pencil"],
       ["export", "Exportar", "Download"],
       ["print38","Compilar libro impreso","BookOpen"],
+      ["ebook47","Editar eBook · Kindle","BookOpen"],
       ["backup", "Copia de la biblioteca", "Archive"],
       ["import", "Importar novelas", "Upload"],
       ["restore37","Restaurar biblioteca completa","Undo2"],
@@ -1249,6 +1260,7 @@ function menuBar() {
       ["folder", "Abrir carpeta", "Book"],
     ]) +
     group("Novela", [
+      ["foot47","Notas al pie","BookOpen"],
       ["goalChapter","Objetivo del capítulo…","Target"],
       ["number401","Cambiar número del capítulo…","Pencil"],
       ["studio4-series","Sagas literarias","BookOpen"],
@@ -1271,6 +1283,7 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      ["guide47","Guía de páginas","BookOpen"],
       ["reset38","Restablecer barras superiores","Undo2"],
       ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
       ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
@@ -2032,7 +2045,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.6.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.7.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2404,6 +2417,8 @@ function validCollection(data){
  (!n.protected41||Array.isArray(n.protected41)&&n.protected41.every(x=>typeof x==='string'))&&typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
  !!n.lists[0][n.index]&&
+ n.lists[0].every(c=>c.digital47==null||typeof c.digital47.title==='string'&&typeof c.digital47.text==='string')&&
+ (n.foot47==null||typeof n.foot47==='object'&&!Array.isArray(n.foot47)&&Object.entries(n.foot47).every(([id,text])=>/^\d{1,8}$/.test(id)&&typeof text==='string'&&text.length<=280))&&
  (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
 }
 async function replaceLibrary(v){

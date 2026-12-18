@@ -1,3 +1,5 @@
+import {link47} from './notes47'
+import {settings47,fill47,digitalBody47,css47} from './ebook47'
 // Exporta el manuscrito a formatos de lectura y edición. Recibe la función de limpieza del editor
 // antes de recorrer el HTML.
 // La generación de las páginas del PDF impreso se encuentra en print38.js.
@@ -15,16 +17,18 @@ export function download(name,data,type='text/plain;charset=utf-8'){
 }
 // Las páginas preliminares y finales rodean los capítulos solo durante la
 // exportación. La numeración se obtiene de heading, igual que en el editor.
-export function publish(book,kind,clean,font){
+export function publish(book,kind,clean,font,digital=false){
+ const s=digital?settings47(book):null,lang=s?.lang||'es'
  const files={}
  const add=(path,content)=>files[path]=strToU8(content)
  const m=book.edition4||{},extra=extras4(book)
  const leaf=({title,text})=>({title,body:'<p>'+xml(text).replaceAll('\n','<br>')+'</p>'})
- const items=[...extra.front.map(leaf),...book.lists[0].map((c,i)=>({...c,title:heading(book,c,i)})),...extra.back.map(leaf)].map(c=>{
+ const items=[...extra.front.map(leaf),...book.lists[0].map((c,i)=>({...c,title:digital&&c.digital47?c.digital47.title:heading(book,c,i)})),...extra.back.map(leaf)].map(c=>{
   const root=document.createElement('div')
-  root.innerHTML=clean(c.body)
+  if(digital)fill47(root,c.digital47,c.body,clean)
+  else {root.innerHTML=clean(c.body)
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
-  let node;while((node=walk.nextNode()))node.data=clearMarks(node.data)
+  let node;while((node=walk.nextNode()))node.data=clearMarks(node.data)}
   if(c.notes4){
    const notes=document.createElement('p')
    notes.textContent='Notas · '+c.notes4
@@ -32,26 +36,28 @@ export function publish(book,kind,clean,font){
   }
   return {title:xml(c.title),root,indent:indents(c)}
  })
- const title=xml(book.title),author=xml(book.author||'Anónimo')
+ const title=xml(s?.title.trim()||book.title),author=xml(s?.author.trim()||book.author||'Anónimo')
  let type
  if(kind==='epub'){
  type='application/epub+zip'
  files.mimetype=[strToU8(type),{level:0}]
  add('META-INF/container.xml','<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
- const html=(name,content)=>'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="es" lang="es"><head><title>'+name+'</title></head><body>'+content+'</body></html>'
+ const html=(name,content)=>'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="'+lang+'" lang="'+lang+'"><head><title>'+name+'</title>'+(digital?'<style type="text/css">'+xml(css47(s))+'</style>':'')+'</head><body>'+content+'</body></html>'
  const cover=typeof m.cover==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(m.cover)
  if(cover)files['cover.jpg']=Uint8Array.from(atob(m.cover.split(',')[1]),c=>c.charCodeAt(0))
  const metadata=(m.publisher?'<dc:publisher>'+xml(m.publisher)+'</dc:publisher>':'')+(m.rights?'<dc:rights>'+xml(m.rights)+'</dc:rights>':'')+(m.isbn?'<dc:identifier>urn:isbn:'+xml(m.isbn)+'</dc:identifier>':'')
  const uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
  const all=f=>items.map((c,i)=>f(c,i+1)).join('')
- add('book.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="es"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">tramindigo-'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:creator>'+author+'</dc:creator><dc:language>es</dc:language>'+metadata+'<meta property="dcterms:modified">'+new Date().toISOString().split('.')[0]+'Z</meta></metadata><manifest>'+(cover?'<item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>':'')+'<item id="toc" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'+all((c,i)=>'<item id="c'+i+'" href="c'+i+'.xhtml" media-type="application/xhtml+xml"/>')+'</manifest><spine><itemref idref="toc"/>'+all((c,i)=>'<itemref idref="c'+i+'"/>')+'</spine></package>')
+ add('book.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="'+lang+'"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">tramindigo-'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:creator>'+author+'</dc:creator><dc:language>'+lang+'</dc:language>'+metadata+'<meta property="dcterms:modified">'+new Date().toISOString().split('.')[0]+'Z</meta></metadata><manifest>'+(cover?'<item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>':'')+'<item id="toc" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'+all((c,i)=>'<item id="c'+i+'" href="c'+i+'.xhtml" media-type="application/xhtml+xml"/>')+'</manifest><spine><itemref idref="toc"/>'+all((c,i)=>'<itemref idref="c'+i+'"/>')+'</spine></package>')
  add('nav.xhtml',html(title,'<h1>'+title+'</h1><p>'+author+'</p><nav epub:type="toc"><h2>Índice</h2><ol>'+all((c,i)=>'<li><a href="c'+i+'.xhtml">'+c.title+'</a></li>')+'</ol></nav>'))
  items.forEach(({root,title,indent:[l,f,r]},i)=>{
- if(l+f+r)root.style.cssText=`margin-left:${l}cm;margin-right:${r}cm;text-indent:${f}cm`
+ if(!digital&&(l+f+r))root.style.cssText=`margin-left:${l}cm;margin-right:${r}cm;text-indent:${f}cm`
  root.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(a.name!=='style')el.removeAttribute(a.name)})
  root.querySelectorAll('strike').forEach(el=>{const s=document.createElement('s');s.append(...el.childNodes);el.replaceWith(s)})
+ if(digital)digitalBody47(root,s)
+ link47(root,book.foot47)
  const body=new XMLSerializer().serializeToString(root)
- add('c'+(i+1)+'.xhtml',html(title,'<h1>'+title+'</h1>'+body))
+ add('c'+(i+1)+'.xhtml',html(title,'<h1>'+title+'</h1>'+(s?.mark?'<p class="orn47">'+xml(s.mark)+'</p>':'')+body))
  })
  }else{
  type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -84,5 +90,5 @@ export function publish(book,kind,clean,font){
  }
  add('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+doc+'</w:body></w:document>')
  }
- download(book.title+'.'+kind,zipSync(files,{level:6}),type)
+ download(book.title+(digital?' - Kindle':'')+'.'+kind,zipSync(files,{level:6}),type)
 }

@@ -76,6 +76,9 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	if action == "typeface47" {
+		return typeface47(payload)
+	}
 	if action == "motor42" {
 		return motor42(payload)
 	}
