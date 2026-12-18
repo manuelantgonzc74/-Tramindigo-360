@@ -1,160 +1,37 @@
-# Compilación manual por plataforma. El borrador depende del éxito de la matriz y se limita al
-# repositorio y rama indicados.
-# La verificación de los archivos subidos se realiza antes de publicar la versión.
-name: Tramíndigo
-on:
-  workflow_dispatch:
+# Arranque de la versión publicada en un perfil desechable, sin abrir novelas reales.
+name: Comprobar inicio 4.5.0
+on: workflow_dispatch
 permissions:
   contents: read
-concurrency:
-  group: tramindigo-dev4
-  cancel-in-progress: false
-env:
-  TAG: ${{ github.event.release.tag_name || github.ref_name }}
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+  primera-apertura:
+    runs-on: windows-2025
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-          path: automation
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-          path: src
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: src/go.mod
-          cache: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Preparar editor y probar el núcleo
-        working-directory: src
-        shell: bash
-        run: |
-          mkdir out
-          npm ci
-          npm run build
-          go test -buildvcs=false ./...
-          go vet ./...
-          node history41.mjs
-          node queue42.mjs
-      - name: Probar la instalación real y la concordancia en español
-        working-directory: src
-        env:
-          LT42_TEST: ${{ runner.temp }}/motor42
-        run: go test -count=1 -timeout=10m -run TestReal42 -v .
-      - name: Compilar instalador Windows
-        if: runner.os == 'Windows'
-        working-directory: src
+      - name: Instalar el paquete publicado y comprobar la creación de la biblioteca
         shell: pwsh
         run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
-          node compilar.mjs --instalador
-          if ($LASTEXITCODE) { exit 1 }
-          python empaquetar31.py
-          if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.6.0.exe"
-          go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
-          if ($LASTEXITCODE) { exit 1 }
-      - name: Captura de bienvenida de Windows
-        if: runner.os == 'Windows'
-        continue-on-error: true
-        working-directory: src
-        shell: pwsh
-        run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.6.0.exe"
-          ./ci/installer46.ps1
-      - uses: actions/upload-artifact@v6
-        if: runner.os == 'Windows'
-        with:
-          name: captura-asistente
-          path: src/instalador46.png
-          if-no-files-found: warn
-      - name: Probar editor y sonidos
-        if: runner.os == 'Linux'
-        working-directory: src
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak desktop-file-utils imagemagick xvfb xauth xdotool openbox weston appstream gir1.2-flatpak-1.0 python3-gi
-          export CHROMIUM="$(command -v google-chrome)"
-          npm test
-          node testSymbols.mjs
-          node testR5.mjs
-          node test36.mjs
-          node test37.mjs
-          node test373.mjs
-          node test380.mjs
-          node test401.mjs
-          node test403.mjs
-          node test381.mjs
-          node test4.mjs
-          go build -buildvcs=false -o /tmp/tram-core .
-          CORE4=/tmp/tram-core node testFiles.mjs
-          CORE4=/tmp/tram-core node test410.mjs
-          CORE4=/tmp/tram-core node test44.mjs
-          CORE4=/tmp/tram-core node test45.mjs
-          CORE4=/tmp/tram-core node test46.mjs
-          node testLoad4.mjs
-          TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
-          WIN38=win38.html node test380.mjs
-          WIN38=win38.html node test403.mjs
-          node testPlanning.mjs
-      - name: Empaquetar Linux y macOS
-        if: runner.os != 'Windows'
-        working-directory: src
-        run: |
-          python3 -m pip install 'Pillow>=11,<13'
-          bash ../automation/ci/unix.sh
-      - name: Adjuntar instrucciones y sumas
-        shell: bash
-        run: |
-          cp src/PRUEBAS-4.md src/out/
-          cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.flatpak']))"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: instaladores-${{ runner.os }}
-          path: src/out/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-  draft460:
-    if: github.ref == 'refs/heads/estable/4.6.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: instaladores-*
-          merge-multiple: true
-          path: packages
-      - name: Preparar borrador tras las pruebas
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          cp Manual-Tramindigo-4.6.0.pdf Licencia-Tramindigo-4.6.0.txt packages/
-          cd packages
-          files=(Tramindigo-4.6.0-Windows.zip Tramindigo-4.6.0-macOS-{arm64,x64}.zip Tramindigo-4.6.0-Linux-x86_64.flatpak Manual-Tramindigo-4.6.0.pdf Licencia-Tramindigo-4.6.0.txt)
-          for z in *.zip;do unzip -tq "$z";done
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.6.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.6.0 · Taller de autor' -F ../Notas460.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.6.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          $ErrorActionPreference = 'Stop'
+          Invoke-WebRequest https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v4.5.0/Tramindigo-4.5.0-Windows.zip -OutFile original.zip
+          if ((Get-FileHash original.zip).Hash -ne "643e3a9136088ee78494ec0513074947ad1ddb686c8743d1608e917a37f7eab7") { throw "SHA256" }
+          Expand-Archive original.zip -DestinationPath Original
+          $installer = Start-Process .\Original\Instalar-Tramindigo-4.5.0.exe -ArgumentList '/S' -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "Instalador" }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\Tramindigo4\Tramindigo.exe'
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'primera-apertura'
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA | Out-Null
+          $file = Join-Path $env:LOCALAPPDATA 'Tramindigo4\Biblioteca\Biblioteca.json'
+          $p = Start-Process $app -PassThru
+          try {
+            for($i=0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              $p.Refresh()
+              if($p.HasExited) { throw "Salió prematuramente" }
+              if((Test-Path $file) -and $p.MainWindowHandle -ne 0) {
+                $data = Get-Content -Raw $file | ConvertFrom-Json
+                Write-Host "Biblioteca creada por el editor en el primer inicio. Ventana visible."
+                exit 0
+              }
+            }
+            throw "El editor no creó la biblioteca en 60 segundos"
+          } finally { if(!$p.HasExited){ $p.Kill() } }
