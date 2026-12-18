@@ -101,7 +101,9 @@ async function start(){
  win.on('close',e=>{if(ready&&!closing){e.preventDefault();wc.executeJavaScript('window.closePluma()')}})
  win.on('leave-full-screen',()=>wc.executeJavaScript("if(document.querySelector('#app.focus'))document.querySelector('#exitFocus').click()"))
  win.on('closed',()=>{core.stdin.end(closing?'{"id":0,"action":"sessionEnd"}\n':'');app.quit()})
- // Presenta el primer fotograma sin esperar a que termine la carga del proyecto.
- win.once('ready-to-show',()=>{if(!win.isDestroyed()){win.maximize();win.show()}})
+ // En Wayland una ventana oculta puede esperar al compositor indefinidamente.
+ // Mostrar el fondo del arranque permite presentar el logo mientras carga la biblioteca.
+ win.maximize()
+ win.show()
  await win.loadURL(url)
 }
