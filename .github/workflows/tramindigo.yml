@@ -66,7 +66,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.7.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.7.2.exe"
           go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
           if ($LASTEXITCODE) { exit 1 }
       - name: Captura de bienvenida de Windows
@@ -75,7 +75,7 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.7.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-4.7.2.exe"
           ./ci/installer46.ps1
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Windows'
@@ -109,6 +109,7 @@ jobs:
           CORE4=/tmp/tram-core node test46.mjs
           CORE4=/tmp/tram-core node test47.mjs
           CORE4=/tmp/tram-core node test471.mjs
+          CORE4=/tmp/tram-core node test472.mjs
           node testLoad4.mjs
           TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
           WIN38=win38.html node test380.mjs
@@ -133,8 +134,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft471:
-    if: github.ref == 'refs/heads/estable/4.7.1' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft472:
+    if: github.ref == 'refs/heads/estable/4.7.2' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -153,10 +154,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-4.7.1.pdf Licencia-Tramindigo-4.7.1.txt packages/
+          cp Manual-Tramindigo-4.7.2.pdf Licencia-Tramindigo-4.7.2.txt packages/
           cd packages
-          files=(Tramindigo-4.7.1-Windows.zip Tramindigo-4.7.1-macOS-{arm64,x64}.zip Tramindigo-4.7.1-Linux-x86_64.flatpak Manual-Tramindigo-4.7.1.pdf Licencia-Tramindigo-4.7.1.txt)
+          files=(Tramindigo-4.7.2-Windows.zip Tramindigo-4.7.2-macOS-{arm64,x64}.zip Tramindigo-4.7.2-Linux-x86_64.flatpak Manual-Tramindigo-4.7.2.pdf Licencia-Tramindigo-4.7.2.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v4.7.1 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.7.1 · Numeración de hojas en el manuscrito' -F ../Notas471.md "${files[@]}" SHA256SUMS.txt
-          gh release view v4.7.1 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v4.7.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 4.7.2 · Sangrías de copyright y dedicatoria' -F ../Notas472.md "${files[@]}" SHA256SUMS.txt
+          gh release view v4.7.2 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

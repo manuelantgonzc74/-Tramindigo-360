@@ -1,3 +1,4 @@
+import {bindIndents,indentFields} from './front472.mjs'
 // Herramientas de saga y universo narrativo. Combina los datos de la novela con la biblioteca que
 // contiene sus relaciones.
 // validWorld comprueba la estructura al recuperar datos de proyectos.
@@ -69,7 +70,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    await request('projectDestination',{dir:val('dir')})
    db.seconds4=+val('seconds');db.portable4=q('auto').checked;schedule();q('msg').textContent='Preferencias guardadas.'
   })
-  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.7.1',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
+  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.7.2',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
   bind('pack',async()=>{
    const key=val('key')
    if((key&&key.length<10)||key!==val('again'))return q('msg').textContent='Comprueba la longitud y las dos contraseñas.'
@@ -306,10 +307,13 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
  }
  function publish(){
   const p=b.edition4||{}
-  panel('Edición del libro','<div class="cols4"><div>'+field('author','Autor',b.author)+field('isbn','ISBN',p.isbn)+field('publisher','Editorial',p.publisher)+area('rights','Derechos de autor',p.rights)+area('dedication','Dedicatoria',p.dedication)+area('foreword','Prólogo',p.foreword)+'</div><div>'+area('ending','Epílogo',p.ending)+area('thanks','Agradecimientos',p.thanks)+area('bio','Biografía',p.bio)+area('notes','Notas finales del capítulo actual',current().notes4)+
+  panel('Edición del libro','<div class="cols4"><div>'+field('author','Autor',b.author)+field('isbn','ISBN',p.isbn)+field('publisher','Editorial',p.publisher)+area('rights','Derechos de autor',p.rights)+indentFields(p,'rights')+area('dedication','Dedicatoria',p.dedication)+indentFields(p,'dedication')+area('foreword','Prólogo',p.foreword)+'</div><div>'+area('ending','Epílogo',p.ending)+area('thanks','Agradecimientos',p.thanks)+area('bio','Biografía',p.bio)+area('notes','Notas finales del capítulo actual',current().notes4)+
    '<label>Portada EPUB (JPEG)<input id="s4cover" type="file" accept="image/jpeg"></label>'+btn('keep','Guardar edición',true)+'<p>Verifica el ISBN y tus derechos sobre la imagen. Para exportar, abre Archivo.</p></div></div>')
+  const indentation={}
+  bindIndents(d,(key,v)=>indentation[key+'Indent']=v)
   bind('keep',async()=>{
-   const next={...p}
+   if(!d.querySelector('form').reportValidity())return
+   const next={...p,...indentation}
    for(const k of ['isbn','publisher','rights','dedication','foreword','ending','thanks','bio'])next[k]=val(k)
    if(q('cover').files[0])next.cover=await picture(q('cover').files[0])
    b.author=val('author');current().notes4=val('notes');b.edition4=next;save();d.close()

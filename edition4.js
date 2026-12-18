@@ -1,3 +1,4 @@
+import {readFrontIndent} from './front472.mjs'
 // Herramientas de edición compartidas por la exportación y la impresión.
 // extras4 organiza los preliminares y las páginas finales. roman4 da formato a los números de
 // página.
@@ -5,8 +6,9 @@
 export function extras4(book){
  const m=book.edition4||{}
  const rights=[m.rights,m.publisher,m.isbn&&'ISBN '+m.isbn].filter(Boolean).join('\n')
- const sections=entries=>entries.filter(([,s])=>typeof s==='string'&&s.trim()).map(([title,text])=>({title,text}))
- return {front:sections([['Créditos',rights],['Dedicatoria',m.dedication],['Prólogo',m.foreword]]),back:sections([['Epílogo',m.ending],['Agradecimientos',m.thanks],['Sobre el autor',m.bio]])}
+ const sections=entries=>entries.filter(([,s])=>typeof s==='string'&&s.trim()).map(([title,text,key])=>key?
+  {title,text,key,indents:readFrontIndent(m,key)}:{title,text})
+ return {front:sections([['Créditos',rights,'rights'],['Dedicatoria',m.dedication,'dedication'],['Prólogo',m.foreword]]),back:sections([['Epílogo',m.ending],['Agradecimientos',m.thanks],['Sobre el autor',m.bio]])}
 }
 export const clearMarks=s=>String(s).replace(/\[\[([^\]\n]+)\]\]/g,(_,word)=>word==='SALTO'?'\n':word).replaceAll('⁂','* * *')
 export function roman4(n){

@@ -1,15 +1,14 @@
-## Tramíndigo 4.7.1 · Numeración de hojas en el manuscrito
+## Tramíndigo 4.7.2 · Sangrías para el copyright y la dedicatoria
 
-En el manuscrito, abre **Vista → Numerar hojas del manuscrito**. Verás un número en el margen derecho de cada hoja y se destacará la que contiene el cursor. Para desactivar la opción, elige **Vista → Ocultar números de hoja**.
+Puedes dar un formato distinto a cada página sin cambiar las sangrías de los capítulos.
 
-En **Ayuda → Buscar actualizaciones**, pulsa **Abrir descargas en GitHub** para consultar la última versión estable en tu navegador. Si no se abre, copia la dirección que aparece en el panel.
+1. Abre **Archivo → Compilar libro impreso** o **Archivo → Editar eBook · Kindle**. Despliega **Copyright y dedicatoria**.
+2. Ajusta la izquierda, la primera línea y la derecha de cada texto. Las medidas van de 0 a 3 cm. Al elegir un campo, revisa la página correspondiente en la vista previa.
+3. Usa **Restablecer** para poner a cero únicamente las tres sangrías de esa sección.
 
-- La numeración continúa entre capítulos. Cada capítulo empieza en una hoja nueva. La opción se guarda en la novela.
-- El editor ajusta las hojas según el espacio disponible, la tipografía y el interlineado. En sistemas con un motor web antiguo se mantienen las marcas en el margen con desplazamiento continuo.
-- **Vista → Guía de páginas** sigue disponible como estimación por palabras. Puedes usar las dos opciones juntas o por separado.
-- Los números de la vista quedan fuera del texto. Comprueba la paginación de impresión en **Archivo → Compilar libro impreso**. El EPUB sigue siendo adaptable.
+Los ajustes se guardan con tu novela. También puedes modificarlos en **Herramientas → Edición del libro** y pulsar **Guardar edición**.
 
-Si vienes de la 4.6.0, también encontrarás el editor de eBooks, la exportación EPUB para Kindle, las notas al pie, las páginas de derechos y dedicatoria y las nuevas opciones de maquetación de [la versión 4.7.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.7.0).
+El PDF y el DOCX conservan las medidas en centímetros. El EPUB aplica sangrías proporcionales al ancho de lectura. Si queda poco espacio para imprimir, reduce las sangrías o los márgenes. Los proyectos anteriores empiezan con los valores en cero.
 
 ## Instalación
 
@@ -18,7 +17,7 @@ Haz una copia de tus proyectos antes de actualizar. Cierra Tramíndigo y elige e
 **Linux x86-64** · [Configura Flatpak y Flathub](https://flatpak.org/setup/). En la carpeta de descarga ejecuta
 
 ```sh
-flatpak install --user --bundle ./Tramindigo-4.7.1-Linux-x86_64.flatpak
+flatpak install --user --bundle ./Tramindigo-4.7.2-Linux-x86_64.flatpak
 flatpak run com.tramindigo.Tramindigo
 ```
 

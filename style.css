@@ -2929,3 +2929,16 @@ dialog #openReleases471+input{min-width:0;width:100%;font-size:13px;user-select:
 dialog #openReleases471{display:block;text-align:left;max-width:100%;min-width:0}
 #openReleases471 span{display:block;white-space:normal;overflow-wrap:anywhere;margin-top:6px;font-size:12px;font-weight:400}
 dialog #openReleases471+input[hidden]{display:none}
+/* Sangrías independientes de las páginas de créditos y dedicatoria. */
+.indent472{min-width:0;margin:6px 0 14px;padding:6px 9px 8px;border:1px solid var(--edge);border-radius:10px}
+.indent472 legend{padding:0 4px;font-weight:600;color:var(--ink);font-size:12px}
+.indent472>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+dialog :is(.setup38,#ebook47,.studio4) .indent472 label{margin:0;font-size:12px;line-height:1.55;min-width:0}
+dialog :is(.setup38,#ebook47,.studio4) .indent472 input{padding:7px 4px;min-width:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+dialog .indent472 button{min-height:26px;font-size:12px;color:var(--accent);background:transparent;padding:3px 4px;margin:3px 0 0 auto;display:flex}
+dialog .indent472 button:hover{background:var(--soft);color:var(--ink)}
+.indent472 small:not(:empty){display:block;font-size:12px;line-height:1.4;color:var(--ink)}
+.indent472 input:invalid{outline:2px solid #b45c35}
+dialog .pre47 textarea,dialog .studio4 :is(#s4rights,#s4dedication){height:112px;min-height:76px;resize:vertical}
+dialog .pre47 textarea{padding:9px;font-size:13px;line-height:1.45}
+dialog .pre47>small{display:block;font-size:12px;letter-spacing:0;line-height:1.4;margin-top:6px}

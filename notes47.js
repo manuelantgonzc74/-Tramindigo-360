@@ -1,3 +1,4 @@
+import {bindIndents,indentFields} from './front472.mjs'
 // SPDX-License-Identifier: GPL-3.0-only
 // Una referencia textual sobrevive a deshacer, a mover párrafos y a la copia digital.
 export function foot47({b,editor,range,modal,d,esc,schedule}){
@@ -52,10 +53,20 @@ export function link47(root,notes){
  }
 }
 export function front47(b,esc){
- return `<details class="pre47"><summary>Copyright y dedicatoria</summary><small>Compartidos por el PDF y el eBook. Deja en blanco para omitir.</small>${[['rights','Copyright'],['dedication','Dedicatoria']].map(([key,label])=>'<label>'+label+'<textarea data-pre47="'+key+'">'+esc(b.edition4?.[key]||'')+'</textarea></label>').join('')}</details>`
+ return `<details class="pre47"><summary>Copyright y dedicatoria</summary><small>Compartidos por el PDF y el eBook. Deja en blanco para omitir.</small>${[['rights','Copyright'],['dedication','Dedicatoria']].map(([key,label])=>'<label>'+label+'<textarea data-pre47="'+key+'">'+esc(b.edition4?.[key]||'')+'</textarea></label>'+indentFields(b.edition4,key)).join('')}</details>`
 }
-export function bind47(root,b,schedule){
+export function bind47(root,b,schedule,preview=()=>{}){
+ bindIndents(root,(key,values)=>{
+  b.edition4={...b.edition4,[key+'Indent']:values}
+  schedule()
+  preview(key)
+ })
+ // Al volver a los campos ya guardados, mostrar el preliminar en su página.
+ root.querySelector('.pre47').addEventListener('focusin',e=>{
+  const key=e.target.closest('[data-indent472]')?.dataset.indent472||e.target.dataset.pre47
+  if(key)preview(key)
+ })
  for(const field of root.querySelectorAll('[data-pre47]'))field.oninput=()=>{
-  b.edition4={...b.edition4,[field.dataset.pre47]:field.value};schedule()
+  b.edition4={...b.edition4,[field.dataset.pre47]:field.value};schedule();preview(field.dataset.pre47)
  }
 }

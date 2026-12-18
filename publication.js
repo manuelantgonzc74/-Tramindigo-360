@@ -1,3 +1,4 @@
+import {frontText,styleFront} from './front472.mjs'
 import {link47} from './notes47'
 import {settings47,fill47,digitalBody47,css47} from './ebook47'
 // Exporta el manuscrito a formatos de lectura y edición. Recibe la función de limpieza del editor
@@ -22,10 +23,12 @@ export function publish(book,kind,clean,font,digital=false){
  const files={}
  const add=(path,content)=>files[path]=strToU8(content)
  const m=book.edition4||{},extra=extras4(book)
- const leaf=({title,text})=>({title,body:'<p>'+xml(text).replaceAll('\n','<br>')+'</p>'})
+ const front=new Set(extra.front.filter(c=>c.key))
+ const leaf=c=>front.has(c)?c:{title:c.title,body:'<p>'+xml(c.text).replaceAll('\n','<br>')+'</p>'}
  const items=[...extra.front.map(leaf),...book.lists[0].map((c,i)=>({...c,title:digital&&c.digital47?c.digital47.title:heading(book,c,i)})),...extra.back.map(leaf)].map(c=>{
   const root=document.createElement('div')
-  if(digital)fill47(root,c.digital47,c.body,clean)
+  if(front.has(c))frontText(root,clearMarks(c.text),c.indents.some(Boolean))
+  else if(digital)fill47(root,c.digital47,c.body,clean)
   else {root.innerHTML=clean(c.body)
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
   let node;while((node=walk.nextNode()))node.data=clearMarks(node.data)}
@@ -34,7 +37,7 @@ export function publish(book,kind,clean,font,digital=false){
    notes.textContent='Notas · '+c.notes4
    root.append(notes)
   }
-  return {title:xml(c.title),root,indent:indents(c)}
+  return {title:xml(c.title),root,preliminary:front.has(c),indent:indents(c)}
  })
  const title=xml(s?.title.trim()||book.title),author=xml(s?.author.trim()||book.author||'Anónimo')
  let type
@@ -50,8 +53,9 @@ export function publish(book,kind,clean,font,digital=false){
  const all=f=>items.map((c,i)=>f(c,i+1)).join('')
  add('book.opf','<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="'+lang+'"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">tramindigo-'+uid+'</dc:identifier><dc:title>'+title+'</dc:title><dc:creator>'+author+'</dc:creator><dc:language>'+lang+'</dc:language>'+metadata+'<meta property="dcterms:modified">'+new Date().toISOString().split('.')[0]+'Z</meta></metadata><manifest>'+(cover?'<item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>':'')+'<item id="toc" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>'+all((c,i)=>'<item id="c'+i+'" href="c'+i+'.xhtml" media-type="application/xhtml+xml"/>')+'</manifest><spine><itemref idref="toc"/>'+all((c,i)=>'<itemref idref="c'+i+'"/>')+'</spine></package>')
  add('nav.xhtml',html(title,'<h1>'+title+'</h1><p>'+author+'</p><nav epub:type="toc"><h2>Índice</h2><ol>'+all((c,i)=>'<li><a href="c'+i+'.xhtml">'+c.title+'</a></li>')+'</ol></nav>'))
- items.forEach(({root,title,indent:[l,f,r]},i)=>{
- if(!digital&&(l+f+r))root.style.cssText=`margin-left:${l}cm;margin-right:${r}cm;text-indent:${f}cm`
+ items.forEach(({root,title,preliminary,indent:[l,f,r]},i)=>{
+ if(preliminary)styleFront(root,[l,f,r])
+ else if(!digital&&(l+f+r))root.style.cssText=`margin-left:${l}cm;margin-right:${r}cm;text-indent:${f}cm`
  root.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes])if(a.name!=='style')el.removeAttribute(a.name)})
  root.querySelectorAll('strike').forEach(el=>{const s=document.createElement('s');s.append(...el.childNodes);el.replaceWith(s)})
  if(digital)digitalBody47(root,s)

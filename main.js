@@ -2080,7 +2080,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.7.1.txt?raw'
+import terms from './Licencia-Tramindigo-4.7.2.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={

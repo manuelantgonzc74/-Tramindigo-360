@@ -56,7 +56,9 @@ function layout(cfg,chapters,face){
    page.push({text,pt,x:x+(align==='center'?(width-measured)/2:align==='right'?width-measured:0),y:base})
   }
  }
- function block(str,pt,step,center=false,indent=0,align='left'){
+ function block(str,pt,step,center=false,indent=0,align='left',leftInset=0,rightInset=0){
+  const available=width-leftInset-rightInset
+  if(available-indent<pt*3)throw Error('Reduce las sangrías de los preliminares o los márgenes del libro. Falta espacio para el texto.')
   if(align==='center'||align==='right')indent=0
   ctx.font=pt+'px '+face
   let line=''
@@ -89,13 +91,13 @@ function layout(cfg,chapters,face){
     ids.forEach(id=>foot.add(id))
     line=line.replace(/\[\^(\d{1,8})\]/g,(m,id)=>foot.has(id)?'['+id+']':m)
    }
-   const x=pages.length%2?inside:outside
+   const x=(pages.length%2?inside:outside)+leftInset
    // El lienzo y el PDF consumen las mismas coordenadas. La última línea queda libre.
    if(line){
-    const space=width-ctx.measureText(line).width
+    const space=available-ctx.measureText(line).width
     if(align==='justify'&&wrapped&&line.includes(' ')){
      const words=line.split(' '),sizes=words.map(w=>ctx.measureText(w).width)
-     const gap=(width-indent-sizes.reduce((a,b)=>a+b,0))/(words.length-1)
+     const gap=(available-indent-sizes.reduce((a,b)=>a+b,0))/(words.length-1)
      let left=x+indent
      words.forEach((text,i)=>{page.push({text,pt,x:left,y});left+=sizes[i]+gap})
     }else page.push({text:line,pt,x:x+(center||align==='center'?space/2:align==='right'?space:indent),y})
@@ -104,15 +106,15 @@ function layout(cfg,chapters,face){
   }
   for(const token of str.normalize('NFC').trim().split(/\s+/)){
    const full=line?line+' '+token:token
-   if(ctx.measureText(full).width<=width-indent){line=full;continue}
+   if(ctx.measureText(full).width<=available-indent){line=full;continue}
    if(line)draw(true)
-   if(ctx.measureText(token).width<=width-indent){line=token;continue}
+   if(ctx.measureText(token).width<=available-indent){line=token;continue}
    const ref=token.match(/^(.*?)(\[\^\d{1,8}\].*)$/)
-   if(ref&&ctx.measureText(ref[1]).width<=width-indent&&ctx.measureText(ref[2]).width<=width){
+   if(ref&&ctx.measureText(ref[1]).width<=available-indent&&ctx.measureText(ref[2]).width<=available){
     line=ref[1];draw();line=ref[2];continue
    }
    for(const char of token){
-    if(ctx.measureText(line+char).width>width-indent)draw()
+    if(ctx.measureText(line+char).width>available-indent)draw()
     line+=char
    }
   }
@@ -124,8 +126,10 @@ function layout(cfg,chapters,face){
  }
  const extra=cfg.extra
  for(const c of extra.front){
-  next();block(c.title,18,24,true);y+=14
-  c.text.split('\n').forEach(s=>block(s,size,leading))
+  next();page.preKey=c.key
+  block(c.title,18,24,true);y+=14
+  const [left,first,right]=(c.indents||[0,0,0]).map(n=>n*10*mm)
+  c.text.split('\n').forEach(s=>block(s,size,leading,false,first,'left',left,right))
  }
  const toc=[]
  if(cfg.toc){
@@ -242,7 +246,6 @@ export function printBook({b,modal,esc,chapterText,clean,request,schedule}){
  <section><button type="button" id="pair38">Dos páginas</button><button type="button" id="pdf38" class="primary">Exportar PDF</button></section>
  <small id="kdp47"></small><small role="status" id="hint38"></small></div></div>`)
  const root=document.querySelector('#print38'),q=id=>root.querySelector('#'+id+'38')
- bind47(root,b,schedule)
  const keys='size face pt line gutter edge front right num toc roman folioPos headMode header odd headPos skip center ornament scene'.split(' ')
  for(const k of keys){
   const el=q(k),v=b.print47?.[k]
@@ -263,6 +266,10 @@ export function printBook({b,modal,esc,chapterText,clean,request,schedule}){
  q('resetFont').onclick=()=>{q('ttf').value='';root.oninput()}
  let index=0,pair=false,cfg,pages=[],token=0,timer
  const exportBtn=q('pdf'),hint=q('hint')
+ bind47(root,b,schedule,key=>{
+  const target=pages.findIndex(p=>p.preKey===key)
+  if(target>=0&&index!==target){index=target;draw()}
+ })
  function draw(){
   const start=pair&&index?index-(index%2===0?1:0):index
   const stop=Math.min(pages.length,start+(pair&&start?2:1))
@@ -290,7 +297,8 @@ export function printBook({b,modal,esc,chapterText,clean,request,schedule}){
   hint.textContent=pages[start].cover?"Portada · sin numerar":pages[start].verso?"Reverso de portada":pages.slice(start,stop).some(p=>!p.length)?'Página en blanco para comenzar el capítulo en el lado derecho.':'Vista previa del interior · '+pages.length+' páginas'
  }
  q('pair').onclick=()=>{pair=!pair;q('pair').textContent=pair?'Una página':'Dos páginas';if(pages.length)draw()}
- async function prepare(id){
+ async function prepare(id,preKey){
+  if(root.querySelector('.indent472 input:invalid')){hint.textContent='Revisa las sangrías de los preliminares.';return}
   try{
    const selected=[...root.querySelectorAll('[data-include]:checked')].map(el=>b.lists[0][+el.dataset.include])
    if(!selected.length)throw Error('Selecciona al menos un capítulo.')
@@ -322,11 +330,15 @@ export function printBook({b,modal,esc,chapterText,clean,request,schedule}){
     if(q('verso').checked)pages.unshift(Object.assign([],{verso:true}))
     pages.unshift(Object.assign([],{cover}))
    }
-   index=0;draw();exportBtn.disabled=false;q('persist').disabled=!!localFace
+   const focused=root.querySelector('.pre47 :focus')
+   const target=focused?.closest('[data-indent472]')?.dataset.indent472||focused?.dataset.pre47||preKey
+   index=target?Math.max(0,pages.findIndex(p=>p.preKey===target)):0
+   draw();exportBtn.disabled=false;q('persist').disabled=!!localFace
   }catch(e){if(id===token){pages=[];hint.textContent=e.message}}
  }
  q('clear').onclick=()=>{q('cover').value='';root.oninput()}
- root.oninput=()=>{
+ root.oninput=event=>{
+  const preKey=event?.target?.closest('[data-indent472]')?.dataset.indent472||event?.target?.dataset.pre47
   const trim=trims47[q('size').selectedIndex]
   root.querySelector('#measure47').textContent=trim.w.toFixed(2)+' × '+trim.h.toFixed(2)+' mm'
   root.querySelector('#kdp47').textContent=''
@@ -341,7 +353,7 @@ export function printBook({b,modal,esc,chapterText,clean,request,schedule}){
   clearTimeout(timer);pages=[];q('spread').replaceChildren();q('folio').textContent=''
   q('back').disabled=q('next').disabled=exportBtn.disabled=true
   hint.textContent='Maquetando…'
-  const id=++token;timer=setTimeout(()=>prepare(id),220)
+  const id=++token;timer=setTimeout(()=>prepare(id,preKey),220)
  }
  exportBtn.onclick=async()=>{
   const id=token

@@ -16,7 +16,7 @@ def setup(r,platform):
  if default.exists():default.rename(base/(platform+'.default'))
  (r/'app.asar').write_bytes(pack())
  shutil.copy(base/(platform+'-core'),r/'biblioteca')
- for f in ['PRUEBAS-4.md','Manual-Tramindigo-4.7.1.pdf','Licencia-Tramindigo-4.7.1.txt','Privacidad.txt','Novedades.txt','Licencias.txt']:
+ for f in ['PRUEBAS-4.md','Manual-Tramindigo-4.7.2.pdf','Licencia-Tramindigo-4.7.2.txt','Privacidad.txt','Novedades.txt','Licencias.txt']:
   shutil.copy(f,r)
  shutil.copytree('diccionario',r/'Diccionario',dirs_exist_ok=True)
  shutil.copy('icono.png',r/'icon.png')
@@ -32,6 +32,6 @@ for a in ['x64','arm64']:
  setup(r,'darwin-'+('amd64' if a=='x64' else a))
  for f in ['LICENSE','LICENSES.chromium.html']:shutil.copy(root/f,r/f)
  info=plistlib.loads((c/'Info.plist').read_bytes())
- info.update(CFBundleDocumentTypes=[dict(CFBundleTypeExtensions=['tramindigo'],CFBundleTypeRole="Editor",CFBundleTypeIconFile="electron.icns",CFBundleTypeName='Proyecto Tramíndigo')],NSMicrophoneUsageDescription='Grabar notas de voz para tus novelas cuando pulses Grabar.',CFBundleName='Tramíndigo',CFBundleDisplayName='Tramíndigo',CFBundleIdentifier='com.tramindigo.desktop4',CFBundleVersion='41001',CFBundleShortVersionString='4.7.1')
+ info.update(CFBundleDocumentTypes=[dict(CFBundleTypeExtensions=['tramindigo'],CFBundleTypeRole="Editor",CFBundleTypeIconFile="electron.icns",CFBundleTypeName='Proyecto Tramíndigo')],NSMicrophoneUsageDescription='Grabar notas de voz para tus novelas cuando pulses Grabar.',CFBundleName='Tramíndigo',CFBundleDisplayName='Tramíndigo',CFBundleIdentifier='com.tramindigo.desktop4',CFBundleVersion='41001',CFBundleShortVersionString='4.7.2')
  (c/'Info.plist').write_bytes(plistlib.dumps(info))
  Image.open(r/'icon.png').convert('RGBA').save(r/'electron.icns')
