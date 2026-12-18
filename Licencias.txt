@@ -3173,7 +3173,7 @@ http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
 *                                                                     *
 ***********************************************************************
 
-Los diccionarios francés y portugués se redistribuyen bajo MPL 2.0 (https://mozilla.org/MPL/2.0/). Fuentes y avisos de los tres diccionarios en https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.7.0/languages
+Los diccionarios francés y portugués se redistribuyen bajo MPL 2.0 (https://mozilla.org/MPL/2.0/). Fuentes y avisos de los tres diccionarios en https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.7.1/languages
 
 bookfonts/Cardo.txt
 Copyright (c) 2002-2011, David J. Perry (hospes02@scholarsfonts.net)

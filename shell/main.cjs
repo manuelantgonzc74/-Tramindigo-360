@@ -60,7 +60,7 @@ async function start(){
     info.isMainFrame && info.requestingUrl===url && info.mediaTypes?.length===1 && info.mediaTypes[0]==='audio'
   callback(!!allowed)
  })
- win=new BrowserWindow({title:'Tramíndigo 4.7.0',show:false,backgroundColor:"#1d1a34",width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 4.7.1',show:false,backgroundColor:"#1d1a34",width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())

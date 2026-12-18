@@ -69,7 +69,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    await request('projectDestination',{dir:val('dir')})
    db.seconds4=+val('seconds');db.portable4=q('auto').checked;schedule();q('msg').textContent='Preferencias guardadas.'
   })
-  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.7.0',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
+  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.7.1',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
   bind('pack',async()=>{
    const key=val('key')
    if((key&&key.length<10)||key!==val('again'))return q('msg').textContent='Comprueba la longitud y las dos contraseñas.'

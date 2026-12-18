@@ -23,7 +23,7 @@ if [[ $(uname) == Linux ]];then
   xvfb-run -a node shell/session402.mjs
   dbus-run-session -- bash -x flatpak/build.sh
   xvfb-run -a -s '-screen 0 1366x900x24' dbus-run-session -- bash -x flatpak/test.sh
-  file=Tramindigo-4.7.0-Linux-x86_64.flatpak
+  file=Tramindigo-4.7.1-Linux-x86_64.flatpak
   flatpak uninstall --user --noninteractive com.tramindigo.Tramindigo
   flatpak remote-delete --user local-ci
   flatpak build-bundle --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo repo "$file" com.tramindigo.Tramindigo stable

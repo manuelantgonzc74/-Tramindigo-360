@@ -297,12 +297,12 @@ h1 {
   margin: 9px 0 30px;
   letter-spacing: -1px;
 }
-#text,
+:is(#text,.probe471),
 h1 {
   outline: none;
   overflow-wrap: anywhere;
 }
-#text {
+:is(#text,.probe471) {
   font:
     19px/1.88 Lora,
     Georgia,
@@ -314,7 +314,7 @@ h1 {
   content: "Empieza a escribir…";
   color: #aaa8b9;
 }
-#text p {
+:is(#text,.probe471) p {
   margin: 0 0 1.15em;
 }
 blockquote {
@@ -433,7 +433,7 @@ textarea {
   h1 {
     font-size: 31px;
   }
-  #text {
+  :is(#text,.probe471) {
     line-height: 1.7;
   }
   footer {
@@ -2603,7 +2603,7 @@ dialog.desk37{padding:0;width:98vw;max-width:98vw;height:96vh;max-height:96vh;ba
 .note37 button{margin-right:6px}
 .bar details>div{max-height:calc(100vh - 65px);overflow-y:auto}
 @media(max-width:780px){.panes37{flex-direction:column}.top37 span{display:none}.sheet37 [contenteditable]{font-size:16px}.top37{padding:6px}}
-.top37 strong,.note37 strong,.sheet37 strong,#text strong,.sample35 strong{color:inherit;padding:0;display:inline;font:inherit;font-weight:700}
+.top37 strong,.note37 strong,.sheet37 strong,:is(#text,.probe471) strong,.sample35 strong{color:inherit;padding:0;display:inline;font:inherit;font-weight:700}
 .top37 strong{font:600 19px Lora,serif}
 .note37 strong{display:block;font:600 17px Lora,serif}
 .sheet37 [contenteditable] strong{color:inherit}
@@ -2710,8 +2710,8 @@ dialog:has(.studio4) form{display:block}
 #s4changes{white-space:pre-wrap;max-height:42vh;overflow:auto;user-select:text;line-height:1.7}
 #s4changes ins{background:#bdf6d2;color:#164935}
 #s4changes del{background:#ffd9dd;color:#70222b}
-#text.styled4 :is(p,div){margin-block:var(--before4) var(--after4)}
-#text.mark4 :is(p,div)::after{content:'¶';opacity:.35}
+:is(#text,.probe471).styled4 :is(p,div){margin-block:var(--before4) var(--after4)}
+:is(#text,.probe471).mark4 :is(p,div)::after{content:'¶';opacity:.35}
 @media(max-width:740px){.studio4 .cols4{grid-template-columns:1fr}}
 .recent4{overflow-wrap:anywhere;white-space:normal;display:block;width:100%;text-align:left;padding:10px}dialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .numbering401 [hidden]{display:none!important}.numbering401 label{display:block;margin:10px 0}.numbering401 input[type=checkbox]{width:auto;margin-right:6px}#preview401{color:var(--accent);font-weight:600}
@@ -2905,3 +2905,22 @@ dialog:has(#ebook47){width:min(1100px,96vw);max-width:96vw;max-height:95vh;overf
 .pre47 textarea{display:block;width:100%;min-height:70px}
 #ebook47:has(#cb47) #digital47{height:clamp(140px,calc(86vh - 510px),42vh)}
 @media(min-width:801px){#ebook47 .options47{max-height:70vh;overflow:auto;padding-right:10px}}
+/* Hojas del editor. Los folios se dibujan fuera del contenido editable. */
+article.numbered471{position:relative}
+.probeBox471{position:fixed;left:0;top:0;height:0;contain:strict;visibility:hidden;overflow:hidden;pointer-events:none}
+.numbered471 :is(#text,.probe471),#app.focus .numbered471 #text{min-height:0;padding-bottom:0}
+@supports (column-wrap:wrap) and (column-height:960px){
+ .numbered471 :is(#text,.probe471){column-count:1;column-wrap:wrap;column-height:var(--height471);column-fill:auto;row-gap:var(--gap471);widows:2;orphans:2}
+ .sheet471:not(:last-child)::after{content:"";position:absolute;inset-inline:0;top:calc(100% + var(--gap471)/2 - 9px);height:18px;border-block:1px solid var(--edge);background:var(--bg);box-shadow:inset 0 3px 6px #1111}
+}
+.folios471,.sheet471{position:absolute;inset-inline:0;pointer-events:none;user-select:none}
+.folios471{height:0}
+.sheet471{height:var(--height471)}
+.sheet471::before{content:attr(data-folio);display:flex;align-items:center;justify-content:center;position:sticky;top:54px;margin-left:auto;margin-right:max(2px,calc((var(--side471) - 38px)/2));width:min(38px,calc(var(--side471) - 4px));height:28px;border-radius:9px;color:var(--muted);background:var(--paper);font:600 13px/1 "DM Sans Variable",sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px var(--edge)}
+.writing471::before{color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 32%,transparent)}
+@media(max-width:740px){.sheet471::before{font-size:11px;height:23px}}
+@media print{.folios471{display:none}}
+.numbered471 .measureR3::before{content:"";position:absolute;inset:-38px 0 -7px;background:inherit;z-index:-1;pointer-events:none}
+@supports not ((column-wrap:wrap) and (column-height:960px)){
+ .sheet471:last-child{height:auto;bottom:0}
+}

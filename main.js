@@ -27,7 +27,38 @@ import {planning,validPlan} from './planning'
 import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
 import {mountRuler,layout,indents} from "./ruler";
-let stopRuler;
+import {mountSheets,labelSheets} from './sheets471'
+let stopRuler,stopSheets
+// Alternar la vista sin regenerar el editor conserva el historial de deshacer.
+function toggleSheets(){
+ const editor=$('#text'),scroll=$('.manuscriptPane .scroll')
+ if(!editor||!scroll)return
+ const range=selected37()
+ const reverse=backward471
+ const caret=range?.cloneRange()
+ caret?.collapse(reverse)
+ const top=caret?.getBoundingClientRect().top
+ const bounds=scroll.getBoundingClientRect()
+ const anchor=top>=bounds.top&&top<bounds.bottom
+ const fraction=scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight)
+ b.sheets471=b.sheets471!==true
+ stopSheets?.()
+ stopSheets=b.sheets471?mountSheets(editor,b,clean):null
+ const button=$('.bar [data-a=sheets471]')
+ const label=labelSheets(b.sheets471)
+ button.title=label
+ button.setAttribute('aria-label',label)
+ button.lastChild.textContent=label
+ if(range){
+  editor.focus({preventScroll:true})
+  const sel=getSelection()
+  if(reverse)sel.setBaseAndExtent(range.endContainer,range.endOffset,range.startContainer,range.startOffset)
+  else{sel.removeAllRanges();sel.addRange(range)}
+ }
+ if(anchor)scroll.scrollTop+=caret.getBoundingClientRect().top-top
+ else scroll.scrollTop=fraction*(scroll.scrollHeight-scroll.clientHeight)
+ schedule()
+}
 import logo from "./icono.svg?raw";
 import {version} from "./package.json";
 import { review, attachReview, selectChapter } from "./revision";
@@ -341,6 +372,7 @@ function languageSettings(){
 function render() {
   setUI(db.ui44)
   document.getElementById('lex41')?.remove()
+  stopSheets?.();stopSheets=null
   stopRuler?.();
   if(!focus&&!exitFocus.hidden)windowMode(false)
   updateAppearance()
@@ -427,6 +459,7 @@ ${
       save();
     };
     $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
+    if(b.sheets471===true)stopSheets=mountSheets($("#text"),b,clean)
     $("#fontChoice").onchange = (e) => {
       b.font = e.target.value;
     if(bundled47.includes(font()))getFont47(font(),request).catch(()=>console.warn("Fuente no disponible"));
@@ -505,6 +538,7 @@ document.onclick = async (e) => {
   if(a.startsWith('studio4-'))return workspace4()[a.slice(8)]()
   if(a==="print38")return compileBook({b,modal,esc,chapterText,clean,request,schedule})
   if(a==="ebook47")return ebook47({b,modal,esc,chapterText,clean,schedule})
+  if(a==="sheets471")return toggleSheets()
   if(a==="guide47")return modal("Guía de páginas",`<label>Palabras por página<select id="density47"><option value="0">Desactivada</option>${[200,250,275,300,350,400].map(n=>'<option '+(n===b.density47?'selected':'')+'>'+n+'</option>').join('')}</select></label><p>La barra inferior estima las páginas del capítulo y el total de la novela. Cada capítulo con texto comienza en página nueva. Consulta la cantidad maquetada en Compilar libro impreso.</p>`,()=>{b.density47=Number(d.querySelector('#density47').value)})
   if(a==='reset38'){
     if(confirm('¿Restablecer la posición de los menús, accesos, cinta y formato?')){
@@ -1283,6 +1317,7 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      !page&&["sheets471",labelSheets(b.sheets471===true),"BookOpen"],
       ["guide47","Guía de páginas","BookOpen"],
       ["reset38","Restablecer barras superiores","Undo2"],
       ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
@@ -2045,7 +2080,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.7.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.7.1.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2704,10 +2739,13 @@ function openDesk(continuous){
 }
 
 
-let savedRange37
+let savedRange37,backward471=false
 function rememberSelection(){
  const s=getSelection(),editor=$('#text')
- if(editor&&s.rangeCount&&editor.contains(s.anchorNode)&&editor.contains(s.focusNode))savedRange37=s.getRangeAt(0).cloneRange()
+ if(editor&&s.rangeCount&&editor.contains(s.anchorNode)&&editor.contains(s.focusNode)){
+  savedRange37=s.getRangeAt(0).cloneRange()
+  backward471=!s.isCollapsed&&s.focusNode===savedRange37.startContainer&&s.focusOffset===savedRange37.startOffset
+ }
 }
 function selected37(){
  rememberSelection()
