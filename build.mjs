@@ -33,7 +33,7 @@ const css = read(sheet[1]).replace(
     readFileSync("dist/" + file).toString("base64") +
     ")",
 );
-html = html
+html = html.replace("__LOGO45__", "data:image/png;base64,"+readFileSync("icono.png").toString("base64"))
   .replace(
     script[0],
     () => '<script type="module">' + read(script[1]) + "</script>",

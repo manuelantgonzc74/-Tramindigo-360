@@ -1,3 +1,4 @@
+import {desk,validDesk} from "./desk45"
 import {languages,setUI,tr,localize} from './ui44'
 import {realms} from "./realms.js"
 import {symbols} from "./symbols.js"
@@ -477,6 +478,7 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==="desk45")return desk({b,d,modal,esc,chapterText,count,schedule,open:i=>{page=0;b.index=i;render();schedule()}})
   if(a==='language44')return languageSettings()
   if(a==='motor42')return openMotor42()
   if(a==='lex41')return vocabulary43()
@@ -1156,7 +1158,10 @@ async function start() {
 async function boot() {
   for (let i = 0; i < 100 && !window.plumaAPI; i++)
     await new Promise((r) => setTimeout(r, 30));
-  await start();
+  // No bloquear la recuperación si falla la lectura de la biblioteca.
+  try { await start() } finally {
+    document.querySelector('#splash45')?.remove()
+  }
 }
 import {
   Sun,
@@ -1294,6 +1299,7 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["desk45","Mesa de trabajo","BookOpen"],
       ["language44","Idioma y diccionario","Book"],
       ["motor42","LanguageTool · Corrección avanzada","SpellCheck"],
       ["lex41","Recursos lingüísticos","BookOpen"],
@@ -2023,7 +2029,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.4.0.txt?raw'
+import terms from './Licencia-Tramindigo-4.5.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2390,7 +2396,7 @@ function validCollection(data){
  (x.comments==null||Array.isArray(x.comments)&&x.comments.every(v=>typeof v?.quote==='string'&&v.quote&&typeof v.text==='string'&&Number.isInteger(v.offset)))&&
  (x.indents==null||Array.isArray(x.indents)&&x.indents.length===3&&x.indents.every(Number.isFinite))
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
- validWorld(data)&&data.books.every(n=>
+ validWorld(data)&&data.books.every(validDesk)&&data.books.every(n=>
  (!n.gloss41||Array.isArray(n.gloss41)&&n.gloss41.every(x=>x&&typeof x.term==='string'&&typeof x.def==='string'))&&
  (!n.protected41||Array.isArray(n.protected41)&&n.protected41.every(x=>typeof x==='string'))&&typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&

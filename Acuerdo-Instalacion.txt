@@ -1,4 +1,4 @@
-﻿Tramíndigo 4.4.0 · Software libre
+﻿Tramíndigo 4.5.0 · Software libre
 Copyright © 2026 Manuel Antonio González Cabrera
 SPDX-License-Identifier: GPL-3.0-only
 
@@ -11,7 +11,7 @@ Tus manuscritos son tuyos. Puedes publicarlos y venderlos.
 Los componentes de terceros conservan sus licencias (Licencias.txt).
 
 Proyecto y fuentes: https://github.com/manuelantgonzc74/-Tramindigo-360
-Código de esta versión: https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.4.0
+Código de esta versión: https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v4.5.0
 
 El texto completo de la GPL v3 se instala con la aplicación.
 https://www.gnu.org/licenses/gpl-3.0.html

@@ -1,3 +1,15 @@
+**[Manual de Tramíndigo 4.5.0](Manual-Tramindigo-4.5.0.pdf)**
+
+## Tramíndigo 4.5.0 · Mesa de trabajo y archivo del mundo
+
+- Pantalla de inicio animada con el logo mientras se abre la biblioteca. Respeta el movimiento reducido del sistema.
+- **Herramientas → Mesa de trabajo**. Consulta el esquema, combina filtros y guarda búsquedas por novela. Asigna a cada capítulo una colección, un punto de vista, un tipo de escena, lugares, personajes y palabras clave.
+- **Archivo del mundo**. Crea fichas de culturas, facciones, sistemas de magia, religiones, tecnologías, idiomas y objetos. Localiza capítulos que contengan los términos del nombre.
+- Exporta todos los resultados en orden de manuscrito como ODT, LaTeX, Fountain o FDX básico. Son copias de títulos y texto sin imágenes ni formato enriquecido. FDX no interpreta automáticamente los diálogos. Revisa la copia en el programa de destino.
+- El manual actualizado incluye las nuevas herramientas. Los datos siguen en tu equipo. Guarda una copia antes de actualizar y evita editar proyectos nuevos con versiones anteriores.
+
+## Versiones anteriores
+
 **Tramíndigo 4.4.0** · [Manual actualizado](Manual-Tramindigo-4.4.0.pdf) · [Descargas](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v4.4.0)
 
 [Idiomas y vocabulario local](Notas440.md)

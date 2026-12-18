@@ -2,8 +2,8 @@
 // el que se actuó,
 // que puede ser distinto del capítulo abierto en el editor.
 // SPDX-License-Identifier: GPL-3.0-only
-const states=['Sin estado','Por escribir','Borrador','En revisión','Terminado']
-const colors=['Sin etiqueta','Violeta','Azul','Verde','Ámbar','Rosa']
+export const states=['Sin estado','Por escribir','Borrador','En revisión','Terminado']
+export const colors=['Sin etiqueta','Violeta','Azul','Verde','Ámbar','Rosa']
 const dots=['','#bb9cff','#70c5ff','#78e1ae','#ffc66d','#ff95bc']
 const swap=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]}
 export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,entry,chapterText,count}){

@@ -60,7 +60,7 @@ async function start(){
     info.isMainFrame && info.requestingUrl===url && info.mediaTypes?.length===1 && info.mediaTypes[0]==='audio'
   callback(!!allowed)
  })
- win=new BrowserWindow({title:'Tramíndigo 4.4.0',show:false,width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
+ win=new BrowserWindow({title:'Tramíndigo 4.5.0',show:false,backgroundColor:"#1d1a34",width:1150,height:760,icon:path.join(resources,'icon.png'),webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,devTools:false,backgroundThrottling:false}})
  const wc=win.webContents
  wc.setWindowOpenHandler(()=>({action:'deny'}))
  wc.on('will-navigate',e=>e.preventDefault())
@@ -101,6 +101,7 @@ async function start(){
  win.on('close',e=>{if(ready&&!closing){e.preventDefault();wc.executeJavaScript('window.closePluma()')}})
  win.on('leave-full-screen',()=>wc.executeJavaScript("if(document.querySelector('#app.focus'))document.querySelector('#exitFocus').click()"))
  win.on('closed',()=>{core.stdin.end(closing?'{"id":0,"action":"sessionEnd"}\n':'');app.quit()})
+ // Presenta el primer fotograma sin esperar a que termine la carga del proyecto.
+ win.once('ready-to-show',()=>{if(!win.isDestroyed()){win.maximize();win.show()}})
  await win.loadURL(url)
- win.maximize();win.show()
 }

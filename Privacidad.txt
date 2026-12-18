@@ -1,4 +1,4 @@
-TRAMÍNDIGO 4.4.0 · PRIVACIDAD
+TRAMÍNDIGO 4.5.0 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
