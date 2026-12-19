@@ -2942,3 +2942,14 @@ dialog .indent472 button:hover{background:var(--soft);color:var(--ink)}
 dialog .pre47 textarea,dialog .studio4 :is(#s4rights,#s4dedication){height:112px;min-height:76px;resize:vertical}
 dialog .pre47 textarea{padding:9px;font-size:13px;line-height:1.45}
 dialog .pre47>small{display:block;font-size:12px;letter-spacing:0;line-height:1.4;margin-top:6px}
+/* Los accesos comparten espacio con el índice, sin empujar la lista de
+   capítulos fuera de la ventana al añadir herramientas a la barra lateral. */
+aside nav{flex:none;max-height:clamp(124px,32vh,340px);overflow:auto;padding:11px 0 2px;border:0;scrollbar-width:thin}
+aside nav:empty{display:none}
+aside nav button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+aside [data-a=sideAccess502]{font-size:12px;flex:none;padding:8px 13px;gap:12px;margin:4px 0;color:inherit;text-align:left;border-block:1px solid #ffffff21}
+aside [data-a=sideAccess502]:hover{background:#ffffff18}
+aside [data-a=sideAccess502] svg{width:16px;height:16px}
+.ribbon37>div{scrollbar-width:thin}
+.ribbon37>div:first-child [data-a=ribbonAccess502]{margin-left:auto}
+.ribbon37>div:first-child [data-a=ribbon37]{margin-left:0}

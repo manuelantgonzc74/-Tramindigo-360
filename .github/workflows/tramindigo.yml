@@ -66,7 +66,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.0.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.0.2.exe"
           go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
           if ($LASTEXITCODE) { exit 1 }
       - name: Captura de bienvenida de Windows
@@ -75,7 +75,7 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.0.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.0.2.exe"
           ./ci/installer46.ps1
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Windows'
@@ -112,6 +112,8 @@ jobs:
           CORE4=/tmp/tram-core node test472.mjs
           CORE4=/tmp/tram-core node testWorkspace5.mjs
           CORE4=/tmp/tram-core node test501.mjs
+          node testSheets.mjs
+          node testAccess502.mjs
           CORE4=/tmp/tram-core node testContinuity5.mjs
           CORE4=/tmp/tram-core node testMap5.mjs
           CORE4=/tmp/tram-core node testWorld5.mjs
@@ -145,8 +147,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft501:
-    if: github.ref == 'refs/heads/estable/5.0.1' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft502:
+    if: github.ref == 'refs/heads/estable/5.0.2' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -165,10 +167,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-5.0.1.pdf Licencia-Tramindigo-5.0.1.txt packages/
+          cp Manual-Tramindigo-5.0.2.pdf Licencia-Tramindigo-5.0.2.txt packages/
           cd packages
-          files=(Tramindigo-5.0.1-Windows.zip Tramindigo-5.0.1-macOS-{arm64,x64}.zip Tramindigo-5.0.1-Linux-x86_64.flatpak Manual-Tramindigo-5.0.1.pdf Licencia-Tramindigo-5.0.1.txt)
+          files=(Tramindigo-5.0.2-Windows.zip Tramindigo-5.0.2-macOS-{arm64,x64}.zip Tramindigo-5.0.2-Linux-x86_64.flatpak Manual-Tramindigo-5.0.2.pdf Licencia-Tramindigo-5.0.2.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v5.0.1 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.0.1 · Comprobador de actualizaciones' -F ../Notas501.md "${files[@]}" SHA256SUMS.txt
-          gh release view v5.0.1 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v5.0.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.0.2 · Escritura en hojas y accesos personalizables' -F ../Notas502.md "${files[@]}" SHA256SUMS.txt
+          gh release view v5.0.2 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

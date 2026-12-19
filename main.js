@@ -4,6 +4,8 @@ import {ebook47} from './ebook47'
 import {lab, validLab} from "./lab46"
 import {desk,validDesk} from "./desk45"
 import {languages,setUI,tr,localize} from './ui44'
+import {accessCatalog,chosenAccess,defaults,destinations} from './access502'
+import {openAccess502} from './accessDialog502'
 import {desktopUpdates501} from './desktop501'
 import {workspace5,splitControls} from './workspace5'
 function go5(i,type=0){
@@ -60,11 +62,12 @@ function toggleSheets(){
  b.sheets471=b.sheets471!==true
  stopSheets?.()
  stopSheets=b.sheets471?mountSheets(editor,b,clean):null
- const button=$('.bar [data-a=sheets471]')
  const label=labelSheets(b.sheets471)
- button.title=label
- button.setAttribute('aria-label',label)
- button.lastChild.textContent=label
+ for(const button of app.querySelectorAll('button[data-a=sheets471]')){
+  button.title=label
+  button.setAttribute('aria-label',label)
+  button.lastChild.textContent=label
+ }
  if(range){
   editor.focus({preventScroll:true})
   const sel=getSelection()
@@ -117,7 +120,7 @@ import {
   ChevronRight,
   CloudCheck,
   Download,
-  Bold, Ruler, ImagePlus, SquareDashed, AlignLeft, AlignCenter, AlignRight, AlignJustify,
+  Bold, Ruler, SlidersHorizontal, ImagePlus, SquareDashed, AlignLeft, AlignCenter, AlignRight, AlignJustify,
   Italic,
   Underline,
   Strikethrough,
@@ -157,7 +160,7 @@ const icons = {
   ChevronRight,
   CloudCheck,
   Download,
-  Bold, Ruler, ImagePlus, SquareDashed, AlignLeft, AlignCenter, AlignRight, AlignJustify,
+  Bold, Ruler, SlidersHorizontal, ImagePlus, SquareDashed, AlignLeft, AlignCenter, AlignRight, AlignJustify,
   Italic,
   Underline,
   Strikethrough,
@@ -397,7 +400,8 @@ function render() {
   app.className = focus ? "focus" : "";
   app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo</button>
 <div class="coverFrame"><button class="cover" title="Mis novelas" data-a="books"><canvas width="600" height="270"></canvas><span>${esc(b.title)}</span>${ic("ChevronsUpDown")}</button>${btn("ImagePlus","Cambiar imagen de la novela","banner")}</div>
-<nav>${names.map((v, i) => btn(sym[i], v, "page" + i, v)).join("")}</nav>
+<nav>${shortcutButtons('side')}</nav>
+${btn('SlidersHorizontal','Personalizar accesos','sideAccess502','Personalizar accesos')}
 <section><small>CAPÍTULOS</small><div class="planTools">${btn("PanelsTopLeft","Pizarra de capítulos","cork")}${btn("FolderPlus","Nueva carpeta","folderAdd")}${btn("Plus","Nuevo capítulo","new")}</div></section>
 <div class="chapters">${planner().rail()}</div>
 <button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${(b.trash?.length||0)+(b.folderBin?.length||0)}</small></button>
@@ -415,7 +419,7 @@ ${
         )
         .join("")}</div></div>`
 }</main>`;
-  $("nav").children[page].className = "active";
+  activeSide()
   $('.chapters [data-a="chap'+b.index+'"]').className="current"
   planner().mount(page)
   desk5().mount()
@@ -536,6 +540,21 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==='access502'||a==='sideAccess502'||a==='ribbonAccess502'){
+   const tab=a==='ribbonAccess502'?'tab37'+(ribbonIndex||0):'side'
+   const tools=accessCatalog(menuGroups(0))
+   openAccess502({dialog:d,catalog:[...tools.values()],groups:destinations,chosen:chosenAccess(db,tools),defaults,tab,tr,ic,apply(next){
+    db.access502=next
+    // El panel ya incorpora el orden de arrastre. Quitar solo ese orden
+    // evita que se imponga de nuevo al reordenar o restaurar una pestaña.
+    for(const {id} of destinations)if(db.toolbar38)delete db.toolbar38[id]
+    refreshShortcuts()
+    paint()
+    schedule('profile502')
+   }})
+   paint()
+   return
+  }
   if(a==='research5')return research5({b,d,modal,esc,schedule,render,go:i=>go5(i)})
   if(a==='editorial5')return editorial5({d,modal})
   if(a==='recovery5')return recovery5({b,request,modal,d,esc,schedule,clean,render,canSave:()=>!busy&&!dirty&&!conflict&&!fileBusy})
@@ -572,7 +591,7 @@ document.onclick = async (e) => {
     return
   }
   if(a==='ribbon37'){
-    db.ribbon=!db.ribbon;render();schedule();return
+    db.ribbon=!db.ribbon;render();schedule('profile502');return
   }
   if(a.startsWith('tab37')){
     ribbonIndex=Number(a.slice(5));$('.ribbon37').outerHTML=ribbon();paint();return
@@ -600,6 +619,7 @@ document.onclick = async (e) => {
     updateAppearance()
     document.documentElement.classList.toggle("night", db.dark);
     $(".bar").outerHTML = menuBar();
+    refreshShortcuts();
     paint();
     tick();
     save();
@@ -612,6 +632,7 @@ document.onclick = async (e) => {
     }else references=!references;
     showRefs();
     $(".bar").outerHTML = menuBar();
+    refreshShortcuts();
     paint();
     tick();
     return;
@@ -868,7 +889,7 @@ function fileStatus(){
  message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
 }
 // Local appearance belongs to the profile. Do not put it in shared documents.
-const appearance402=['ui44','author41','tone','dark','warm','palette','patterns']
+const appearance402=['ui44','author41','tone','dark','warm','palette','patterns','ribbon','toolbar38','access502']
 // Guarda en la biblioteca la referencia para reanudar y una copia de las preferencias visuales del
 // proyecto.
 async function profile402(resume){
@@ -1015,7 +1036,11 @@ async function load() {
   revision = Number(row.rev);
   return row.content ? JSON.parse(row.content) : null;
 }
-function schedule() {
+// Cambiar solo los accesos no debe reescribir una novela externa ni rotar
+// sus copias. Cualquier edición pendiente o posterior conserva el guardado completo.
+let profileOnly502=false
+function schedule(mode) {
+  profileOnly502=!!file4&&mode==='profile502'&&(!dirty||profileOnly502)
   serial++;
   dirty = true;
   message("Guardando…");
@@ -1037,7 +1062,7 @@ async function flush() {
     if(file4){
       // El manuscrito y las preferencias se guardan por separado. Si solo falla
       // el perfil, el aviso debe distinguirlo de un fallo al escribir la novela.
-      await request('docWrite',{library:docData()})
+      if(!profileOnly502)await request('docWrite',{library:docData()})
       try{await profile402(true)}catch{
         dirty=current!==serial
         if(dirty)timer=setTimeout(flush,150)
@@ -1271,32 +1296,40 @@ function record(delta) {
   if (b.session?.end > Date.now()) b.session.words += delta;
 }
 var ribbonIndex
+function activeSide(){
+ const current=$('aside nav [data-a="page'+page+'"]')
+ current?.classList.add('active')
+ current?.setAttribute('aria-current','page')
+}
+function shortcutButtons(id){
+ const tools=accessCatalog(menuGroups(page))
+ const actions=chosenAccess(db,tools)[id]
+ return actions.map(action=>{
+  const item=tools.get(action)
+  if(!item)return ''
+  const title=esc(item.label)
+  return btn(item.icon,title,action,id==='side'?title:esc(item.short))
+ }).join('')
+}
+// Sustituir solo los accesos conserva el editor, Deshacer y la posición del texto.
+function refreshShortcuts(){
+ $('aside nav').innerHTML=shortcutButtons('side')
+ activeSide()
+ const strip=$('.ribbon37')
+ if(strip)strip.outerHTML=ribbon()
+}
 function ribbon(){
  if(!db.ribbon)return ''
- const groups=[
-   ['Escritura',[['page0','Manuscrito','BookOpen'],['new','Capítulo','Plus'],['page4','Notas','StickyNote'],['find','Buscar','Search'],['export','Exportar','Download']]],
-   ['Planificación',[['cork','Pizarra','PanelsTopLeft'],['folderAdd','Carpeta','FolderPlus'],['mind','Mapa mental','Sparkles'],['page2','Personajes','Users'],['v3timeline','Cronología','Timer'],['v3board','Escenas','NotebookPen']]],
-   ['Revisión',[['motor42','LanguageTool','SpellCheck'],['split37','En paralelo','PanelsTopLeft'],['all37','Continuo','BookOpen'],['replace37','Reemplazar','Search'],...(!page?[['review','Ortografía','SpellCheck'],['style32','Estilo','Pencil']]:[]),['dictionary','Diccionario','Book']]],
-   ['Aspecto',[['colors35','Temas','Palette'],['patterns36','Fondos','ImagePlus'],['v3appearance','Editor','Pencil'],['ruler','Regla','Ruler'],['ambience','Ambientes','Headphones']]]
- ]
  const active=ribbonIndex||0
- return '<div class="ribbon37"><div>'+groups.map(([name],i)=>'<button aria-pressed="'+(i===active)+'" data-a="tab37'+i+'">'+name+'</button>').join('')+btn('X','Ocultar cinta','ribbon37')+'</div><div>'+groups[active][1].map(([a,name,icon])=>btn(icon,name,a,name)).join('')+'</div></div>'
+ const tabs=destinations.slice(1).map(({id,label},i)=>'<button aria-pressed="'+(i===active)+'" data-a="'+id+'">'+label+'</button>').join('')
+ const tools=shortcutButtons('tab37'+active)
+ return '<div class="ribbon37"><div>'+tabs+btn('SlidersHorizontal','Personalizar accesos','ribbonAccess502')+btn('X','Ocultar cinta','ribbon37')+'</div><div>'+(tools||btn('Plus','Personalizar accesos','ribbonAccess502','Personalizar accesos'))+'</div></div>'
 }
-function menuBar() {
-  const group = (name, items) =>
-    "<details><summary>" +
-    name +
-    ic("ChevronDown") +
-    "</summary><div>" +
-    items
-      .filter(Boolean)
-      .map(([a, title, icon, key]) =>
-        btn(icon, title, a, title + (key ? "<kbd>" + key + "</kbd>" : "")),
-      )
-      .join("") +
-    "</div></details>";
-  return (
-    '<div class="bar">' +
+// En el panel se muestran todas las órdenes. Al navegar se respetan las
+// mismas condiciones de visibilidad que en Archivo, Novela, Vista y Ayuda.
+function menuGroups(page){
+ const groups=[]
+ const group=(label,items)=>groups.push([label,items.filter(Boolean)])
     group("Archivo", [
       ["file4-open","Abrir .tramindigo","BookOpen"],
       ["file4-save","Guardar","Archive"],
@@ -1321,7 +1354,7 @@ function menuBar() {
       ["v3drafts","Borradores del capítulo","Undo2"],
       ["history", "Historial de versiones", "Undo2"],
       ["folder", "Abrir carpeta", "Book"],
-    ]) +
+    ])
     group("Novela", [
       ["batch5","Organizar capítulos","PanelsTopLeft"],
       ["foot47","Notas al pie","BookOpen"],
@@ -1349,11 +1382,12 @@ function menuBar() {
       ["v3relations","Mapa de relaciones","Users"],
       ["v3mentions","Menciones en la novela","Search"],
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
-    ]) +
+    ])
     group("Vista", [
       !page&&["sheets471",labelSheets(b.sheets471===true),"BookOpen"],
       ["tabs5","Pestañas y favoritos","BookOpen"],
       ["guide47","Guía de páginas","BookOpen"],
+      ["access502","Personalizar accesos","SlidersHorizontal"],
       ["reset38","Restablecer barras superiores","Undo2"],
       ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
       ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
@@ -1382,7 +1416,7 @@ function menuBar() {
       ],
       !page && ["plus", "Ampliar texto", "Plus"],
       !page && ["minus", "Reducir texto", "Minus"],
-    ]) +
+    ])
     group("Herramientas", [
       ["research5","Biblioteca de investigación","BookOpen"],
       ["literary5","Revisión literaria","SpellCheck"],
@@ -1410,7 +1444,7 @@ function menuBar() {
       ["timer", "Sesión de escritura", "Timer"],
       ["ambience","Ambientes de escritura","Headphones"],
       ["sounds", "Sonidos", "Volume2"],
-    ]) +
+    ])
     group("Ayuda", [
       ["v3manual","Manual de usuario","BookOpen"],
       ["tips","¿Sabías que? Consejos","Sparkles"],
@@ -1419,7 +1453,17 @@ function menuBar() {
       ["v3feedback","Errores y sugerencias","PenLine"],
       ["v3privacy","Privacidad","Info"],
       ["v3terms","Licencia de uso","FileText"],
-      ["updates37","Buscar actualizaciones","Info"],["about", "Acerca de Tramíndigo", "Info", "F1"]]) +
+      ["updates37","Buscar actualizaciones","Info"],["about", "Acerca de Tramíndigo", "Info", "F1"]])
+ return groups
+}
+function menuBar() {
+  const markup=menuGroups(page).map(([name,items])=>
+    "<details><summary>" + name + ic("ChevronDown") + "</summary><div>" +
+    items.map(([a,title,icon,key])=>btn(icon,title,a,title+(key?"<kbd>"+key+"</kbd>":""))).join("") +
+    "</div></details>"
+  ).join("")
+  return (
+    '<div class="bar">'+markup+
     '<div class="space"></div><button class="aiLaunch" data-a="assistant">' +
     ic("Sparkles") +
     ' IA local</button>' + btn("Mic","Notas de voz","voice373") + btn("Headphones","Ambientes de escritura · Ctrl + Mayús + M","ambience") + '<button data-a="timer"  id="clock"></button>' +
@@ -2117,7 +2161,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.0.1.txt?raw'
+import terms from './Licencia-Tramindigo-5.0.2.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2428,7 +2472,7 @@ function chooseColors(){
  d.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   db.tone=tone;db.dark=['night','black'].includes(tone);db.warm=tone==='warm';db.palette=key
-  d.close();$('.bar').outerHTML=menuBar();paint();tick();schedule()
+  d.close();$('.bar').outerHTML=menuBar();refreshShortcuts();paint();tick();schedule()
  }
  d.querySelector('.primary').textContent='Aplicar apariencia'
  preview()

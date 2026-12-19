@@ -36,19 +36,80 @@ export function mountSheets(editor,book,clean){
    marker.dataset.folio=start===null?'…':String(start+i)
   }
  }
- function highlight(){
-  const s=getSelection()
-  if(!s.rangeCount||!editor.contains(s.focusNode))return
+ const scroller=editor.closest('.scroll')
+ const ruler=paper.querySelector('.measureR3')
+ let before=null,follow=false
+ // Al cruzar una columna, WebView2 puede hacer visible el primer fragmento
+ // del párrafo en vez del cursor. Conserva la posición que eligió el lector
+ // antes de que el motor haga ese desplazamiento nativo.
+ function remember(){
+  before??=scroller.scrollTop
+  queue()
+ }
+ function caretRect(s){
+  const node=s.focusNode,offset=s.focusOffset
   const caret=document.createRange()
-  caret.setStart(s.focusNode,s.focusOffset)
+  caret.setStart(node,offset)
   caret.collapse(true)
   const rect=caret.getBoundingClientRect()
-  let mid=rect.top+rect.height/2
-  if(!rect.height){
-   const el=s.focusNode.nodeType===1?s.focusNode:s.focusNode.parentElement
-   mid=el.getBoundingClientRect().top
+  if(rect.height)return rect
+  // Intro y Mayús+Intro pueden dejar un rango vacío delante de un <br>.
+  // Medirlo no añade marcas al texto ni modifica la selección o el historial.
+  if(node.nodeType===1){
+   const next=node.childNodes[offset]
+   if(next?.nodeName==='BR'){
+    const br=next.getBoundingClientRect()
+    // En un párrafo partido, Chromium mide el <br> en coordenadas de
+    // la primera columna. El carácter anterior sí sabe en qué hoja está.
+    if(wrap){
+     let prev=next.previousSibling
+     while(prev?.nodeName==='BR')prev=prev.previousSibling
+     if(prev){
+      caret.selectNodeContents(prev)
+      const last=caret.getClientRects()
+      const ref=last[last.length-1]
+      if(ref&&ref.top>br.bottom){
+       const sheets=Math.ceil((ref.top-br.bottom)/step)
+       return new DOMRect(br.x,br.y+sheets*step,br.width,br.height)
+      }
+     }
+    }
+    return br
+   }
+   if(node!==editor&&!node.textContent)return node.getBoundingClientRect()
   }
+  return null
+ }
+ function onInput(e){
+  // Al teclear, el motor puede volver a desplazar la vista DESPUÉS de input.
+  // Las inserciones del mismo fotograma comparten su posición de partida.
+  if(e.inputType)follow=true
+  queue()
+ }
+ function reveal(rect,origin){
+  const current=scroller.scrollTop
+  const top=rect.top-scroller.getBoundingClientRect().top+current
+  // Mover solo lo imprescindible. La regla fija y sus tiradores cubren
+  // parte del borde superior incluso si el cursor está dentro de la ventana.
+  const min=top+rect.height+10-scroller.clientHeight
+  const max=top-(ruler?.offsetHeight||0)-10
+  const target=Math.max(min,Math.min(origin??current,max))
+  if(Math.abs(target-current)>.5)scroller.scrollTop=target
+ }
+ function highlight(origin){
+  const s=getSelection()
+  if(!s.rangeCount||!editor.contains(s.focusNode))return
+  const rect=caretRect(s)
+  if(!rect?.height)return
+  // Mide la hoja y el cursor con el mismo desplazamiento antes de mover la vista.
+  const mid=rect.top+rect.height/2
   const i=Math.max(0,Math.min(n-1,Math.floor((mid-editor.getBoundingClientRect().top)/step)))
+  if(origin!==undefined&&s.isCollapsed&&document.activeElement===editor){
+   // El centrado inicial de input también puede perderse al pulsar una tecla física.
+   if(document.documentElement.classList.contains('typewriter')){
+    scroller.scrollTop+=rect.top-scroller.getBoundingClientRect().top-scroller.clientHeight/2
+   }else reveal(rect,origin)
+  }
   const current=layer.children[i]
   if(current===active)return
   active?.classList.remove('writing471')
@@ -102,8 +163,12 @@ export function mountSheets(editor,book,clean){
   }
   batch()
  }
+ const selectionChanged=()=>highlight()
  function layout(){
   frame=0
+  const origin=follow?before:undefined
+  before=null
+  follow=false
   if(disposed||!editor.isConnected)return
   const style=getComputedStyle(paper)
   const css=getComputedStyle(editor)
@@ -131,7 +196,7 @@ export function mountSheets(editor,book,clean){
    previous(width)
    if(start===null)folios()
   }
-  highlight()
+  highlight(origin)
  }
  function queue(){if(!frame&&!disposed)frame=requestAnimationFrame(layout)}
  const resize=new ResizeObserver(queue)
@@ -139,8 +204,9 @@ export function mountSheets(editor,book,clean){
  const attrs=new MutationObserver(queue)
  attrs.observe(editor,{attributes:true,attributeFilter:['class','style','lang']})
  document.fonts.addEventListener('loadingdone',queue)
- document.addEventListener('selectionchange',highlight)
- editor.addEventListener('input',queue)
+ document.addEventListener('selectionchange',selectionChanged)
+ editor.addEventListener('beforeinput',remember,true)
+ editor.addEventListener('input',onInput)
  layout()
  return ()=>{
   disposed=true
@@ -149,8 +215,9 @@ export function mountSheets(editor,book,clean){
   resize.disconnect()
   attrs.disconnect()
   document.fonts.removeEventListener('loadingdone',queue)
-  document.removeEventListener('selectionchange',highlight)
-  editor.removeEventListener('input',queue)
+  document.removeEventListener('selectionchange',selectionChanged)
+  editor.removeEventListener('beforeinput',remember,true)
+  editor.removeEventListener('input',onInput)
   layer.remove()
   paper.classList.remove('numbered471')
   paper.style.removeProperty('--height471')

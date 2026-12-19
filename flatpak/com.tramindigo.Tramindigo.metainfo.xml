@@ -19,6 +19,6 @@
   <description><p>Organiza capítulos, personajes y notas, revisa el manuscrito y guarda tus proyectos en archivos locales.</p></description>
   <launchable type="desktop-id">com.tramindigo.Tramindigo.desktop</launchable>
   <developer_name>Manuel Antonio González Cabrera</developer_name>
-  <releases><release version="5.0.1" date="2026-12-19"/></releases>
+  <releases><release version="5.0.2" date="2026-12-19"/></releases>
   <url type="homepage">https://tramindigo.com</url>
 </component>

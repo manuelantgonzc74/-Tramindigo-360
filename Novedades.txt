@@ -1,18 +1,20 @@
-## Tramíndigo 5.0.1 · Comprobador de actualizaciones
+## Tramíndigo 5.0.2 · Escritura en hojas y accesos personalizables
 
-La 5.0.0 permitía comprobar la versión manualmente, pero el aviso automático de escritorio no se iniciaba. La 5.0.1 consulta la última versión estable publicada en este repositorio y comprueba que haya un paquete disponible para tu sistema y arquitectura.
+### Escribe sin perder de vista la línea
 
-- **Ayuda → Buscar actualizaciones → Comprobar ahora** sigue disponible aunque desactives la consulta automática.
-- El comprobador automático está activado por defecto, salvo que tu perfil ya lo tuviera desactivado. Consulta GitHub unos segundos después de abrir la aplicación y cada 24 horas mientras siga abierta. Puedes desmarcar la casilla en cualquier momento.
-- Si hay una versión más reciente, elige **Ver actualización** o **Más tarde**. El aviso espera a que salgas del modo concentración o cierres el diálogo activo.
-- El ajuste se guarda en el equipo, por separado de los archivos de las novelas. GitHub recibe los datos habituales de conexión, incluida la IP. La consulta no transmite el manuscrito, descarga instaladores ni ejecuta programas.
-- Si la consulta falla, la comprobación manual permite reintentarla. La escritura y el guardado siguen disponibles sin conexión.
+Con **Vista → Numerar hojas del manuscrito**, el editor mantiene el cursor visible cuando un párrafo continúa en la hoja siguiente. Si bajas a mano y sigues escribiendo, la vista respeta tu posición mientras la línea siga visible. En modo máquina de escribir la línea activa permanece centrada.
 
-**Para pasar a la 5.0.1**, abre **Ayuda → Buscar actualizaciones → Abrir descargas en GitHub** y elige tu archivo en **Assets**. En la 5.0.0 también puedes pulsar **Comprobar ahora**. Si usas la 4.7.2, sigue el enlace aunque indique que ya estás al día. Las versiones 4.x solo reconocen la serie 4.
+### Elige tus accesos
 
-El manual incluido en los paquetes estrena portada ilustrada y reúne 120 temas en 12 secciones. En la página 2 encontrarás una guía para tu primera sesión y en la 127 una lista de comprobación antes de entregar el libro. Consulta las páginas 122 y 123 para configurar los avisos y descargar actualizaciones.
+Abre **Vista → Personalizar accesos** o pulsa **Personalizar accesos** en la barra izquierda. Elige la barra lateral o una pestaña de la cinta. Busca una herramienta, marca o desmarca su casilla, ajusta el orden con las flechas y pulsa **Guardar**.
 
-[Manual ilustrado](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.0.1/Manual-Tramindigo-5.0.1.pdf) · [Novedades de la serie 5](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.0.0)
+- Puedes elegir accesos diferentes en **Escritura**, **Planificación**, **Revisión** y **Aspecto**. Si la cinta está oculta, actívala en **Vista → Mostrar cinta de opciones**.
+- Prueba a dejar **Mapa mental** en la barra izquierda y **Compilar libro impreso** en Escritura. Los accesos que dependen del manuscrito aparecen al volver a él.
+- **Restablecer esta barra** recupera la selección inicial de la barra elegida. Las preferencias se guardan en el equipo. Las herramientas siguen disponibles en los menús.
+
+El [manual ilustrado](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.0.2/Manual-Tramindigo-5.0.2.pdf) explica los accesos en las páginas 17 y 18 y la escritura en hojas en las páginas 49 y 50.
+
+**Para actualizar desde la 5.0.1**, usa el aviso de actualización o entra en **Ayuda → Buscar actualizaciones → Comprobar ahora**. Pulsa **Abrir descargas en GitHub** y elige el paquete de tu equipo.
 
 ## Instalación
 
@@ -21,7 +23,7 @@ Haz una copia de tus proyectos antes de actualizar. Cierra Tramíndigo y elige e
 **Linux x86-64** · [Configura Flatpak y Flathub](https://flatpak.org/setup/). En la carpeta de descarga ejecuta
 
 ```sh
-flatpak install --user --bundle ./Tramindigo-5.0.1-Linux-x86_64.flatpak
+flatpak install --user --bundle ./Tramindigo-5.0.2-Linux-x86_64.flatpak
 flatpak run com.tramindigo.Tramindigo
 ```
 

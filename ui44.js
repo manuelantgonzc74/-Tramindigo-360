@@ -247,6 +247,8 @@ palabras|words|mots|palavras
 min de lectura|min read|min de lecture|min de leitura
 Guardando…|Saving…|Enregistrement…|Salvando…
 ✓ Guardado en el PC|✓ Saved locally|✓ Enregistré sur cet appareil|✓ Salvo no dispositivo
+Personalizar accesos|Customize shortcuts|Personnaliser les raccourcis|Personalizar atalhos
+Barra lateral izquierda|Left sidebar|Barre latérale gauche|Barra lateral esquerda
 Escritura|Writing|Écriture|Escrita
 Planificación|Planning|Planification|Planejamento
 Revisión|Review|Révision|Revisão
@@ -341,7 +343,7 @@ export const tr=label=>catalog.get(label)?.[current]??label
 // contenido editable ni sustituir HTML que contenga datos de una novela.
 export function localize(root=document){
  if(!current)return
- const selector='.bar button,.bar summary,.tools button,.tools select,.tools option[value],.ribbon37 button,aside nav button,.planTools button,.bin38,.goal section,aside>section>small,.collection>section>h1,header>b,header button[data-a]:not(#sync),footer .check,article>section>button[title],dialog>section>button,dialog form>button[type=submit],.create35 label,.create35 summary,.choices35 button,.intro35 b,.intro35 span,.create35 input[placeholder],#lex41 h3,#lex41 label,#lex41 summary,#lex41 form button,#lex41>small,.rev32 .actions button[data-a],.rev32 [data-a=learn],.symbolPicker .primary,.symbolPicker input,#closeLex,#checkLex43,#apply41,#clearGoal,.realm43 label,.removeRealm'
+ const selector='.bar button,.bar summary,.tools button,.tools select,.tools option[value],.ribbon37 button,aside nav button,aside [data-a=sideAccess502],.planTools button,.bin38,.goal section,aside>section>small,.collection>section>h1,header>b,header button[data-a]:not(#sync),footer .check,article>section>button[title],dialog>section>button,dialog form>button[type=submit],.create35 label,.create35 summary,.choices35 button,.intro35 b,.intro35 span,.create35 input[placeholder],#lex41 h3,#lex41 label,#lex41 summary,#lex41 form button,#lex41>small,.rev32 .actions button[data-a],.rev32 [data-a=learn],.symbolPicker .primary,.symbolPicker input,#closeLex,#checkLex43,#apply41,#clearGoal,.realm43 label,.removeRealm'
  for(const el of root.querySelectorAll(selector)){
    if(el.closest('[contenteditable],#text,.chapters,.cover,.atTitle'))continue
    for(const key of ['title','aria-label','placeholder']){

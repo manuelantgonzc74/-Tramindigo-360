@@ -1,4 +1,4 @@
-TRAMÍNDIGO 5.0.1 · PRIVACIDAD
+TRAMÍNDIGO 5.0.2 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
@@ -35,7 +35,7 @@ Las descargas requieren una acción explícita y usan GitHub y sus servidores de
 
 Los diccionarios locales, el análisis de formas españolas y las traducciones de interfaz se incluyen en la aplicación. No envían texto a terceros. El idioma de la interfaz pertenece al perfil y el diccionario seleccionado se conserva con la novela.
 
-Taller de autor 5.0.1
+Taller de autor 5.0.2
 Los borradores de voz, guiones y referencias importadas se conservan en el proyecto. El dictado lo gestiona el sistema o herramienta elegida, que puede enviar audio a terceros. La lectura solicita voces identificadas como locales. Las carpetas sincronizadas están sujetas a los ajustes y políticas del proveedor que elijas. Se comparte todo el archivo al colocarlo en una de esas carpetas.
 
 Herramientas de la versión 5

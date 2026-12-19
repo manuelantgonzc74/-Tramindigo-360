@@ -1,4 +1,4 @@
-# Tramíndigo 5.0.1 · Guía de comprobación
+# Tramíndigo 5.0.2 · Guía de comprobación
 
 Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación comparte el perfil local de la serie 4. La verificación del guardado y la recuperación local complementan las copias externas.
 
@@ -12,9 +12,12 @@ Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación c
 
 8. En Ayuda > Buscar actualizaciones desactiva la consulta automática. Reinicia y comprueba el ajuste. Prueba Comprobar ahora con y sin conexión. Elige Abrir descargas en GitHub y comprueba que dirige a la última publicación estable. Reactiva el ajuste si lo deseas.
 
+9. Activa Numerar hojas del manuscrito sin modo máquina de escribir. Continúa el mismo párrafo durante tres hojas. Desplázate hasta la línea activa y escribe con el teclado. Verifica que la vista no vuelva al principio del párrafo. Prueba Intro, Mayús + Intro, deshacer y cambiar el tamaño de la ventana. Repite con el centrado activado.
+10. En Vista > Personalizar accesos añade Mapa mental a la izquierda y Compilar libro impreso a la pestaña Escritura. Oculta y mueve un acceso. Guarda, cambia de sección y reinicia. Restablece una sola barra y comprueba las otras. Verifica que Cancelar descarta los cambios y que personalizar accesos no altera el archivo de la novela.
+
 ## Para quienes compilan
 
-En el código fuente etiquetado v5.0.1, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
+En el código fuente etiquetado v5.0.2, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
 
 ```sh
 npm ci
@@ -31,6 +34,8 @@ do
 done
 node testLoad4.mjs
 node test501.mjs
+node testSheets.mjs
+node testAccess502.mjs
 ```
 
 El flujo de GitHub Actions contiene la matriz de pruebas y empaquetado. Los resultados automatizados dependen de los sistemas, fuentes y dispositivos disponibles. Una prueba satisfactoria no cubre todas las combinaciones de hardware, controladores, archivos ni lectores electrónicos.
