@@ -1,3 +1,5 @@
+// Prueba del asistente en Chromium con respuestas simuladas. Permite revisar el contexto enviado
+// sin iniciar un modelo.
 import { chromium } from "playwright";
 let browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || undefined,
@@ -36,7 +38,7 @@ try {
   await p.getByText("Ayuda",{exact:true}).click();
   await p.click(".bar details[open] [data-a=about]");
   await p.waitForSelector(".about svg");
-  if (!(await p.innerText(".identity")).includes("3.6.0")) throw Error("version");
+  if (!(await p.innerText(".identity")).includes("5.0.0")) throw Error("version");
   await p.screenshot({path:"Acerca.png"});
   await p.keyboard.press("Escape");
   await p.keyboard.press("F1");

@@ -1,3 +1,4 @@
+// Ejercita la selección de la imagen lateral y el retorno al fondo original de la novela.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

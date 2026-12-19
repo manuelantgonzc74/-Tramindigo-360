@@ -1,3 +1,4 @@
+// Ejercita el menú contextual del editor y las propuestas de estilo con un manuscrito de prueba.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

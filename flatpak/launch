@@ -1,0 +1,10 @@
+#!/bin/sh
+# Lanzador dentro del entorno Flatpak. Prepara el directorio temporal de la aplicación antes de
+# iniciar Electron.
+set -eu
+umask 077
+export TMPDIR="${XDG_RUNTIME_DIR}/app/${FLATPAK_ID}"
+mkdir -p "$TMPDIR"
+platform=x11
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then platform=wayland; fi
+exec zypak-wrapper.sh /app/tramindigo/electron --ozone-platform="$platform" "$@"

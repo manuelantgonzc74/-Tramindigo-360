@@ -1,5 +1,9 @@
 //go:build !windows
 
+// Entrada del núcleo para Linux y macOS. Recibe la carpeta de datos y, opcionalmente, una novela
+// que abrir.
+// Electron intercambia mensajes JSON por las tuberías del proceso. Los diagnósticos se envían a la
+// salida de errores.
 package main
 
 import (
@@ -14,6 +18,8 @@ import (
 //go:embed editor.html
 var pageHTML string
 
+// handle recibe las acciones reenviadas por Electron a través de la entrada
+// estándar. Las operaciones compartidas con Windows se delegan en call.
 func handle(a string, p json.RawMessage) (any, error) {
 	switch a {
 	case "page":
@@ -48,13 +54,17 @@ func handle(a string, p json.RawMessage) (any, error) {
 	return call(a, p)
 }
 func main() {
-	if len(os.Args) != 2 {
+	if len(os.Args) < 2 {
 		return
 	}
 	root = os.Args[1]
 	if e := migrationBackup(); e != nil {
 		fmt.Fprintln(os.Stderr, e)
 		return
+	}
+	sessionStart()
+	if len(os.Args) == 3 {
+		openingPath = os.Args[2]
 	}
 	in := json.NewDecoder(os.Stdin)
 	out := json.NewEncoder(os.Stdout)
@@ -65,6 +75,10 @@ func main() {
 			Data   json.RawMessage
 		}
 		if in.Decode(&msg) != nil {
+			return
+		}
+		if msg.Action == "sessionEnd" {
+			sessionEnd()
 			return
 		}
 		v, e := handle(msg.Action, msg.Data)

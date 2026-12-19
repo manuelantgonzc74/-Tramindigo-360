@@ -1,0 +1,35 @@
+# Tramíndigo 5.0.0 · Guía de comprobación
+
+Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación comparte el perfil local de la serie 4. La verificación del guardado y la recuperación local complementan las copias externas.
+
+1. Abre una copia de un proyecto 4.x con un nombre distinto. Comprueba texto, imágenes, notas de voz, capítulos, color y sangrías tras cerrar y abrir la aplicación.
+2. Crea dos niveles de carpetas y abre varias pestañas. Selecciona dos capítulos con Ctrl o Cmd y cambia sus estados. Comprueba el orden del manuscrito y la edición en paralelo.
+3. Crea una pista y su resolución en Continuidad de la saga. Mueve la resolución antes de la pista y consulta Avisos. Usa la matriz para mover una escena y comprueba su ubicación en el tablero.
+4. En una nota de investigación, registra la fuente y el capítulo. Reordena los capítulos y abre la referencia. Ejecuta Revisión literaria y ve al texto de un ejemplo.
+5. Guarda un mapa con una ruta y una tarjeta vinculada. Consulta el calendario. Cierra y vuelve a abrir el libro. Comprueba las capas y exporta una rama del árbol.
+6. Compila un PDF con páginas pares e impares, créditos, dedicatoria, notas al pie e ilustraciones. Comprueba la vista previa, el corte y la impresión. Verifica tu EPUB con la revisión local y con EPUBCheck.
+7. Guarda dos cambios en el archivo. Espera a que cada guardado termine. En Archivo > Recuperar versión anterior revisa el contenido y guarda una copia con un nombre libre. Asegúrate de poder abrir el original y la copia. Repite con un archivo de prueba cifrado.
+
+## Para quienes compilan
+
+En el código fuente etiquetado v5.0.0, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
+
+```sh
+npm ci
+npm run build
+go test ./...
+go vet ./...
+TRAM_STRESS5=1 go test -count=1 ./...
+export CHROMIUM="$(command -v chromium)"
+export CORE4="$(mktemp -d)/biblioteca"
+go build -o "$CORE4" .
+for t in Workspace Continuity Map World Literary Editorial Print Recovery Research
+do
+    node "test${t}5.mjs" || exit 1
+done
+node testLoad4.mjs
+```
+
+El flujo de GitHub Actions contiene la matriz de pruebas y empaquetado. Los resultados automatizados dependen de los sistemas, fuentes y dispositivos disponibles. Una prueba satisfactoria no cubre todas las combinaciones de hardware, controladores, archivos ni lectores electrónicos.
+
+Para informar de un problema indica versión del sistema, pasos y resultado esperado. Evita incluir claves o manuscritos privados.

@@ -1,7 +1,8 @@
 #!/bin/sh
+# Retira el enlace del perfil solo cuando apunta al archivo proporcionado por este paquete.
 set -e
-target=/etc/apparmor.d/tramindigo
-if [ "$1" = remove ] && [ "$(readlink "$target" || :)" = /usr/share/tramindigo/tramindigo.apparmor ];then
+target=/etc/apparmor.d/tramindigo4
+if [ "$1" = remove ] && [ "$(readlink "$target" || :)" = /usr/share/tramindigo4/tramindigo4.apparmor ];then
  if command -v apparmor_parser >/dev/null;then apparmor_parser -R "$target" || :;fi
  rm -f "$target"
 fi

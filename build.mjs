@@ -1,3 +1,5 @@
+// Genera los diccionarios comprimidos y convierte la salida de Vite en editor.html.
+// Los archivos incrustados por Go deben estar actualizados antes de compilar el núcleo.
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
@@ -10,6 +12,10 @@ writeFileSync(
   "es.txt",
   gzipSync(JSON.stringify(data), { level: 9 }).toString("base64"),
 );
+for(const code of ["DO","ES","MX","AR","UY","CU","PR"]){
+ const data=["aff","dic"].map(ext=>readFileSync("diccionario/regional/es_"+code+"."+ext,"utf8").replaceAll("\r\n","\n"));
+ writeFileSync("es-"+code+".txt",gzipSync(JSON.stringify(data),{level:9}).toString("base64"))
+}
 await build();
 
 // WebView2 recibe una sola página con el código, estilos y fuentes incorporados.
@@ -27,7 +33,7 @@ const css = read(sheet[1]).replace(
     readFileSync("dist/" + file).toString("base64") +
     ")",
 );
-html = html
+html = html.replace("__LOGO45__", "data:image/png;base64,"+readFileSync("icono.png").toString("base64"))
   .replace(
     script[0],
     () => '<script type="module">' + read(script[1]) + "</script>",

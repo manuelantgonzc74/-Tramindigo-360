@@ -1,3 +1,4 @@
+// Automatiza Chromium en español y captura vistas del editor para ilustrar el manual.
 import {chromium} from 'playwright'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
 const p=await browser.newPage({viewport:{width:1180,height:710},deviceScaleFactor:1.6,locale:'es-ES'})

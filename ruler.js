@@ -1,3 +1,5 @@
+// Regla del editor. Convierte las posiciones de los controles en sangrías y vuelve a medirlas al
+// cambiar la vista.
 const unit=96/2.54
 export const indents=chapter=>[0,1,2].map(i=>{
  const n=chapter.indents?.[i]
@@ -45,9 +47,7 @@ export function mountRuler(editor,chapter,db,save){
  const limit=i=>Math.min(12,Math.max(0,Math.floor(((editor.parentElement.clientWidth-parseFloat(getComputedStyle(editor.parentElement).paddingLeft)-parseFloat(getComputedStyle(editor.parentElement).paddingRight))/unit-3-values.reduce((n,v,j)=>n+(j===i?0:v),0))*10)/10))
  function draw(){
   const width=host.clientWidth||editor.parentElement.getBoundingClientRect().width-2*parseFloat(getComputedStyle(editor.parentElement).paddingLeft)-2
-  const factor=Math.min(1,Math.max(0,width/unit-3)/(values.reduce((n,v)=>n+v,0)||1))
-  const [l,f,r]=values.map(v=>v*factor*unit)
-  editor.style.marginLeft=l+'px';editor.style.marginRight=r+'px';editor.style.textIndent=f+'px'
+  const [l,f,r]=applyIndents(editor,values,width)
   track.style.setProperty('--l',l+'px');track.style.setProperty('--r',r+'px')
   handles.forEach((h,i)=>{
    h.style.left=[l,l+f,width-r][i]+'px'
@@ -61,4 +61,12 @@ export function mountRuler(editor,chapter,db,save){
  const observer=new ResizeObserver(draw);observer.observe(editor.parentElement)
  draw()
  return ()=>observer.disconnect()
+}
+
+// Usa exactamente la misma reducción de sangrías para la regla y las hojas.
+export function applyIndents(editor,values,width){
+  const factor=Math.min(1,Math.max(0,width/unit-3)/(values.reduce((n,v)=>n+v,0)||1))
+  const [l,f,r]=values.map(v=>v*factor*unit)
+  editor.style.marginLeft=l+'px';editor.style.marginRight=r+'px';editor.style.textIndent=f+'px'
+  return [l,f,r]
 }

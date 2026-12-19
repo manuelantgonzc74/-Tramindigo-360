@@ -1,0 +1,11 @@
+# Entrada del menú de Linux. El marcador %f entrega al lanzador una ruta de archivo local.
+[Desktop Entry]
+Type=Application
+Name=Tramíndigo
+Comment=Planifica y escribe novelas
+Exec=tramindigo %f
+Terminal=false
+Categories=Office;WordProcessor;
+Icon=com.tramindigo.Tramindigo
+StartupWMClass=tramindigo
+MimeType=application/x-tramindigo;

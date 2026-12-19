@@ -1,3 +1,4 @@
+// Prueba histórica del asistente de proyecto y la planificación de personajes y escenas.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

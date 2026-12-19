@@ -1,3 +1,5 @@
+// Reproducción de avisos en Windows. La cola separa las solicitudes de la interfaz de las llamadas
+// a PlaySoundW.
 package main
 
 import (

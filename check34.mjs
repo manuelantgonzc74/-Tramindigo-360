@@ -1,3 +1,5 @@
+// Prueba la configuración de ambientes, la carga de audio y los controles del mezclador en
+// Chromium.
 import fs from "node:fs";let custom
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'

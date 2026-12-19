@@ -1,6 +1,79 @@
+import {foot47} from './notes47'
+import {guide47,bundled47,getFont47} from './design47'
+import {ebook47} from './ebook47'
+import {lab, validLab} from "./lab46"
+import {desk,validDesk} from "./desk45"
+import {languages,setUI,tr,localize} from './ui44'
+import {workspace5,splitControls} from './workspace5'
+function go5(i,type=0){
+ if(!b.lists[type]?.[i])return
+ page=type
+ if(!page)b.index=i
+ render();schedule()
+ if(type)document.querySelector('.collection [data-a="edit'+i+'"]')?.click()
+}
+function desk5(){return workspace5({b,modal,d,esc,schedule,render,go:go5,page})}
+import {openLiterary5} from './literary5'
+import {openContinuity5} from './continuity5'
+import {validContinuity5} from './continuityModel5.mjs'
+import {research5,validResearch5} from './research5'
+import {editorial5} from './editorial5'
+import {recovery5} from './recovery5'
+import {realms,worldTools5} from "./realms.js"
+import {symbols} from "./symbols.js"
+// Punto de entrada del editor. Coordina la novela activa, los menús, el estado de edición y la
+// persistencia.
+// Para seguir una escritura desde el teclado hasta el disco, empieza por schedule, flush y
+// request.
+import {panel42} from './motor42'
+import {lexPanel} from './words41'
+import {compact} from './archive41.mjs'
+import {numberAt,heading,chapterDialog} from './numbering'
+import {studio,validWorld,universe,writingMode,unmark} from './studio4'
+function workspace4(){
+ return studio({db,b,modal,d,esc,request,save,schedule,render,clean,validCollection,chapterText,flush,canSave:()=>!dirty&&!conflict&&!busy,openBook:(i,j)=>{
+  d.close();db.id=i;b=db.books[i];if(j!=null)b.index=j;page=0;render();schedule()
+ }})
+}
+import {printBook as compileBook} from './print38.js'
+import {organize,arrange,contextMenu} from './binder.js'
+import {voiceNotes,recording} from "./voice.js"
+import {planning,validPlan} from './planning'
+import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
-import {mountRuler,layout} from "./ruler";
-let stopRuler;
+import {mountRuler,layout,indents} from "./ruler";
+import {mountSheets,labelSheets} from './sheets471'
+let stopRuler,stopSheets
+// Alternar la vista sin regenerar el editor conserva el historial de deshacer.
+function toggleSheets(){
+ const editor=$('#text'),scroll=$('.manuscriptPane .scroll')
+ if(!editor||!scroll)return
+ const range=selected37()
+ const reverse=backward471
+ const caret=range?.cloneRange()
+ caret?.collapse(reverse)
+ const top=caret?.getBoundingClientRect().top
+ const bounds=scroll.getBoundingClientRect()
+ const anchor=top>=bounds.top&&top<bounds.bottom
+ const fraction=scroll.scrollTop/Math.max(1,scroll.scrollHeight-scroll.clientHeight)
+ b.sheets471=b.sheets471!==true
+ stopSheets?.()
+ stopSheets=b.sheets471?mountSheets(editor,b,clean):null
+ const button=$('.bar [data-a=sheets471]')
+ const label=labelSheets(b.sheets471)
+ button.title=label
+ button.setAttribute('aria-label',label)
+ button.lastChild.textContent=label
+ if(range){
+  editor.focus({preventScroll:true})
+  const sel=getSelection()
+  if(reverse)sel.setBaseAndExtent(range.endContainer,range.endOffset,range.startContainer,range.startOffset)
+  else{sel.removeAllRanges();sel.addRange(range)}
+ }
+ if(anchor)scroll.scrollTop+=caret.getBoundingClientRect().top-top
+ else scroll.scrollTop=fraction*(scroll.scrollHeight-scroll.clientHeight)
+ schedule()
+}
 import logo from "./icono.svg?raw";
 import {version} from "./package.json";
 import { review, attachReview, selectChapter } from "./revision";
@@ -18,6 +91,7 @@ const fonts = [
   "Courier New",
   "Consolas",
   "DM Sans Variable",
+  ...bundled47,
 ];
 const font = () => (fonts.includes(b.font) ? b.font : "Lora");
 const fontStyle = () =>
@@ -28,11 +102,11 @@ import "@fontsource/lora/latin-600.css";
 import {
   createIcons,
   BookOpen,
-  PanelsTopLeft,
+  FolderPlus, PanelsTopLeft,
   Users,
   MapPin,
   StickyNote,
-  Info, Volume2, Headphones, Palette,
+  Info, Volume2, Headphones, Palette, Mic,
   ChevronsUpDown,
   Plus,
   FileText,
@@ -68,11 +142,11 @@ import {
 const icons = {
   SpellCheck,
   BookOpen,
-  PanelsTopLeft,
+  FolderPlus, PanelsTopLeft,
   Users,
   MapPin,
   StickyNote,
-  Info, Volume2, Headphones, Palette,
+  Info, Volume2, Headphones, Palette, Mic,
   ChevronsUpDown,
   Plus,
   FileText,
@@ -169,7 +243,7 @@ let db,
   focus = false;
 const list = () => b.lists[page === 1 ? 0 : page],
   chap = () => b.lists[0][b.index],
-  paint = () => createIcons({ icons }),
+  paint = () => { createIcons({ icons });arrange(db,schedule);localize() },
   clean = (h) =>
     purify.sanitize(h, {
       ALLOWED_ATTR:["style"], ALLOW_DATA_ATTR:false, ALLOW_ARIA_ATTR:false, ALLOWED_TAGS: [
@@ -191,6 +265,8 @@ const list = () => b.lists[page === 1 ? 0 : page],
       ],
     });
 const cachedText=new WeakMap()
+// La caché se invalida al cambiar el HTML del capítulo. La identidad del objeto
+// por sí sola no basta porque el editor modifica el capítulo en memoria.
 function chapterText(c){
  const old=cachedText.get(c)
  if(old?.body===c.body)return old.text
@@ -204,6 +280,8 @@ function plain(h) {
   return el.textContent.trim();
 }
 const count = (s) => s.match(/[\p{L}\p{N}]+/gu)?.length || 0;
+import {drawGoal,editGoal,targetWords,progressText} from './chapterGoal'
+function chapterGoal(c){editGoal({c,n:count(chapterText(c)),modal,esc})}
 const counts = new WeakMap();
 function stats() {
   let words = b.lists[0].map((x) => {
@@ -215,19 +293,21 @@ function stats() {
       return cached.n;
     }),
     sum = words.reduce((a, v) => a + v, 0);
+  if(!page)guide47(b,words);
   $("#progress").textContent =
     novelProgress(sum).toLocaleString("es-ES") +
     " / " +
     b.goal.toLocaleString("es-ES") +
-    " palabras";
+    " "+tr("palabras");
   $(".goal progress").value = novelProgress(sum);
   if(b.goalBase!=null)$("#progress").textContent+=" · desde el reinicio";
   if (!page)
     $("#words").textContent =
       words[b.index] +
-      " palabras  ·  " +
+      " "+tr("palabras")+"  ·  " +
       Math.ceil(words[b.index] / 220) +
-      " min de lectura";
+      " "+tr("min de lectura");
+  if(!page)drawGoal($('#chapterGoal'),words[b.index],targetWords(chap()))
   return sum;
 }
 function save() {
@@ -289,7 +369,25 @@ function toggleFocus(){
  change.then(()=>requestAnimationFrame(align))
 }
 
+const planner=()=>planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
+// La interfaz pertenece al perfil de este equipo. El diccionario viaja en
+// style4 con cada novela y conserva los códigos regionales de archivos antiguos.
+function languageSettings(){
+ const variants=['Español general','Español dominicano','Español de España','Español mexicano','Argentina','Uruguay','Cuba','Puerto Rico','English (US)','Français','Português (Brasil)']
+ const note=tr('Local y sin conexión. El tesauro, la gramática y el estilo son de español. Algunas herramientas avanzadas siguen en español.')
+ modal(tr('Idioma y diccionario'),'<label>'+tr('Idioma de la interfaz')+'<select id="ui44"></select></label><label>'+tr('Diccionario de esta novela')+'<select id="dict44"></select></label><p>'+note+'</p>',()=>{
+   db.ui44=$('#ui44').selectedIndex
+   b.style4={...b.style4,locale:$('#dict44').selectedIndex}
+ })
+ for(const [id,values,current] of [['#ui44',languages,db.ui44],['#dict44',variants,b.style4?.locale]]){
+   $(id).replaceChildren(...values.map(label=>new Option(label)))
+   $(id).selectedIndex=Number.isInteger(current)&&values[current]?current:0
+ }
+}
 function render() {
+  setUI(db.ui44)
+  document.getElementById('lex41')?.remove()
+  stopSheets?.();stopSheets=null
   stopRuler?.();
   if(!focus&&!exitFocus.hidden)windowMode(false)
   updateAppearance()
@@ -299,24 +397,32 @@ function render() {
   app.innerHTML = `<aside><button class="brand" title="Acerca de Tramíndigo" data-a="about">${logo} Tramíndigo</button>
 <div class="coverFrame"><button class="cover" title="Mis novelas" data-a="books"><canvas width="600" height="270"></canvas><span>${esc(b.title)}</span>${ic("ChevronsUpDown")}</button>${btn("ImagePlus","Cambiar imagen de la novela","banner")}</div>
 <nav>${names.map((v, i) => btn(sym[i], v, "page" + i, v)).join("")}</nav>
-<section><small>CAPÍTULOS</small>${btn("Plus", "Nuevo capítulo", "new")}</section>
-<div class="chapters">${b.lists[0].map((v, i) => btn("FileText", "Capítulo " + (i + 1), "chap" + i, "<span>" + esc(v.title) + "</span>")).join("")}</div>
+<section><small>CAPÍTULOS</small><div class="planTools">${btn("PanelsTopLeft","Pizarra de capítulos","cork")}${btn("FolderPlus","Nueva carpeta","folderAdd")}${btn("Plus","Nuevo capítulo","new")}</div></section>
+<div class="chapters">${planner().rail()}</div>
+<button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${(b.trash?.length||0)+(b.folderBin?.length||0)}</small></button>
 <div class="goal"><section>${ic("Target")} Objetivo de escritura ${btn("Pencil", "Editar objetivo", "goal")}</section><progress max="${b.goal}"></progress><div id="progress"></div></div></aside>
-<main>${menuBar()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${names[page]}</b> ${!page ? ic("ChevronRight") + "<span>Capítulo " + (b.index + 1) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
+<main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${tr(names[page])}</b> ${!page ? ic("ChevronRight") + "<span>"+tr("Capítulo")+" " + numberAt(chap(),b.index) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
   !page
-    ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
-<div class="scroll"><article><section><small>CAPÍTULO ${b.index + 1}</small>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div>
-<footer><button data-a="diary" id="today"></button><span id="words"></span><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
+    ? `<div class="tools">${focus ? btn("SpellCheck", "Revisar capítulo", "review") : ""}<select title="Estilo de párrafo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option></select><select id="fontChoice" title="Fuente del manuscrito" aria-label="Fuente del manuscrito">${fonts.map((f) => "<option " + (font() === f ? "selected" : "") + ">" + f + "</option>").join("")}</select><hr><button type="button" data-a="symbols" title="Insertar símbolo" aria-label="Insertar símbolo">Ω</button>${btn("SquareDashed","Seleccionar todo","selectChapter")}${[["Bold", "Negrita"], ["Italic", "Cursiva"], ["Underline", "Subrayado"], ["Strikethrough", "Tachado"], null, ["AlignLeft","Alinear a la izquierda","justifyLeft"],["AlignCenter","Centrar","justifyCenter"],["AlignRight","Alinear a la derecha","justifyRight"],["AlignJustify","Justificar","justifyFull"],null,["List", "Viñetas", "insertUnorderedList"], ["ListOrdered", "Lista numerada", "insertOrderedList"], ["Quote", "Cita", "quote"], null, ["Undo2", "Deshacer", "undo"], ["Redo2", "Rehacer", "redo"]].map((a) => (a ? btn(a[0], a[1], "fmt" + (a[2] || a[0])) : "<hr>")).join("")}<div class="space"></div>${btn("NotebookPen", "Notas del capítulo", "note")}${btn(focus ? "Minimize" : "Maximize", "Modo concentración", "focus")}</div>
+<div class="manuscriptPane"><div class="scroll"><article><section><small>${tr("CAPÍTULO")} ${numberAt(chap(),b.index)}</small><button id="chapterGoal" data-a="goalChapter">${ic("Target")}<span></span><progress hidden aria-label="Progreso del capítulo"></progress></button>${btn("Ellipsis", "Opciones del capítulo", "edit" + b.index)}</section><h1 contenteditable="plaintext-only">${x.title === "Sin título" ? "" : esc(x.title)}</h1><div id="text" contenteditable="true" spellcheck="true">${clean(x.body)}</div></article></div></div>
+<footer><button data-a="diary" id="today"></button><span id="words"></span><button type="button" id="guide47" data-a="guide47" hidden></button><button class="check" data-a="review" title="Ortografía, gramática y estilo (F7)">${ic("SpellCheck")} Revisar</button><div class="space"></div>${btn("Minus", "Reducir tamaño", "minus")}<span id="zoom">${db.zoom || 100}%</span>${btn("Plus", "Aumentar tamaño", "plus")}</footer>`
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
           (v, i) =>
-            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? i + 1 + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? v.note : v.body)}</p></div>`,
+            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? numberAt(v,i) + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? (v.synopsis??v.note) : v.body)}</p>${page===4?'<div class="pictures" data-gallery="'+i+'"></div>':''}</div>`,
         )
         .join("")}</div></div>`
 }</main>`;
   $("nav").children[page].className = "active";
-  $(".chapters").children[b.index].className = "current";
+  $('.chapters [data-a="chap'+b.index+'"]').className="current"
+  planner().mount(page)
+  desk5().mount()
+  bindBinMenu($(".bin38"))
+  const shared=universe(db,b)
+  Object.defineProperty(b,'author41',{configurable:true,enumerable:false,get:()=>db.author41||''})
+  Object.defineProperty(b,"sharedTerms4" ,{configurable:true,enumerable:false,get:()=>[String(shared?.words||''),...(shared?.cards||[]).map(c=>c.name+' '+(c.aliases||''))].join(' ').match(/[\p{L}\p{M}]+/gu)||[]})
+  organize({chapterGoal,addChapter,b,modal,esc,render,save,folder:planner().folder,entry,chapterText,count})
   $("#slot").append(status);
   showBanner($(".cover canvas"),b.banner);
   paint();
@@ -325,6 +431,7 @@ ${
   showRefs();
   if (!page) {
     $("#text").style.fontSize = (db.zoom || 100) * 0.19 + "px";
+    if(bundled47.includes(font()))getFont47(font(),request).catch(()=>console.warn("Fuente no disponible"));
     $("#text").oninput = (e) => {
       let before = counts.get(x)?.n || 0;
       x.body = e.target.innerHTML;
@@ -345,8 +452,9 @@ ${
       tick();
       schedule();
     };
+    writingMode($("#text"),db,b,c=>workspace4().card(c))
     stopRuler=mountRuler($("#text"),x,db,save)
-    attachReview({editor:$("#text"), book:b, modal, esc, btn, save, request});
+    attachReview({lex:r=>vocabulary43(r),sendAtlas:t=>planner().mind(t),editor:$("#text"), book:b, modal, esc, btn, save, request});
     $("#text").onpaste = (e) => {
       e.preventDefault();
       document.execCommand(
@@ -363,12 +471,14 @@ ${
     };
     $("h1").oninput = (e) => {
       x.title = e.target.textContent.trim() || "Sin título";
-      $(".current span").textContent = x.title;
+      $('.chapters .current span').textContent = (b.folders?.length||b.lists[0].some(c=>c.number401) ? numberAt(x,b.index)+'. ' : '')+x.title;
       save();
     };
     $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
+    if(b.sheets471===true)stopSheets=mountSheets($("#text"),b,clean)
     $("#fontChoice").onchange = (e) => {
       b.font = e.target.value;
+    if(bundled47.includes(font()))getFont47(font(),request).catch(()=>console.warn("Fuente no disponible"));
       $("#text").style.fontFamily = '"' + font() + '", Georgia, serif';
       save();
     };
@@ -379,7 +489,7 @@ ${
   }
 }
 function modal(title, html, fn) {
-  d.innerHTML = `<section><h2>${title}</h2>${btn("X", "Cerrar", "close")}</section><form>${html}${fn ? '<button class="primary" type="submit">Guardar</button>' : ""}</form>`;
+  d.innerHTML = `<section><h2>${tr(title)}</h2>${btn("X", "Cerrar", "close")}</section><form>${html}${fn ? '<button class="primary" type="submit">Guardar</button>' : ""}</form>`;
   d.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     const chapter = chap(),
@@ -402,17 +512,15 @@ const field = (v) =>
     '<textarea placeholder="Escribe aquí…">' + esc(v) + "</textarea>",
   val = () => $("dialog input").value.trim(),
   body = () => $("dialog textarea").value;
-function addChapter() {
-  modal("Nuevo capítulo", field(""), () => {
-    b.index = b.lists[0].push(entry(val())) - 1;
-    page = 0;
-  });
+function addChapter(current,folder,after) {
+  chapterDialog({b,modal,esc,entry,onSelect:()=>{page=0}},current,folder,after)
 }
 document.onmousedown = (e) => {
-  if (e.target.closest('[data-a^="fmt"],[data-a=assistant]'))
+  if(!page&&!d.open)rememberSelection();
+  if (e.target.closest('[data-a^="fmt"],[data-a=assistant],[data-a=symbols]'))
     e.preventDefault();
 };
-document.onclick = (e) => {
+document.onclick = async (e) => {
   if (
     document.body.classList.contains("toggle") &&
     !e.target.closest("aside,dialog") &&
@@ -427,6 +535,58 @@ document.onclick = (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==='research5')return research5({b,d,modal,esc,schedule,render,go:i=>go5(i)})
+  if(a==='editorial5')return editorial5({d,modal})
+  if(a==='recovery5')return recovery5({b,request,modal,d,esc,schedule,clean,render,canSave:()=>!busy&&!dirty&&!conflict&&!fileBusy})
+  if(a==='story5'||a==='matrix5')return openContinuity5({b,db,schedule,esc,modal,go:i=>go5(i),tab:a==='story5'?'story':'matrix'})
+  if(a==='calendar5'||a==='magic5')return worldTools5(b,modal,d,schedule,a,db)
+  if(a==='literary5')return openLiterary5({b,db,esc,modal,clean,schedule,go:i=>go5(i)})
+  if(a==="tabs5")return desk5().browse()
+  if(a==="batch5")return desk5().batch()
+  if(a==="lab46")return lab({b,d,modal,esc,editor:page===0?$("#text"):null,range:selected37(),schedule,request,file:file4,files:files4,chapterText,pending:()=>dirty||busy||conflict})
+  if(a==="desk45")return desk({b,d,modal,esc,chapterText,count,schedule,open:i=>{page=0;b.index=i;render();schedule()}})
+  if(a==='language44')return languageSettings()
+  if(a==='motor42')return openMotor42()
+  if(a==='lex41')return vocabulary43()
+  if(a==='health41'){
+   const size=v=>new Blob([JSON.stringify(v)]).size/1048576
+   const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...(x.realms43||[]).flatMap(r=>r.maps.map(m=>m.src)),...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
+   modal('Diagnóstico del proyecto','<p>'+data.books.length+' novela(s) · '+b.lists[0].length+' capítulos en la novela activa</p><p>Datos en memoria, sin audios: '+total.toFixed(2)+' MiB<br>Historial de versiones: '+snap.toFixed(2)+' MiB<br>Imágenes de notas y mapas: '+images.toFixed(2)+' MiB</p><p>Índice aproximado: '+Math.max(0,total-images).toFixed(2)+' de 96 MiB. Proyecto con audios: límite de 256 MiB. Las cifras pueden variar al codificar el archivo.</p><p>'+((total-images)>72||total>190?'Precaución: exporta una copia y revisa el historial. ':'')+(dirty?'Hay cambios pendientes de guardar.':'Sin cambios pendientes.')+'</p><p>Para gestionar las instantáneas usa Novela → Versiones y tareas.</p>')
+   return
+  }
+  if(a==="goalChapter")return chapterGoal(chap())
+  if(a==="number401")return addChapter(chap())
+  if(a.startsWith('file4-'))return files4(a.slice(6))
+  if(file4&&["restore37",'history','settings37','restore','import'].includes(a))return alert('Vuelve a la biblioteca desde Archivo para usar esta función. Para revisar el documento usa Novela > Versiones y tareas.')
+  if(file4&&(a==="create"||a==="v3wizard")){await files4("home");if(file4)return}
+  if(a.startsWith('studio4-'))return workspace4()[a.slice(8)]()
+  if(a==="print38")return compileBook({b,modal,esc,chapterText,clean,request,schedule})
+  if(a==="ebook47")return ebook47({b,modal,esc,chapterText,clean,schedule})
+  if(a==="sheets471")return toggleSheets()
+  if(a==="guide47")return modal("Guía de páginas",`<label>Palabras por página<select id="density47"><option value="0">Desactivada</option>${[200,250,275,300,350,400].map(n=>'<option '+(n===b.density47?'selected':'')+'>'+n+'</option>').join('')}</select></label><p>La barra inferior estima las páginas del capítulo y el total de la novela. Cada capítulo con texto comienza en página nueva. Consulta la cantidad maquetada en Compilar libro impreso.</p>`,()=>{b.density47=Number(d.querySelector('#density47').value)})
+  if(a==='reset38'){
+    if(confirm('¿Restablecer la posición de los menús, accesos, cinta y formato?')){
+      delete db.toolbar38;render();schedule()
+    }
+    return
+  }
+  if(a==='ribbon37'){
+    db.ribbon=!db.ribbon;render();schedule();return
+  }
+  if(a.startsWith('tab37')){
+    ribbonIndex=Number(a.slice(5));$('.ribbon37').outerHTML=ribbon();paint();return
+  }
+  if(a==="voice373")return voiceNotes({book:b,chapter:chap(),modal,request,save,esc})
+  if(a==='cork')return planner().cork()
+  if(a==='folderAdd')return planner().folder()
+  if(a==="realms")return realms(b,modal,d,schedule)
+  if(a==='mind')return planner().mind()
+  if(a==='tips')return planner().tips()
+  if(a==="split37" ||a==="all37")return openDesk(a==="all37")
+  if(a==="replace37")return replaceDialog()
+  if(a==="edit37")return editChapters()
+  if(a==="trash37")return trashDialog()
+  if(a==="comment37")return commentDialog()
   if (a==="ambience") return ambient.open()
   if (a==="sounds") return soundDialog()
   if (a.startsWith("hear-")) return playCue(a.slice(5),Number($("#volume").value))
@@ -475,6 +635,8 @@ document.onclick = (e) => {
     return;
   }
   if (a === "diary") return diary();
+  if(a==="foot47")return foot47({b,editor:$("#text"),range:selected37(),modal,d,esc,schedule})
+  if(a==="symbols")return symbols($("#text"),selected37(),modal,d)
   if(a==="selectChapter")return selectChapter($("#text"))
   if (a === "find") return find();
   if (a.startsWith("hit")) return jump(i);
@@ -505,7 +667,11 @@ document.onclick = (e) => {
   }
   if(a==="pdf")return printBook(false)
   if (a === "backup") return backup();
+  if(a==="settings37")return backupSettings()
+  if(a==="updates37")return checkUpdates()
+  if(a==="fullHistory37")return replaceLibrary(previous)
   if (a === "retry") {
+    if(conflict)return recoverConflict()
     d.close();
     return flush();
   }
@@ -564,75 +730,24 @@ document.onclick = (e) => {
       field(b.title),
       () => (b.title = val()),
     );
-  if (a === "import") {
+  if (a === "import"||a==="restore37") {
     let input = document.createElement("input");
     input.type = "file";
     input.accept = ".json";
     input.onchange = async () => {
       try {
         let v = JSON.parse(await input.files[0].text());
-        if (Array.isArray(v?.books) && v.books.length) {
-          const imported = v.books;
-          if(!imported.every(validExtras))throw Error()
-          if (
-            !imported.every(
-              (n) =>
-                typeof n?.title === "string" &&
-                Number.isFinite(n.goal) &&
-                Array.isArray(n.lists) &&
-                n.lists.length === 5 &&
-                Number.isInteger(n.index) &&
-                n.lists[0][n.index] &&
-                n.lists.every(
-                  (group) =>
-                    Array.isArray(group) &&
-                    group.every((item) =>
-                      ["title", "body", "note"].every(
-                        (k) => typeof item[k] === "string",
-                      ),
-                    ),
-                ),
-            )
-          )
-            throw Error();
-          if (!confirm("¿Añadir " + imported.length + " novelas como copias?"))
-            return;
-          for (const n of imported) {
-            n.lists[0].forEach((x) => (x.body = clean(x.body)));
-            db.books.push(n);
-          }
-          db.id = db.books.length - imported.length;
-          b = db.books[db.id];
-          page = 0;
-          d.close();
-          render();
-          save();
-          return;
+        const incoming=Array.isArray(v?.books)?v:{books:[v],id:0}
+        if(!validCollection(incoming))throw Error()
+        for(const n of incoming.books)for(const c of n.lists[0])c.body=clean(c.body)
+        if(a==="restore37"){
+          if(!Array.isArray(v.books))throw Error()
+          return replaceLibrary(v)
         }
-        if (
-          !validExtras(v)||!Number.isInteger(v.index) ||
-          !v.lists[0][v.index] ||
-          typeof v.title !== "string" ||
-          !Number.isFinite(v.goal) ||
-          v.lists.length !== 5 ||
-          !v.lists.every(
-            (l) =>
-              Array.isArray(l) &&
-              l.every((x) =>
-                ["title", "body", "note"].every(
-                  (k) => typeof x[k] === "string",
-                ),
-              ),
-          )
-        )
-          throw Error();
-        v.lists[0].forEach((x) => (x.body = clean(x.body)));
-        b = v;
-        db.id = db.books.push(v) - 1;
-        page = 0;
-        d.close();
-        render();
-        save();
+        if(!confirm("¿Añadir "+incoming.books.length+" novelas como copias?"))return
+        db.id=db.books.length
+        db.books.push(...incoming.books)
+        b=db.books[db.id];page=0;d.close();render();save()
       } catch {
         alert("Copia no válida");
       }
@@ -651,6 +766,7 @@ document.onclick = (e) => {
   }
   if (a.startsWith("chap")) {
     b.index = i;
+    if(b.tabs5)b.lists[0][i].open5=true
     page = 0;
   }
   if (a === "goal") return goalDialog(false);
@@ -667,19 +783,21 @@ document.onclick = (e) => {
     return modal(
       page < 2 ? "Capítulo y notas" : names[page],
       field(v.title) +
-        area(v[key]) + (page===2?profile(v):"")+
+        area(v[key]) + (page<2?planner().chapterFields(v):'') + (page===2?profile(v):"")+
         (l[i] && (page >= 2 || l.length > 1)
           ? btn("Trash2", "Eliminar", "del" + i, "Eliminar")
           : ""),
       () => {
         v.title = val();
-        v[key] = body();if(page===2)v.traits=characterFields.map((_,k)=>pick("trait"+k))
+        v[key] = body();if(page<2)planner().readFields(v);if(page===2)v.traits=characterFields.map((_,k)=>pick("trait"+k))
         if (!l[i]) l.push(v);
       },
     );
   }
   if (a.startsWith("del")) {
-    if (!confirm("¿Eliminar «" + l[i].title + "» y su contenido?")) return;
+    if(page<2&&l.length<2)return
+    if(!confirm("¿Mover «"+l[i].title+"» a la papelera?"))return
+    (b.trash??=[]).unshift({item:l[i],group:page<2?0:page,index:i,links:page===2?(b.relations||[]).filter(r=>r.a===l[i].uid||r.z===l[i].uid):[]})
     if(page===2&&l[i].uid)b.relations=b.relations?.filter(r=>r.a!==l[i].uid&&r.z!==l[i].uid)
     l.splice(i, 1);
     if (page < 2) b.index = Math.max(0, l.indexOf(x));
@@ -721,7 +839,7 @@ document.onclick = (e) => {
       esc(b.title) +
       "</h1>" +
       b.lists[0]
-        .map((v) => "<h2>" + esc(v.title) + "</h2>" + layout(v,clean(v.body)))
+        .map((v,i) => "<h2>" + esc(heading(b,v,i)) + "</h2>" + layout(v,clean(v.body)))
         .join("");
     let link = document.createElement("a");
     link.href = URL.createObjectURL(
@@ -734,7 +852,7 @@ document.onclick = (e) => {
       ]),
     );
     link.download = b.title + "." + a;
-    link.click();
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
     d.close();
     return;
   }
@@ -743,6 +861,103 @@ document.onclick = (e) => {
   render();
   save();
 };
+let file4='',home4=null,fileBusy=false,desktop4=false
+function fileStatus(){
+ document.title=file4?file4.split(/[\\/]/).pop()+' · Tramíndigo':'Tramíndigo'
+ message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
+}
+// Local appearance belongs to the profile. Do not put it in shared documents.
+const appearance402=['ui44','author41','tone','dark','warm','palette','patterns']
+// Guarda en la biblioteca la referencia para reanudar y una copia de las preferencias visuales del
+// proyecto.
+async function profile402(resume){
+ const next={...home4,resume402:resume}
+ for(const k of appearance402)next[k]=structuredClone(db[k])
+ if(home4.resume402===resume&&appearance402.every(k=>JSON.stringify(next[k])===JSON.stringify(home4[k])))return
+ const result=await request('save',{rev:revision,library:next})
+ if(result.conflict)throw Error('409')
+ if(!Number.isSafeInteger(result.rev))throw Error('profile')
+ revision=result.rev
+ home4=next
+}
+// Devuelve todos los libros del archivo abierto o solo el activo de la biblioteca. El índice se
+// calcula dentro de esa selección y solo viajan las sagas vinculadas.
+function docData(){
+ const books=file4?db.books:[b]
+ return {books,id:books.indexOf(b),sagas4:(db.sagas4||[]).filter(s=>books.some(n=>n.saga4===s.id))}
+}
+// Espera el guardado en curso y fuerza el último volcado. El error pending impide continuar con
+// cambios sin guardar o en conflicto.
+async function settleFile(){
+ while(busy)await new Promise(r=>setTimeout(r,60))
+ await flush()
+ if(dirty||conflict||busy)throw Error('pending')
+}
+async function files4(op,index=-1,pass=''){
+ if(fileBusy)return
+ if(recording())return alert("Termina la grabación antes de cambiar de archivo.")
+ if(op==='recent'){
+  const paths=await request('docRecent')
+  modal('Archivos recientes',paths.length?paths.map((v,i)=>'<button type="button" class="recent4" data-file="'+i+'">'+esc(v)+'</button>').join(''):'<p>Aún no has abierto archivos.</p>')
+  d.querySelectorAll('[data-file]').forEach(el=>el.onclick=()=>{d.close();files4('open',+el.dataset.file)})
+  return
+ }
+ fileBusy=true
+ const prior=app.inert
+ app.inert=true
+ try{
+  if(op==='as'&&file4){
+   clearTimeout(timer);timer=null
+   while(busy)await new Promise(r=>setTimeout(r,50))
+  }else await settleFile()
+  if(op==='save'&&file4){fileStatus();return}
+  if(op==='home'){
+   if(file4){
+    await profile402(false);await request('docClose');file4='';db=home4;home4=null;b=db.books[db.id]
+    page=0;focus=false;d.close();render();fileStatus()
+   }
+   return
+  }
+  const writing=op==='as'||op==='save'
+  if(index===-1&&op!=='startup'&&op!=='unlock'){
+   if(!await request('docPick',{save:writing,name:b.title}))return
+  }
+  const current=serial
+  let data,path
+  if(writing){
+   data=docData()
+   if(!validCollection(data))throw Error()
+   const r=await request('docAs',{library:data})
+   path=r.path
+  }else{
+   const details=await request('docChoose',{index,startup:op==='startup'})
+   path=details.path
+   if(details.encrypted&&op!=='unlock'){
+    modal('Abrir proyecto cifrado','<label>Contraseña<input type="password" id="unlock4" autocomplete="off" required></label><p>Los audios de trabajo se extraen en la carpeta local del equipo.</p>',null)
+    const form=d.querySelector('form')
+    form.insertAdjacentHTML('beforeend','<button class="primary" type="submit">Abrir</button>')
+    form.onsubmit=e=>{e.preventDefault();const key=$('#unlock4').value;d.close();files4('unlock',-1,key)}
+    return
+   }
+   const read=await request('docRead',{pass})
+   data=read.library
+   if(!validCollection(data)||serial!==current)throw Error()
+   for(const book of data.books)for(const chapter of book.lists[0])chapter.body=clean(chapter.body)
+   data.books.forEach(compact)
+   await request('docAttach',{path:read.hash,pass})
+  }
+  if(!path)throw Error()
+  if(!file4)home4=db
+  file4=path
+  db={...structuredClone({...home4,books:[],sagas4:[]}),books:structuredClone(data.books),sagas4:structuredClone(data.sagas4||[]),id:data.id}
+  b=db.books[db.id];page=0;focus=false;dirty=false;clearTimeout(timer);timer=null
+  d.close();render();fileStatus()
+  try{await profile402(true)}catch{message('Proyecto abierto · No se guardó la sesión',true)}
+ }catch(e){
+  alert(e.message==='pending'?'Quedan cambios pendientes. Guarda una copia con Guardar como antes de continuar.':(op==='as'||op==='save')?'No se creó el archivo. Elige un nombre nuevo terminado en .tramindigo y comprueba los permisos y el espacio.':'No se pudo abrir el archivo. Comprueba su ubicación, integridad y contraseña.')
+ }finally{fileBusy=false;app.inert=prior;if(dirty&&!timer&&!conflict)timer=setTimeout(flush,1200)}
+}
+
 let revision,
   dirty = false,
   busy = false,
@@ -750,17 +965,23 @@ let revision,
   conflict = false,
   serial = 0;
 const status = document.createElement("button");
-status.id = "sync";
+status.id = "sync";status.setAttribute("aria-live","polite");
 document.body.append(status);
 function message(text, error = false) {
-  status.textContent = text;
+  status.textContent = tr(text);
   status.classList.toggle("warning", error);
-  status.title = "Estado y opciones de guardado";
+  status.title = file4||"Estado y opciones de guardado";
 }
+// Las acciones del editor llegan a plumaAPI. Sigue el recorrido en main_windows.go
+// para WebView2 o en shell/preload.cjs y shell/main.cjs para Electron.
 async function request(action, payload = {}) {
+  if(action==="voiceDelete"&&home4?.books.some(n=>n.voices?.some(v=>v.key===payload.key)))return true
   return window.plumaAPI("PLUMA_TOKEN", action, payload);
 }
 window.closePluma = async () => {
+  if(installing381||fileBusy)return
+  if(updating&&!confirm("Hay una consulta o descarga en curso. ¿Salir y cancelarla?"))return
+  if(recording()){alert("Detén y guarda la grabación antes de salir.");return}
   if (busy) {
     setTimeout(window.closePluma, 100);
     return;
@@ -770,7 +991,10 @@ window.closePluma = async () => {
   else options();
 };
 addEventListener("keydown", (e) => {
-  if (e.key === "F7" && !page && !d.open) {
+  if(desktop4&&(e.ctrlKey||e.metaKey)&&!d.open&&['s','o'].includes(e.key.toLowerCase())){
+   e.preventDefault();files4(e.key.toLowerCase()==='o'?'open':e.shiftKey?'as':'save');return
+  }
+  if (e.key === "F7"  && !page && !d.open) {
     e.preventDefault();
     review({ editor: $("#text"), book: b, modal, esc, btn, save, request });
     return;
@@ -795,9 +1019,12 @@ function schedule() {
   dirty = true;
   message("Guardando…");
   if (timer && !conflict) return;
-  if (!conflict) timer = setTimeout(flush, 850);
+  if (!conflict) timer = setTimeout(flush, Number.isInteger(db.seconds4)?Math.max(1,Math.min(30,db.seconds4))*1000:850);
   else message("Conflicto · Ver opciones", true);
 }
+// Una pulsación durante el guardado cambia serial. Al terminar la escritura,
+// solo se limpia dirty si seguimos en la misma edición. De lo contrario se
+// programa otro guardado para incluir lo que se escribió durante la espera.
 async function flush() {
   clearTimeout(timer);
   timer = null;
@@ -805,33 +1032,46 @@ async function flush() {
   busy = true;
   const current = serial;
   try {
+    if(!validCollection(db))throw Error("Datos incompletos")
+    if(file4){
+      // El manuscrito y las preferencias se guardan por separado. Si solo falla
+      // el perfil, el aviso debe distinguirlo de un fallo al escribir la novela.
+      await request('docWrite',{library:docData()})
+      try{await profile402(true)}catch{
+        dirty=current!==serial
+        if(dirty)timer=setTimeout(flush,150)
+        message('Manuscrito guardado · No se guardó la apariencia',true)
+        return
+      }
+      dirty=current!==serial
+      if(dirty)timer=setTimeout(flush,150)
+      else fileStatus()
+      return
+    }
+    // La biblioteca usa la revisión que devolvió el núcleo. Un conflicto detiene
+    // los reintentos automáticos para evitar sobrescribir cambios de otra sesión.
     const result = await request("save", { rev: revision, library: db });
-    if (result.rev !== revision + 1) throw Error();
+    if(result.conflict)throw Error("409");if(!Number.isSafeInteger(result.rev))throw Error();
     revision = result.rev;
     dirty = current !== serial;
     if (dirty) timer = setTimeout(flush, 150);
+    else if(result.copyFailed)message("Texto guardado · Falló la copia de seguridad",true)
     else message("✓ Guardado en el PC");
   } catch (e) {
     conflict = e.message === "409";
     message(
-      conflict ? "Conflicto · Ver opciones" : "Sin guardar · Ver opciones",
+      file4?"Archivo sin guardar · Ver opciones":conflict ? "Conflicto · Ver opciones" : "Sin guardar · Ver opciones",
       true,
     );
   } finally {
     busy = false;
   }
 }
-function backup() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(db)], { type: "application/json" }),
-  );
-  a.download = "Biblioteca-Tramindigo-" + Date.now() + ".json";
-  a.click();
-}
+function backup(){download("Biblioteca-Tramindigo-"+Date.now()+".json",JSON.stringify(db),"application/json")}
 function options() {
   modal(
     "Guardado local",
+    (file4?'<p class="recent4">'+esc(file4)+'</p>'+btn("Download","Guardar como…","file4-as","Guardar como"):'')+
     "<p>" +
       (dirty
         ? "Hay cambios pendientes. Comprueba el espacio en disco y descarga una copia antes de salir."
@@ -846,7 +1086,7 @@ function options() {
       btn("Book", "Carpeta", "folder", "Abrir carpeta de novelas") +
       btn("Archive", "Copia", "backup", "Descargar biblioteca") +
       (dirty
-        ? btn("Undo2", "Reintentar", "retry", "Reintentar") +
+        ? btn("Undo2", "Reintentar", "retry", conflict?"Recuperar cambios como copias":"Reintentar") +
           btn("X", "Salir", "discard", "Salir sin guardar")
         : ""),
   );
@@ -892,7 +1132,7 @@ async function showVersion(rev) {
     previous = await request("version", { rev });
     modal(
       "Recuperar como copia",
-      previous.books
+      btn("Undo2","Restaurar todo","fullHistory37","Restaurar biblioteca y ajustes") + previous.books
         .map((v, j) => btn("Plus", "Recuperar", "recover" + j, esc(v.title)))
         .join(""),
     );
@@ -910,7 +1150,7 @@ function printBook(word) {
     esc(b.title) +
     "</h1>" +
     b.lists[0]
-      .map((v) => "<h2>" + esc(v.title) + "</h2>" + layout(v,clean(v.body)))
+      .map((v,i) => "<h2>" + esc(heading(b,v,i)) + "</h2>" + layout(v,clean(v.body)))
       .join("") +
     "</body></html>";
   if (word) {
@@ -919,7 +1159,7 @@ function printBook(word) {
       new Blob(["\ufeff", content], { type: "application/msword" }),
     );
     link.download = b.title + ".doc";
-    link.click();
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   } else {
     const frame = document.createElement("iframe");
     frame.style.cssText = "position:fixed;left:-200vw;width:100vw;height:100vh";
@@ -935,13 +1175,48 @@ function printBook(word) {
 async function start() {
   try {
     let stored = await load();
-    db = stored || (await firstLibrary());
+    db = stored || (await firstLibrary());if(!validCollection(db))throw Error("Biblioteca incompleta")
+    db.books.forEach(compact)
     b = db.books[db.id];
     render();
     await request("ready");
+    // Test builds do not connect to the 3.x release channel.
     if (!stored) schedule();
     else message("✓ Guardado en el PC");
-    if(db.welcome!==false)wizard("start",!stored&&db.books.length===1);
+    const info4=await request("projectInfo").catch(()=>null)
+    desktop4=info4?.documents===true
+    if(desktop4)setInterval(async()=>{
+     if(fileBusy||busy||recording()||(d.open&&!$('#resume35')))return
+     if(await request('pending4').catch(()=>false)){d.close();await files4('startup')}
+    },1500)
+    const last402=desktop4&&!info4?.startup&&db.resume402!==false
+      ? (await request('docRecent').catch(()=>[]))?.[0] : null
+    if(info4?.startup)await files4('startup')
+    else if(info4?.unclean&&confirm('La sesión anterior se interrumpió. Se ha cargado el último guardado válido. ¿Consultar también el historial?'))await historyList()
+    else if(typeof last402==='string'&&last402){
+      const last=last402
+      if(db.resume402&&db.welcome===false)await files4('open',0)
+      else{
+       wizard('start',false)
+       const box=$('.resume35')
+       if(db.resume402){
+        box.querySelector('small').textContent='ÚLTIMO ARCHIVO'
+        box.querySelector('b').textContent=last.split(/[\\/]/).pop()
+        $('#resume35').onclick=()=>{d.close();files4('open',0)}
+        const home=document.createElement('button')
+        home.type='button';home.textContent='Biblioteca'
+        home.onclick=()=>{d.close();db.resume402=false;schedule()}
+        box.after(home)
+       }else{
+        const recent=document.createElement('button')
+        recent.type='button';recent.textContent='Reabrir último archivo · '+last.split(/[\\/]/).pop()
+        recent.onclick=()=>{d.close();files4('open',0)}
+        box.after(recent)
+       }
+      }
+    }
+    else if(db.welcome!==false)wizard("start",!stored&&db.books.length===1)
+    else if(db.tips!==false)planner().toast()
   } catch {
     app.innerHTML = '<div class="rescue"><h1>Biblioteca no disponible</h1><p>Copia la carpeta de datos antes de restaurar. Si el archivo principal está dañado, se conservará el original y se recuperará la última versión legible del historial.</p><button id="folderRecovery">Abrir carpeta</button><button id="repair">Restaurar desde historial</button></div>'
     $('#folderRecovery').onclick=()=>request('folder')
@@ -954,7 +1229,10 @@ async function start() {
 async function boot() {
   for (let i = 0; i < 100 && !window.plumaAPI; i++)
     await new Promise((r) => setTimeout(r, 30));
-  await start();
+  // No bloquear la recuperación si falla la lectura de la biblioteca.
+  try { await start() } finally {
+    document.querySelector('#splash45')?.remove()
+  }
 }
 import {
   Sun,
@@ -990,6 +1268,18 @@ function record(delta) {
   b.days[day()] = daily() + delta;
   if (b.session?.end > Date.now()) b.session.words += delta;
 }
+var ribbonIndex
+function ribbon(){
+ if(!db.ribbon)return ''
+ const groups=[
+   ['Escritura',[['page0','Manuscrito','BookOpen'],['new','Capítulo','Plus'],['page4','Notas','StickyNote'],['find','Buscar','Search'],['export','Exportar','Download']]],
+   ['Planificación',[['cork','Pizarra','PanelsTopLeft'],['folderAdd','Carpeta','FolderPlus'],['mind','Mapa mental','Sparkles'],['page2','Personajes','Users'],['v3timeline','Cronología','Timer'],['v3board','Escenas','NotebookPen']]],
+   ['Revisión',[['motor42','LanguageTool','SpellCheck'],['split37','En paralelo','PanelsTopLeft'],['all37','Continuo','BookOpen'],['replace37','Reemplazar','Search'],...(!page?[['review','Ortografía','SpellCheck'],['style32','Estilo','Pencil']]:[]),['dictionary','Diccionario','Book']]],
+   ['Aspecto',[['colors35','Temas','Palette'],['patterns36','Fondos','ImagePlus'],['v3appearance','Editor','Pencil'],['ruler','Regla','Ruler'],['ambience','Ambientes','Headphones']]]
+ ]
+ const active=ribbonIndex||0
+ return '<div class="ribbon37"><div>'+groups.map(([name],i)=>'<button aria-pressed="'+(i===active)+'" data-a="tab37'+i+'">'+name+'</button>').join('')+btn('X','Ocultar cinta','ribbon37')+'</div><div>'+groups[active][1].map(([a,name,icon])=>btn(icon,name,a,name)).join('')+'</div></div>'
+}
 function menuBar() {
   const group = (name, items) =>
     "<details><summary>" +
@@ -1006,22 +1296,52 @@ function menuBar() {
   return (
     '<div class="bar">' +
     group("Archivo", [
+      ["file4-open","Abrir .tramindigo","BookOpen"],
+      ["file4-save","Guardar","Archive"],
+      ["file4-as","Guardar como…","Download"],
+      ["editorial5","Verificar EPUB y calcular lomo","BookOpen"],
+      ["recovery5","Recuperar versión anterior","Undo2"],
+      ["file4-recent","Recientes","Timer"],
+      ...(file4?[["file4-home","Volver a la biblioteca","Book"]]:[]),
+      ["studio4-projects","Proyectos .tramindigo","Archive"],
       ["books", "Mis novelas", "BookOpen"],
       ["create", "Nueva novela", "Plus"],
       ["v3wizard","Creación guiada","NotebookPen"],
       ["rename", "Renombrar novela", "Pencil"],
       ["export", "Exportar", "Download"],
+      ["print38","Compilar libro impreso","BookOpen"],
+      ["ebook47","Editar eBook · Kindle","BookOpen"],
       ["backup", "Copia de la biblioteca", "Archive"],
-      ["import", "Importar copia", "Upload"],
+      ["import", "Importar novelas", "Upload"],
+      ["restore37","Restaurar biblioteca completa","Undo2"],
+      ["settings37","Copias automáticas","Archive"],
+      ["trash37","Papelera","Trash2"],
       ["v3drafts","Borradores del capítulo","Undo2"],
       ["history", "Historial de versiones", "Undo2"],
       ["folder", "Abrir carpeta", "Book"],
     ]) +
     group("Novela", [
+      ["batch5","Organizar capítulos","PanelsTopLeft"],
+      ["foot47","Notas al pie","BookOpen"],
+      ["goalChapter","Objetivo del capítulo…","Target"],
+      ["number401","Cambiar número del capítulo…","Pencil"],
+      ["studio4-series","Sagas literarias","BookOpen"],
+      ["studio4-world","Universo narrativo","MapPin"],
+      ["story5","Continuidad de la saga","BookOpen"],
+      ["matrix5","Matriz de tramas","PanelsTopLeft"],
+      ["calendar5","Calendario del mundo","Timer"],
+      ["magic5","Sistemas de magia","Sparkles"],
+      ["realms","Reinos de fantasía","MapPin"],
+      ["studio4-time","Cronología y continuidad","Timer"],
+      ["studio4-history","Versiones y tareas","NotebookPen"],
       ["page0", "Manuscrito", "BookOpen"],
       ["new", "Nuevo capítulo", "Plus"],
+      !page&&["edit37","Dividir o unir capítulos","BookOpen"],
       ["plot", "Sinopsis", "NotebookPen"],
       ["v3threads","Tramas y narradores","PanelsTopLeft"],
+      ["cork","Pizarra de capítulos","PanelsTopLeft"],
+      ["mind","Mapa mental","Sparkles"],
+      ["folderAdd","Nueva carpeta","FolderPlus"],
       ["v3board","Tablero de escenas","PanelsTopLeft"],
       ["v3timeline","Línea temporal","Timer"],
       ["v3relations","Mapa de relaciones","Users"],
@@ -1029,6 +1349,13 @@ function menuBar() {
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ]) +
     group("Vista", [
+      !page&&["sheets471",labelSheets(b.sheets471===true),"BookOpen"],
+      ["tabs5","Pestañas y favoritos","BookOpen"],
+      ["guide47","Guía de páginas","BookOpen"],
+      ["reset38","Restablecer barras superiores","Undo2"],
+      ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
+      ["split37","Dos capítulos en paralelo","PanelsTopLeft"],
+      ["all37","Manuscrito continuo","BookOpen"],
       ["colors35","Temas y paletas","Palette"],
       ["patterns36","Fondos y patrones","ImagePlus"],
       ["ruler",db.ruler===false?"Mostrar regla":"Ocultar regla","Ruler"],
@@ -1055,8 +1382,22 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["research5","Biblioteca de investigación","BookOpen"],
+      ["literary5","Revisión literaria","SpellCheck"],
+      ["lab46","Taller de autor","BookOpen"],
+      ["desk45","Mesa de trabajo","BookOpen"],
+      ["language44","Idioma y diccionario","Book"],
+      ["motor42","LanguageTool · Corrección avanzada","SpellCheck"],
+      ["lex41","Recursos lingüísticos","BookOpen"],
+      ["health41","Diagnóstico del proyecto","Info"],
+      ["studio4-review","Informe editorial","SpellCheck"],
+      ["studio4-writing","Estilo del manuscrito","Pencil"],
+      ["studio4-publish","Edición del libro","Book"],
+      ["voice373","Notas de voz","Mic"],
       ["assistant", "IA local", "Sparkles"],
       ["find", "Buscar en la novela", "Search", "Ctrl+F"],
+      ["replace37","Buscar y reemplazar","Search"],
+      !page&&["comment37","Comentarios del capítulo","StickyNote"],
       !page && ["review", "Revisar capítulo", "SpellCheck", "F7"],
       !page && ["style32","Revisar estilo","Pencil"],
       ["dictionary", "Diccionario", "Book"],
@@ -1070,15 +1411,16 @@ function menuBar() {
     ]) +
     group("Ayuda", [
       ["v3manual","Manual de usuario","BookOpen"],
+      ["tips","¿Sabías que? Consejos","Sparkles"],
       ["v3school","Escuela de escritura","NotebookPen"],
       ["v3changes","Novedades","Info"],
       ["v3feedback","Errores y sugerencias","PenLine"],
       ["v3privacy","Privacidad","Info"],
       ["v3terms","Licencia de uso","FileText"],
-      ["about", "Acerca de Tramíndigo", "Info", "F1"]]) +
+      ["updates37","Buscar actualizaciones","Info"],["about", "Acerca de Tramíndigo", "Info", "F1"]]) +
     '<div class="space"></div><button class="aiLaunch" data-a="assistant">' +
     ic("Sparkles") +
-    ' IA local</button>' + btn("Headphones","Ambientes de escritura · Ctrl + Mayús + M","ambience") + '<button data-a="timer"  id="clock"></button>' +
+    ' IA local</button>' + btn("Mic","Notas de voz","voice373") + btn("Headphones","Ambientes de escritura · Ctrl + Mayús + M","ambience") + '<button data-a="timer"  id="clock"></button>' +
     btn("Search", "Buscar en la novela", "find") +
     btn(
       db.dark ? "Sun" : "Moon",
@@ -1106,9 +1448,9 @@ function tick() {
         String(left % 60).padStart(2, "0")
       : "Sesión terminada";
   }
-  $("#clock").innerHTML = '<span aria-hidden="true">◷</span> ' + label;
+  $("#clock").innerHTML = '<span aria-hidden="true">◷</span> ' + tr(label);
   if ($("#today"))
-    $("#today").textContent = (b.todayBase?.date===day()?"Hoy desde reinicio · ":"Hoy · ") + todayProgress() + " / " + target();
+    $("#today").textContent = (b.todayBase?.date===day()?"Hoy desde reinicio · ":tr("Hoy")+" · ") + todayProgress() + " / " + target();
 }
 setInterval(tick, 1000);
 function timerDialog() {
@@ -1221,6 +1563,8 @@ function notePanel(pane){
   notes.push(next);selectedNotes.set(b,next);schedule();notePanel(pane);$('#noteTitle341').select()
  }
  if(!note)return
+ const photos=document.createElement('div');photos.className='pictures'
+ $('#noteBody341').after(photos);planner().gallery(photos,note)
  const list=$('#noteList341'),title=$('#noteTitle341'),area=$('#noteBody341')
  title.value=note.title;area.value=note.body
  list.onchange=()=>{selectedNotes.set(b,notes[+list.value]);notePanel(pane)}
@@ -1252,7 +1596,7 @@ function showRefs() {
       )
       .join("") +
     '</select><div class="refBody"></div>';
-  $("main").append(el);
+  $(".manuscriptPane").append(el);
   const fill = () => {
     const pane = $(".refBody");
     el.querySelector("section b").textContent=refType===4?"Notas de la novela":"Consulta"
@@ -1506,7 +1850,7 @@ function assistant() {
     ["Notas del capítulo", chap().note],
     ["Guía de continuidad", [b.plot,...b.lists[0].map(x=>x.title+" · "+x.note),...scenes().map(({s})=>s.date+" · "+s.title+" · "+s.body),...b.lists[2].map(x=>x.title+" · "+detailsFor(x)),...b.lists[3].map(x=>x.title+" · "+x.body)].filter(Boolean).join("\n")],
     ["Personajes", b.lists[2].map((v) => v.title + " — " + detailsFor(v)).join("\n")],
-    ["Mapa de tramas", scenes().map(({s,i})=>[i+1,s.strand,s.pov,s.date,s.title,s.body,s.turn].filter(Boolean).join(" · ")).join("\n")],
+    ["Mapa de tramas", scenes().map(({s,i})=>[numberAt(b.lists[0][i],i),s.strand,s.pov,s.date,s.title,s.body,s.turn].filter(Boolean).join(" · ")).join("\n")],
     ["Último borrador y capítulo actual",chap().drafts?.[0]?"Antes\n"+plain(chap().drafts[0].html)+"\nAhora\n"+plain(chap().body):""],
   ];
   const opt = (name, i) =>
@@ -1684,6 +2028,7 @@ function about() {
         <p>El asistente es opcional. Al generar una propuesta, Tramíndigo envía las instrucciones y el contexto que elijas a Ollama o LM Studio en este PC. Para trabajar sin conexión, usa un modelo descargado.</p>
       </details>
       <details><summary>Créditos y licencias</summary>
+        <p>Corrección opcional por LanguageTool 6.6 (LGPL 2.1), con Eclipse Temurin 21 de Adoptium (OpenJDK, GPL 2 con excepción Classpath donde se indique). Gracias a ambos proyectos y sus colaboradores. Los recursos adicionales conservan sus propias licencias.</p>
         <p>Interfaz con WebView2, Lucide, Lora y DM Sans. Revisión con nspell y el diccionario español de LibreOffice y Apache OpenOffice. Encontrarás los avisos de terceros en Licencias.txt, junto al ejecutable.</p>
       </details>
     </div>${btn("X","Cerrar ficha","close","Cerrar")}`)
@@ -1714,7 +2059,7 @@ function soundDialog(){
     <button type="button" data-a="hear-${kind}" aria-label="Probar ${title}">▶ Probar</button></div>`
   const keys=Number.isFinite(db.keyVolume)?db.keyVolume:32
   modal("Sonidos",`<div class="soundLine"><label><input id="keySound" type="checkbox" ${db.keySound?'checked':''}> Sonido al escribir</label><button type="button" id="tryKeys">▶ Probar</button></div>
-   <select id="keyProfile" aria-label="Sonido del teclado"><option value="classic">Máquina de escribir antigua</option><option value="pc">Teclado de computadora</option></select>
+   <select id="keyProfile" aria-label="Sonido del teclado"><option value="classic">Máquina antigua · estilo Olivetti</option><option value="pc">Teclado mecánico</option></select>
    <label id="bellLine"><input type="checkbox" id="keyBell" ${db.keyBell?'checked':''}> Campanilla al pulsar Intro</label>
    <label for="keyVolume">Volumen del teclado · <output id="keyLevel">${keys}%</output></label>
    <input type="range" id="keyVolume" min="0" max="100" value="${keys}">
@@ -1738,8 +2083,8 @@ function soundDialog(){
    preview.disabled=true
    ;["key","key","space","key","erase","key","return"].forEach((kind,i)=>timers.push(setTimeout(()=>{
     if(preview.isConnected&&d.open)playKey(kind,+keyboard.value,profile.value,bell.checked)
-   },i*124)))
-   timers.push(setTimeout(()=>preview.disabled=false,1450))
+   },[0,117,203,370,532,681,851][i])))
+   timers.push(setTimeout(()=>preview.disabled=false,1650))
   }
   $("#volume").oninput=e=>$("#level").textContent=e.target.value+"%"
 }
@@ -1770,7 +2115,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-3.6.0.txt?raw'
+import terms from './Licencia-Tramindigo-5.0.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -1805,7 +2150,7 @@ function detailsFor(x){
 }
 function wizard(mode='guided',fresh=false){
  const keys=Object.keys(templates),startup=mode==='start',guided=mode==='guided'
- const resume=startup?'<div class="resume35"><div><small>'+ (fresh?'EMPEZAR A ESCRIBIR':'ÚLTIMA NOVELA')+'</small><b>'+esc(fresh?'Página en blanco':b.title)+'</b></div><button type="button" id="resume35">'+(fresh?'Abrir editor':'Continuar')+' →</button></div>':''
+ const resume=startup?'<div class="resume35"><div><small>'+ tr(fresh?'EMPEZAR A ESCRIBIR':'ÚLTIMA NOVELA')+'</small><b>'+esc(fresh?tr('Página en blanco'):b.title)+'</b></div><button type="button" id="resume35">'+tr(fresh?'Abrir editor':'Continuar')+' →</button></div>':''
  modal(startup?'Bienvenido a Tramíndigo':guided?'Creación guiada':'Nueva novela','<div class="studio create35">'+resume+
  '<div class="intro35"><b>Elige una plantilla</b><span>Los capítulos se pueden editar después.</span></div>'+
  '<div class="choices35" role="group" aria-label="Plantillas">'+keys.map((name,i)=>'<button type="button" data-plan="'+i+'">'+esc(name)+'</button>').join('')+'</div>'+
@@ -1828,25 +2173,47 @@ function wizard(mode='guided',fresh=false){
  b.plot=[pick('conflict'),pick('ending')].filter(Boolean).join('\n\n')
  if(name==='Copo de nieve')b.lists[4].push(entry('Desarrolla tu premisa','Escribe una frase. Amplíala a un párrafo con tres cambios decisivos. Desarrolla cada cambio en una escena desde el punto de vista de un personaje.'))
  page=0;focus=false
+ if(desktop4)setTimeout(()=>files4('as'),0)
  })
  const update=i=>{
   $('#scheme').value=i
   for(const el of d.querySelectorAll('[data-plan]'))el.setAttribute('aria-pressed',String(+el.dataset.plan===i))
   const titles=templates[keys[i]]
-  $('#plan').innerHTML='<b>'+titles.length+(titles.length===1?' capítulo':' capítulos')+'</b> · '+(i?titles.map(esc).join(' → '):'Empieza con una página vacía.')
+  $('#plan').innerHTML='<b>'+titles.length+(titles.length===1?' capítulo':' capítulos')+'</b> · '+(i?titles.map(esc).join(' → '):tr('Empieza con una página vacía.'))
  }
  for(const el of d.querySelectorAll('[data-plan]'))el.onclick=()=>update(+el.dataset.plan)
  update(+pick('scheme'))
  $('#welcome35').onchange=e=>{db.welcome=e.target.checked;schedule()}
+ if(startup){
+   const ui=document.createElement('select')
+   ui.id='startLanguage44'
+   ui.setAttribute('aria-label',tr('Idioma de la interfaz'))
+   languages.forEach(name=>ui.add(new Option(name)))
+   ui.selectedIndex=db.ui44||0
+   $('.resume35').before(ui)
+   ui.onchange=()=>{
+     const values=[...d.querySelectorAll('input')].map(el=>[el.id,el.value,el.checked])
+     const index=+pick('scheme'),expanded=d.querySelector('details.profile').open
+     db.ui44=ui.selectedIndex
+     d.close();render();schedule();wizard(mode,fresh)
+     for(const [id,value,checked] of values){
+       const input=id&&d.querySelector('#'+CSS.escape(id))
+       if(input){input.value=value;input.checked=checked}
+     }
+     d.querySelector('details.profile').open=expanded
+     d.querySelectorAll('[data-plan]')[index]?.click()
+   }
+ }
+ if(startup&&db.tips!==false)planner().tips($('.resume35'))
  if(startup)$('#resume35').onclick=()=>{d.close();$('#text').focus()}
- d.querySelector('.primary').textContent='Crear novela'
+ d.querySelector('.primary').textContent=tr('Crear novela')
  d.querySelector('form').addEventListener('invalid',e=>{const section=e.target.closest('details');if(section)section.open=true},true)
 }
 const phases=['Pendiente','En borrador','Revisada']
 const scenes=()=>b.lists[0].flatMap((c,i)=>(c.scenes||[]).map((s,j)=>({c,i,j,s})))
 function board(timeline=false){
  const cards=scenes()
- const draw=({c,i,j,s})=>'<div class="scene"><small>'+esc(s.date||'Sin fecha')+' · '+(i+1)+'</small><b>'+esc(s.title)+'</b><small>'+esc([s.strand,s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.body)+'</p><span>'+esc(c.title)+'</span><div>'+command('scene:'+i+':'+j,'Editar')+command('open:'+i,'Escribir')+'</div></div>'
+ const draw=({c,i,j,s})=>'<div class="scene"><small>'+esc(s.date||'Sin fecha')+' · '+numberAt(c,i)+'</small><b>'+esc(s.title)+'</b><small>'+esc([s.strand,s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.body)+'</p><span>'+esc(c.title)+'</span><div>'+command('scene:'+i+':'+j,'Editar')+command('open:'+i,'Escribir')+'</div></div>'
  const ordered=[...cards].sort((a,b)=>(a.s.date||'9999').localeCompare(b.s.date||'9999'))
  const html=timeline?'<div class="chronology">'+ordered.map(draw).join('')+'</div>':
  '<div class="columns">'+phases.map((label,k)=>'<div><b>'+label+'</b>'+cards.filter(x=>x.s.stage===k).map(draw).join('')+'</div>').join('')+'</div>'
@@ -1932,7 +2299,7 @@ function help3(a){
  case 'relations':return relations()
  case 'unlink':if(confirm('¿Quitar este vínculo?')){b.relations.splice(i,1);save();relations()}return
  case 'analytics':return analytics()
- case 'manual':return request('manual').catch(()=>alert('Abre Manual-Tramindigo-3.6.0.pdf desde el paquete de instalación.'))
+ case 'manual':return request('manual').catch(()=>alert('No se pudo abrir Manual-Tramindigo-'+version+'.pdf. Puedes descargarlo desde la versión '+version+' en GitHub.'))
  case 'school':return modal('Escuela de escritura',lessons.map(([k,v])=>'<details class="profile"><summary>'+k+'</summary><p>'+v+'</p></details>').join(''))
  case 'terms':case 'changes':case 'privacy':return modal({terms:'Licencia de uso',changes:'Novedades',privacy:'Privacidad'}[key],'<div class="legal">'+esc({terms,changes,privacy}[key])+'</div>')
  case 'feedback':modal('Errores y sugerencias',picker('category','Tipo',['Error','Sugerencia'])+'<p>Explica los pasos, qué esperabas y qué ocurrió. No incluyas manuscritos ni datos privados. Se creará un archivo local para compartir con quien te facilitó la aplicación.</p><textarea required placeholder="Describe lo ocurrido…"></textarea>',()=>download('Informe-Tramindigo.txt','Tramíndigo '+version+' · Windows x64\n'+(pick('category')==='0'?'Error':'Sugerencia')+'\n'+body()));d.querySelector('.primary').textContent='Descargar informe';return
@@ -1976,27 +2343,23 @@ function threads(){
    if(!line.has(card.i))line.set(card.i,[])
    line.get(card.i).push(card)
   }
-  $('#map31').innerHTML=groups.size?'<p>Selecciona una escena para editarla o un capítulo para escribir. El guion indica que no hay escenas en ese cruce.</p><div class="grid31"><table><thead><tr><th>'+ (key==='pov'?'Voz':'Trama')+'</th>'+b.lists[0].map((c,i)=>'<th>'+command('open:'+i,(i+1)+' · '+c.title)+'</th>').join('')+'</tr></thead><tbody>'+[...groups].map(([name,line])=>'<tr><th>'+esc(name)+'</th>'+b.lists[0].map((_,i)=>'<td>'+(line.get(i)?.map(({s,j})=>'<div class="tile31 state'+s.stage+'">'+command('scene:'+i+':'+j,s.title)+'<small>'+esc([phases[s.stage],key==='pov'?s.strand:s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.turn)+'</p></div>').join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>No hay escenas con este filtro. Añade una escena y asígnale una trama y una voz.</p>'
+  $('#map31').innerHTML=groups.size?'<p>Selecciona una escena para editarla o un capítulo para escribir. El guion indica que no hay escenas en ese cruce.</p><div class="grid31"><table><thead><tr><th>'+ (key==='pov'?'Voz':'Trama')+'</th>'+b.lists[0].map((c,i)=>'<th>'+command('open:'+i,numberAt(c,i)+' · '+c.title)+'</th>').join('')+'</tr></thead><tbody>'+[...groups].map(([name,line])=>'<tr><th>'+esc(name)+'</th>'+b.lists[0].map((_,i)=>'<td>'+(line.get(i)?.map(({s,j})=>'<div class="tile31 state'+s.stage+'">'+command('scene:'+i+':'+j,s.title)+'<small>'+esc([phases[s.stage],key==='pov'?s.strand:s.pov].filter(Boolean).join(' · '))+'</small><p>'+esc(s.turn)+'</p></div>').join('')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p>No hay escenas con este filtro. Añade una escena y asígnale una trama y una voz.</p>'
  }
  $('#dimension').onchange=$('#phaseFilter').onchange=draw;draw()
 }
-function snapshot(name){
- const c=chap()
- ;(c.drafts??=[]).unshift({name,at:new Date().toISOString(),html:clean(c.body)})
+function snapshot(name,c=chap()){
+ ;(c.drafts??=[]).unshift({name,at:new Date().toISOString(),html:clean(c.body),indents:[...(c.indents||[0,0,0])]})
 }
 function drafts(i=0){
  const c=chap(),all=c.drafts||[],v=all[i]
  const before=v?plain(v.html):'',now=chapterText(c)
- const diff=(text,other)=>{
-  const pool=new Map()
-  for(const line of other.split('\n'))pool.set(line,(pool.get(line)||0)+1)
-  return text.split('\n').map(line=>{
-   const n=pool.get(line)||0
-   if(n)pool.set(line,n-1)
-   return '<p class="'+(n?'':'different')+'">'+esc(line)+'</p>'
-  }).join('')
- }
- modal('Borradores del capítulo','<div class="studio"><b>'+esc(c.title)+'</b>'+textField('draftName','Nombre de la copia actual','','required maxlength="100" placeholder="Ej. Antes de cambiar el final" pattern=".*\\S.*"')+(v?picker('draftIndex','Comparar con',all.map(r=>r.name+' · '+new Date(r.at).toLocaleString('es')),i)+'<div class="chronology versions31"><div><b>Borrador · '+count(before)+' palabras</b>'+diff(before,now)+'</div><div><b>Actual · '+count(now)+' palabras</b>'+diff(now,before)+'</div></div><p>Se resaltan párrafos que faltan en el otro texto. La comparación ignora el formato y los cambios de orden.</p><div class="actions">'+command('restoreDraft:'+i,'Recuperar este borrador')+command('dropDraft:'+i,'Eliminar copia')+'</div>':'<p>Guarda una versión antes de reescribir. Vuelve aquí después para comparar los textos.</p>')+'</div>',()=>{snapshot(pick('draftName'));queueMicrotask(()=>drafts())})
+ const changes=v?diffWordsWithSpace(before,now,{maxEditLength:2500,timeout:350}):[]
+ const diff=old=>changes?'<div class="compare37">'+changes.map(part=>{
+   if(old?part.added:part.removed)return ''
+   const tag=old?'del':'ins'
+   return part.added||part.removed?'<'+tag+'>'+esc(part.value)+'</'+tag+'>':esc(part.value)
+ }).join('')+'</div>':'<p>'+esc(old?before:now)+'</p>'
+ modal('Borradores del capítulo','<div class="studio"><b>'+esc(c.title)+'</b>'+textField('draftName','Nombre de la copia actual','','required maxlength="100" placeholder="Ej. Antes de cambiar el final" pattern=".*\\S.*"')+(v?picker('draftIndex','Comparar con',all.map(r=>r.name+' · '+new Date(r.at).toLocaleString('es')),i)+'<div class="chronology versions31"><div><b>Borrador · '+count(before)+' palabras</b>'+diff(true)+'</div><div><b>Actual · '+count(now)+' palabras</b>'+diff(false)+'</div></div><p>'+(changes?'Se destacan las palabras eliminadas y añadidas. Se ignora el formato.':'Cambios extensos. Se muestran los textos sin resaltado.')+'</p><div class="actions">'+command('restoreDraft:'+i,'Recuperar este borrador')+command('dropDraft:'+i,'Eliminar copia')+'</div>':'<p>Guarda una versión antes de reescribir. Vuelve aquí después para comparar los textos.</p>')+'</div>',()=>{snapshot(pick('draftName'));queueMicrotask(()=>drafts())})
  $('dialog .primary').textContent='Guardar nuevo borrador'
  if(v)$('#draftIndex').onchange=()=>drafts(+pick('draftIndex'))
 }
@@ -2005,6 +2368,7 @@ function restoreDraft(i){
  if(!confirm('¿Recuperar el contenido de «'+v.name+'»? El texto actual se guardará como otro borrador.'))return
  snapshot('Antes de recuperar')
  chap().body=clean(v.html)
+ if(Array.isArray(v.indents))chap().indents=v.indents.slice()
  help3('v3open:'+b.index)
 }
 function pulse(){
@@ -2016,7 +2380,7 @@ function pulse(){
   return {c,i,words,long,dialogue,avg:phrases.length?Math.round(words/phrases.length):0}
  })
  const max=Math.max(1,...rows.map(x=>x.words)),total=rows.reduce((n,r)=>n+r.words,0)
- modal('Ritmo por capítulo','<div class="studio"><p>'+total+' palabras · '+Math.ceil(total/220)+' min de lectura · '+rows.filter(r=>!r.words).length+' capítulos vacíos</p><p>El diálogo se estima por párrafos que empiezan con raya o comillas. Las oraciones de más de 35 palabras son pistas de revisión, no errores.</p>'+rows.map(({c,i,words,long,avg,dialogue})=>'<div class="rhythm31"><div class="actions">'+command('open:'+i,(i+1)+' · '+c.title)+'</div><div class="bar31"><div style="width:'+words/max*100+'%"></div></div><span>'+words+' palabras · '+avg+' por oración · '+Math.round(100*dialogue/(words||1))+' % diálogo</span>'+(long.length?'<details><summary>'+long.length+' oraciones largas</summary>'+long.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+'</div>').join('')+'</div>')
+ modal('Ritmo por capítulo','<div class="studio"><p>'+total+' palabras · '+Math.ceil(total/220)+' min de lectura · '+rows.filter(r=>!r.words).length+' capítulos vacíos</p><p>El diálogo se estima por párrafos que empiezan con raya o comillas. Las oraciones de más de 35 palabras son pistas de revisión, no errores.</p>'+rows.map(({c,i,words,long,avg,dialogue})=>'<div class="rhythm31"><div class="actions">'+command('open:'+i,numberAt(c,i)+' · '+c.title)+'</div><div class="bar31"><div style="width:'+words/max*100+'%"></div></div><span>'+words+' palabras · '+avg+' por oración · '+Math.round(100*dialogue/(words||1))+' % diálogo</span>'+(long.length?'<details><summary>'+long.length+' oraciones largas</summary>'+long.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+'</div>').join('')+'</div>')
 }
 
  
@@ -2037,6 +2401,7 @@ function applyColors(tone,key){
  const root=document.documentElement,dark=tone==='black'||tone==='night'
  const [id,,solid,light,rail]=pigments.find(v=>v[0]===key)||pigments[0]
  root.classList.toggle('night',dark)
+ request("titleTheme",{dark}).catch(()=>{})
  root.classList.toggle('warm',tone==='warm')
  root.dataset.tone=tone
  root.dataset.palette=id
@@ -2068,10 +2433,10 @@ function chooseColors(){
 }
 
 function mentions36(){
- const entries=[2,3].flatMap(type=>b.lists[type].map(item=>({type,name:item.title.trim()}))).filter(x=>x.name)
+ const entries=[2,3].flatMap(type=>b.lists[type].map(item=>({type,item,name:item.title.trim()}))).filter(x=>x.name)
  if(!entries.length)return modal('Menciones en la novela','<p>Crea primero una ficha de personaje o lugar con su nombre.</p>')
  modal('Menciones en la novela','<div class="studio">'+picker('entry36','Ficha',entries.map(x=>names[x.type]+' · '+x.name))+
- '<label>Nombre o alias<input id="alias36" maxlength="160"></label><small>Busca palabras completas en el manuscrito. Respeta las tildes e ignora las mayúsculas. El alias es temporal.</small><b id="total36" aria-live="polite"></b><div id="hits36"></div></div>')
+ '<label>Nombre o alias<input id="alias36" maxlength="160"></label><small>Busca palabras completas en el manuscrito. Respeta las tildes e ignora las mayúsculas. Guarda cada alias para asociarlo a esta ficha.</small><div class="actions"><button type="button" id="keep37">Guardar alias</button><button type="button" id="forget37">Quitar alias</button></div><div id="names37" class="actions"></div><b id="total36" aria-live="polite"></b><div id="hits36"></div></div>')
  const input=$('#alias36')
  function search(){
   const name=input.value.trim().normalize('NFC')
@@ -2084,13 +2449,501 @@ function mentions36(){
    if(!n)return
    total+=n
    const start=first.index,end=start+first[0].length
-   rows.push('<section>'+command('open:'+i,(i+1)+'. '+c.title+' · '+n)+'<p>'+(start>50?'…':'')+esc(text.slice(Math.max(0,start-50),start))+'<mark>'+esc(first[0])+'</mark>'+esc(text.slice(end,end+75))+(end+75<text.length?'…':'')+'</p></section>')
+   rows.push('<section>'+command('open:'+i,numberAt(c,i)+'. '+c.title+' · '+n)+'<p>'+(start>50?'…':'')+esc(text.slice(Math.max(0,start-50),start))+'<mark>'+esc(first[0])+'</mark>'+esc(text.slice(end,end+75))+(end+75<text.length?'…':'')+'</p></section>')
   })
   $('#total36').textContent='Menciones: '+total+' · Capítulos: '+rows.length
   $('#hits36').innerHTML=rows.join('')||'<p>Sin coincidencias. Prueba con un nombre más corto.</p>'
  }
  const select=$('#entry36')
- select.onchange=()=>{input.value=entries[select.selectedIndex].name;search()}
+ function drawNames(){
+   const {item,name}=entries[select.selectedIndex]
+   const labels=[name,...(item.aliases||[])]
+   $('#names37').innerHTML=labels.map((v,i)=>'<button type="button" data-label37="'+i+'">'+esc(v)+'</button>').join('')
+   for(const el of d.querySelectorAll('[data-label37]'))el.onclick=()=>{input.value=labels[+el.dataset.label37];search()}
+ }
+ $('#keep37').onclick=()=>{
+   const {item,name}=entries[select.selectedIndex],v=input.value.trim()
+   if(!v||v===name||item.aliases?.includes(v))return
+   ;(item.aliases??=[]).push(v);schedule();drawNames()
+ }
+ $('#forget37').onclick=()=>{
+   const {item,name}=entries[select.selectedIndex]
+   item.aliases=(item.aliases||[]).filter(v=>v!==input.value.trim())
+   input.value=name;schedule();drawNames();search()
+ }
+ select.onchange=()=>{input.value=entries[select.selectedIndex].name;drawNames();search()}
  input.oninput=search
  select.onchange()
 }
+
+function validCollection(data){
+ const item=x=>x&&['title','body','note'].every(k=>typeof x[k]==='string')&&
+ (x.stage5==null||typeof x.stage5==='string'&&x.stage5.length<=32)&&
+ [x.open5,x.star5].every(v=>v==null||typeof v==='boolean')&&
+ (x.aliases==null||Array.isArray(x.aliases)&&x.aliases.every(v=>typeof v==='string'))&&
+ (x.comments==null||Array.isArray(x.comments)&&x.comments.every(v=>typeof v?.quote==='string'&&v.quote&&typeof v.text==='string'&&Number.isInteger(v.offset)))&&
+ (x.indents==null||Array.isArray(x.indents)&&x.indents.length===3&&x.indents.every(Number.isFinite))
+ return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
+ validWorld(data)&&data.books.every(validDesk)&&data.books.every(validLab)&&data.books.every(n=>
+ (n.size5==null||Number.isInteger(n.size5)&&n.size5>=25&&n.size5<=75)&&
+ [n.tabs5,n.axis5].every(v=>v==null||typeof v==='boolean')&&
+ (!n.gloss41||Array.isArray(n.gloss41)&&n.gloss41.every(x=>x&&typeof x.term==='string'&&typeof x.def==='string'))&&
+ (!n.protected41||Array.isArray(n.protected41)&&n.protected41.every(x=>typeof x==='string'))&&typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
+ Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
+ !!n.lists[0][n.index]&&
+ n.lists[0].every(c=>c.digital47==null||typeof c.digital47.title==='string'&&typeof c.digital47.text==='string')&&
+ (n.foot47==null||typeof n.foot47==='object'&&!Array.isArray(n.foot47)&&Object.entries(n.foot47).every(([id,text])=>/^\d{1,8}$/.test(id)&&typeof text==='string'&&text.length<=280))&&
+ (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&validContinuity5(n)&&validResearch5(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
+}
+async function replaceLibrary(v){
+ if(!validCollection(v))return alert('La copia está incompleta.')
+ if(busy||conflict)return alert('Espera al guardado o resuelve el conflicto.')
+ if(!confirm('¿Reemplazar todas las novelas y preferencias? Se guardará la biblioteca actual en Historial. Los audios propios se copian aparte.'))return
+ if(dirty)await flush()
+ if(dirty)return alert('No se pudo guardar la biblioteca actual.')
+ busy=true
+ modal('Restaurando biblioteca','<p>Guardando copia previa…</p>')
+ const seq=serial
+ try{
+   const r=await request('save',{rev:revision,library:v,forceBackup:true})
+   if(r.conflict||!Number.isSafeInteger(r.rev))throw Error()
+   revision=r.rev
+   if(seq!==serial){conflict=true;message('Conflicto · Ver opciones',true);return}
+   db=v;b=db.books[db.id];page=0;focus=false
+   render();message('Biblioteca restaurada')
+ }catch{alert('No se pudo completar la restauración. Comprueba el disco y vuelve a abrir la biblioteca.')}
+ finally{busy=false;d.close()}
+}
+async function recoverConflict(){
+ if(busy||!confirm('Conservar el contenido del disco y añadir tus novelas abiertas como copias independientes. ¿Continuar?'))return
+ busy=true
+ try{
+   const row=await request('load'), latest=JSON.parse(row.content)
+   if(!validCollection(latest))throw Error()
+   latest.id=latest.books.length+db.id
+   latest.books.push(...db.books.map(n=>({...n,title:n.title+' (copia local)'})))
+   revision=row.rev;db=latest;b=db.books[db.id];conflict=false;page=0;d.close();render();schedule()
+ }catch{alert('No se pudo combinar. Descarga tu biblioteca antes de salir.')}
+ finally{busy=false}
+}
+function backupSettings(){
+ modal('Copias automáticas','<div class="studio"><p>Al guardar cambios, se conserva periódicamente la versión anterior en Historial.</p>'+
+ textField('minutes37','Intervalo mínimo en minutos',String(db.backupMinutes||15),'type="number" required min="1" max="60"')+
+ textField('count37','Copias a conservar',String(db.backupCount||30),'type="number" required min="5" max="100"')+
+ '<p>Al reducir la cantidad se eliminarán las más antiguas en la próxima rotación. Guarda también una copia en otro disco.</p></div>',()=>{
+ db.backupMinutes=+pick('minutes37');db.backupCount=+pick('count37')
+ })
+}
+let installing381=false,updating=false,downloaded='',notice
+const newer=tag=>{
+ if(!/^v[1-9]\d{0,4}\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
+ const parts=tag.slice(1).split('.').map(Number)
+ return (version.split("-")[0].split('.').map((n,i)=>parts[i]-Number(n)).find(n=>n!==0)||0)>0
+}
+async function job(action,payload){
+ if(updating)throw Error()
+ updating=true
+ try{
+  const initial=await request(action,payload)
+  if(typeof initial==='string')return initial
+  if(initial!==true)throw Error()
+  for(let i=0;i<2000;i++){
+   await new Promise(resolve=>setTimeout(resolve,500))
+   const result=await request('updateStatus')
+   if(typeof result!=='string')throw Error()
+   if(result)return result
+  }
+  throw Error()
+ }finally{updating=false}
+}
+async function autoCheck(){
+ if(db.auto373===false||updating||downloaded)return
+ try{
+  const tag=await job('updates')
+  if(!newer(tag)||db.auto373===false)return
+  notice?.remove()
+  notice=document.createElement('div')
+  notice.style.cssText='position:fixed;right:20px;bottom:55px;z-index:3000;background:var(--solid);color:white;padding:14px;border-radius:10px;max-width:320px;box-shadow:0 4px 22px #0003'
+  notice.setAttribute('role','status')
+  notice.innerHTML='<b>Te recomendamos actualizar a '+esc(tag)+'</b><div><button>Ver actualización</button><button>Más tarde</button></div>'
+  notice.querySelector('button').onclick=()=>{notice.remove();checkUpdates(tag)}
+  notice.querySelector('button:last-child').onclick=()=>notice.remove()
+  document.body.append(notice)
+ }catch{}
+}
+// El navegador del sistema abre una dirección fija. Sin permisos para
+// navegar desde la vista del manuscrito ni para abrir URL arbitrarias.
+function releaseLink471(){
+ const link=document.createElement('button')
+ link.type='button'
+ link.id='openReleases471'
+ link.setAttribute('role','link')
+ link.textContent=tr('Abrir descargas en GitHub')
+ const url=document.createElement('input')
+ url.readOnly=true
+ url.setAttribute('aria-label','URL de GitHub')
+ url.value='https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest'
+ const address=document.createElement('span')
+ address.textContent=url.value
+ link.append(address)
+ url.hidden=true
+ url.onfocus=()=>url.select()
+ const error=document.createElement('span')
+ error.setAttribute('role','status')
+ link.onclick=async()=>{
+  link.disabled=true;error.textContent=''
+  try{
+   if(!await request('openReleases471'))throw Error()
+  }catch{
+   error.textContent=tr('Copia esta dirección en tu navegador.')
+   url.hidden=false
+   if(url.isConnected)url.focus()
+  }finally{link.disabled=false}
+ }
+ d.querySelector('form').append(link,url,error)
+}
+function checkUpdates(known){
+ if(desktop4){
+  modal('Buscar actualizaciones','<p>Tramíndigo '+version+' · Canal estable</p><p>Consulta GitHub sin enviar el manuscrito. GitHub recibirá tu dirección IP. La instalación es manual.</p><button type="button" id="stable4">Comprobar ahora</button><p role="status" id="release4"></p>')
+  releaseLink471()
+  const button=$('#stable4'),out=$('#release4')
+  button.onclick=async()=>{
+   button.disabled=true;out.textContent='Consultando…'
+   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Pulsa «Abrir descargas en GitHub».':'Tienes la última versión estable.'}
+   catch{out.textContent='No se pudo consultar GitHub. Vuelve a intentarlo más tarde.'}
+   finally{button.disabled=false}
+  }
+  return
+ }
+ notice?.remove()
+ modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="install381" class="primary">Descargar e instalar</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
+ releaseLink471()
+ const out=$('#answer37'),check=$('#check37'),get=$('#download373'),folder=$('#folder373'),auto=$('#auto373')
+ const install=$('#install381')
+ let windows=false
+ request('voiceBackend').then(v=>{
+  windows=v==='windows'
+  install.hidden=!windows||get.hidden
+  if(windows)get.textContent='Solo descargar'
+ }).catch(()=>{})
+ auto.checked=db.auto373!==false
+ auto.onchange=()=>{db.auto373=auto.checked;schedule()}
+ folder.onclick=()=>request('updateFolder').catch(()=>out.textContent='Abre Biblioteca/Actualizaciones desde la carpeta de novelas.')
+ function done(){
+  out.textContent='Descarga verificada · '+downloaded+'. Guarda tu novela y cierra Tramíndigo. Abre el paquete en Biblioteca/Actualizaciones. Si es ZIP, extráelo antes de instalar.'
+  folder.hidden=false;get.hidden=install.hidden=true
+ }
+ function show(tag){
+  out.textContent='Publicación · '+tag+'. '+(newer(tag)?'Te recomendamos actualizar.':'No se detectó una versión posterior.')
+  get.hidden=!newer(tag)
+  install.hidden=!windows||get.hidden
+  get.onclick=()=>start(false)
+  install.onclick=()=>start(true)
+  async function start(launch){
+   if(updating||installing381)return
+   if(launch&&!confirm('¿Descargar e instalar '+tag+'? Tras verificar el paquete se guardará la novela, se abrirá el asistente y se cerrará Tramíndigo.'))return
+   install.disabled=true
+   check.disabled=get.disabled=true
+   out.textContent=launch?'Descargando y verificando… Mantén este panel abierto para iniciar el instalador.':'Descargando y verificando SHA-256… Puedes seguir escribiendo.'
+   try{
+    downloaded=await job('downloadUpdate',{tag})
+    done()
+    if(launch){
+     if(recording()||!out.isConnected||!d.open){
+      alert('El paquete se descargó. Para proteger tu trabajo, abre el instalador manualmente desde la carpeta de actualizaciones.')
+      return
+     }
+     installing381=true
+     const prevent=e=>e.preventDefault()
+     d.addEventListener('cancel',prevent)
+     d.inert=true
+     try{
+      while(busy)await new Promise(resolve=>setTimeout(resolve,80))
+      if(dirty)await flush()
+      if(dirty||busy||conflict||recording()||!out.isConnected||!d.open)throw Error()
+      out.textContent='Abriendo el instalador…'
+      await request('installVerified')
+     }catch{
+      out.textContent='No se inició la instalación. Comprueba el guardado y vuelve a descargar para verificar el paquete.'
+     }finally{
+      d.inert=false;d.removeEventListener('cancel',prevent);installing381=false
+     }
+    }
+   }catch{out.textContent='No se pudo descargar o verificar el paquete. Comprueba tu conexión y el espacio disponible.'}
+   finally{check.disabled=get.disabled=install.disabled=false}
+  }
+ }
+ check.onclick=async()=>{
+  check.disabled=true;get.hidden=folder.hidden=install.hidden=true
+  out.textContent='Consultando…'
+  try{show(await job('updates'))}
+  catch{out.textContent='Actualizaciones desactivadas en esta edición de desarrollo. Consulta las compilaciones en GitHub Actions.'}
+  finally{check.disabled=false}
+ }
+ if(downloaded)done()
+ else if(known)show(known)
+ else if(updating)out.textContent='Hay una operación en curso. Vuelve a abrir este panel cuando termine.'
+}
+function binCount(){
+ return (b.trash?.length||0)+(b.folderBin?.length||0)
+}
+function discardTrash(list,record,label){
+ const all=!list
+ if(all&&!binCount())return
+ const message=all?'¿Vaciar la papelera de «'+b.title+'»? Se eliminarán '+binCount()+' elementos, incluido el contenido de las carpetas.':'¿Eliminar definitivamente «'+label+'»?'
+ if(!confirm(message+' No podrás recuperarlo desde la papelera.'))return
+ if(all){b.trash=[];b.folderBin=[]}
+ else{
+  const i=list.indexOf(record)
+  if(i<0)return
+  list.splice(i,1)
+ }
+ $('.bin38 small').textContent=binCount()
+ schedule()
+ if(d.open)trashDialog()
+}
+function bindBinMenu(node,list,record,label,restore){
+ const open=e=>contextMenu(e,node,label||'Papelera de la novela',list?
+  [['Recuperar',()=>restore.click()],['Eliminar definitivamente',()=>discardTrash(list,record,label)]]:
+  [['Abrir papelera',trashDialog],['Vaciar papelera',()=>discardTrash(),!binCount()]])
+ node.oncontextmenu=open
+ node.onkeydown=e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))open(e)}
+ if(list)node.querySelector('.more381').onclick=open
+}
+function trashDialog(){
+ const trash=b.trash||[],bin=b.folderBin||[]
+ const fromFolder=t=>t.group===0&&t.item.folder?' · '+(b.folders?.find(f=>f.id===t.item.folder)?.name||'Carpeta eliminada'):''
+ const row=(name,attr,action)=>'<div tabindex="0" class="trash381"><span>'+esc(name)+'</span><button type="button" '+attr+'>'+action+'</button><button type="button" class="more381" aria-label="Opciones">···</button></div>'
+ const folders=bin.map((t,i)=>row('Carpeta · '+t.folder.name+' ('+t.records.length+' capítulos)','data-bin="'+i+'"','Recuperar carpeta')).join('')
+ const rows=trash.map((t,i)=>row(names[t.group]+' · '+t.item.title+fromFolder(t),'data-restore="'+i+'"','Recuperar')).join('')
+ modal('Papelera de la novela','<div class="studio">'+(folders+rows||'No hay elementos eliminados.')+'<button type="button" id="empty381" '+(binCount()?'':'disabled')+'>Vaciar papelera</button></div>')
+ $('#empty381').onclick=()=>discardTrash()
+ for(const restore of d.querySelectorAll('[data-bin],[data-restore]')){
+  const folder=restore.hasAttribute('data-bin')
+  const list=folder?bin:trash
+  const record=list[Number(restore.dataset.bin??restore.dataset.restore)]
+  const label=folder?record.folder.name+' ('+record.records.length+' capítulos)':record.item.title
+  bindBinMenu(restore.parentElement,list,record,label,restore)
+ }
+ for(const button of d.querySelectorAll('[data-bin]'))button.onclick=()=>{
+   const [t]=bin.splice(+button.dataset.bin,1),active=chap()
+   const list=b.folders??=[]
+   if(list.some(f=>f.id===t.folder.id))t.folder.id=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
+   t.folder.folded=false
+   list.splice(t.index,0,t.folder)
+   for(const r of t.records){r.item.folder=t.folder.id;b.lists[0].splice(r.index,0,r.item)}
+   b.index=b.lists[0].indexOf(active)
+   d.close();render();save()
+ }
+ for(const button of d.querySelectorAll('[data-restore]'))button.onclick=()=>{
+   const [t]=trash.splice(+button.dataset.restore,1)
+   const l=b.lists[t.group],idx=Math.min(t.index,l.length)
+   l.splice(idx,0,t.item)
+   if(!t.group){
+     b.index=idx
+     const f=b.folders?.find(v=>v.id===t.item.folder)
+     if(f)f.folded=false
+     else delete t.item.folder
+   }
+   if(t.group===2)for(const r of t.links||[])if([r.a,r.z].every(uid=>l.some(x=>x.uid===uid)))(b.relations??=[]).push(r)
+   page=t.group;d.close();render();save()
+ }
+}
+function openDesk(continuous){
+ const chapters=b.lists[0]
+ if(!continuous&&chapters.length<2)return modal('Dos capítulos en paralelo','<p>Añade otro capítulo desde Novela para poder compararlos.</p>')
+ const box=document.createElement('dialog')
+ box.className='desk37'
+ const current=b.index
+ box.innerHTML='<div class="top37"><strong>'+(continuous?'Manuscrito continuo':'Edición en paralelo')+'</strong><span></span><button type="button">Volver al editor · Esc</button></div><div class="panes37"></div>'
+ document.body.append(box)
+ const panes=box.lastChild
+ const badge=box.querySelector('span')
+ const sync=()=>{badge.textContent=status.textContent;badge.title=status.title}
+ const observer=new MutationObserver(sync)
+ observer.observe(status,{childList:true,subtree:true});sync()
+ box.querySelector('button').onclick=()=>box.close()
+ box.onclose=()=>{observer.disconnect();box.remove();render();if(dirty&&!busy)flush()}
+ box.onkeydown=e=>{if(e.key==='Escape')return;e.stopPropagation();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();flush()}}
+ box.onmousedown=e=>e.stopPropagation()
+ function mount(parent,i){
+   const c=chapters[i],paper=document.createElement('div')
+   paper.className='sheet37'
+   paper.innerHTML='<small>CAPÍTULO '+numberAt(c,i)+'</small><h2>'+esc(c.title)+'</h2><div contenteditable="true" role="textbox" aria-multiline="true" aria-label="'+esc(c.title)+'">'+clean(c.body)+'</div>'
+   const editor=paper.lastChild
+   const goal=targetWords(c)
+   const updateGoal=()=>{if(goal)paper.querySelector('small').textContent='CAPÍTULO '+numberAt(c,i)+' · '+progressText(count(chapterText(c)),goal)}
+   updateGoal()
+   const [left,first,right]=indents(c)
+   editor.style.paddingInline=left+'cm '+right+'cm'
+   editor.style.textIndent=first+'cm'
+   editor.oninput=()=>{
+     const old=count(chapterText(c))
+     c.body=clean(editor.innerHTML)
+     updateGoal()
+     const delta=count(chapterText(c))-old
+     record(delta);checkVictory(delta,stats());tick();schedule()
+   }
+   editor.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
+   parent.append(paper)
+   return paper
+ }
+ if(continuous){
+   const scroll=document.createElement('div');panes.append(scroll)
+   const sheets=chapters.map((_,i)=>mount(scroll,i))
+   box.showModal();scroll.scrollTop=sheets[current].offsetTop-sheets[0].offsetTop
+ }else{
+   const indices=[current,(current+1)%chapters.length]
+   const selects=[]
+   function refresh(){
+     selects.forEach((el,k)=>{for(const opt of el.options)opt.disabled=+opt.value===indices[1-k]})
+   }
+   indices.forEach((i,k)=>{
+     const pane=document.createElement('div')
+     pane.innerHTML='<select aria-label="'+(k?'Derecha':'Izquierda')+'">'+chapters.map((c,j)=>'<option value="'+j+'">'+(j+1)+' · '+esc(c.title)+'</option>').join('')+'</select><div class="scroll37"></div>'
+     panes.append(pane)
+     const select=pane.firstChild;select.value=i;selects.push(select)
+     const draw=()=>{pane.lastChild.replaceChildren();mount(pane.lastChild,indices[k]);pane.lastChild.scrollTop=0}
+     select.onchange=()=>{indices[k]=+select.value;refresh();draw()}
+     draw()
+   })
+   refresh();splitControls(box,b,schedule);box.showModal()
+ }
+}
+
+
+let savedRange37,backward471=false
+function rememberSelection(){
+ const s=getSelection(),editor=$('#text')
+ if(editor&&s.rangeCount&&editor.contains(s.anchorNode)&&editor.contains(s.focusNode)){
+  savedRange37=s.getRangeAt(0).cloneRange()
+  backward471=!s.isCollapsed&&s.focusNode===savedRange37.startContainer&&s.focusOffset===savedRange37.startOffset
+ }
+}
+function selected37(){
+ rememberSelection()
+ const editor=$('#text')
+ if(!editor||!savedRange37||!editor.contains(savedRange37.commonAncestorContainer))return null
+ return savedRange37.cloneRange()
+}
+function commentDialog(){
+ const c=chap(),r=selected37(),quote=r?.toString()||''
+ const comments=c.comments||[]
+ let offset=0
+ if(quote){const prefix=r.cloneRange();prefix.selectNodeContents($('#text'));prefix.setEnd(r.startContainer,r.startOffset);offset=prefix.toString().length}
+ modal('Comentarios del capítulo','<div class="studio">'+(quote?'<blockquote>'+esc(quote)+'</blockquote><textarea required placeholder="Escribe tu comentario"></textarea>':'<p>Selecciona un fragmento del manuscrito antes de abrir este panel para comentar.</p>')+
+ comments.map((v,i)=>'<div class="note37"><strong>'+esc(v.quote)+'</strong><p>'+esc(v.text)+'</p><button type="button" data-locate="'+i+'">Ver fragmento</button><button type="button" data-done="'+i+'">Resolver</button></div>').join('')+'</div>',quote?()=>(c.comments??=[]).push({quote,offset,text:body()}):null)
+ for(const button of d.querySelectorAll('[data-done]'))button.onclick=()=>{comments.splice(+button.dataset.done,1);schedule();d.close()}
+ for(const button of d.querySelectorAll('[data-locate]'))button.onclick=()=>{
+   const v=comments[+button.dataset.locate],editor=$('#text'),text=editor.textContent
+   let start=text.indexOf(v.quote)
+   if(start<0)return alert('El fragmento ha cambiado. Se conserva el comentario.')
+   if(text.startsWith(v.quote,v.offset))start=v.offset
+   else if(text.lastIndexOf(v.quote)!==start)return alert('Hay varias coincidencias. Usa Buscar para localizarlas.')
+   const range=document.createRange(),walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT)
+   let pos=0,node
+   while(node=walker.nextNode()){
+     const end=pos+node.length
+     if(start>=pos&&start<end)range.setStart(node,start-pos)
+     if(start+v.quote.length<=end){range.setEnd(node,start+v.quote.length-pos);break}
+     pos=end
+   }
+   d.close();editor.focus();getSelection().removeAllRanges();getSelection().addRange(range)
+   range.startContainer.parentElement.scrollIntoView({block:'center'})
+ }
+}
+function editChapters(){
+ const c=chap(),list=b.lists[0],i=b.index,next=list[i+1],r=selected37()
+ const section=(from,to)=>{
+   const range=document.createRange();range.selectNodeContents($('#text'))
+   if(from)range.setStart(r.startContainer,r.startOffset)
+   if(to)range.setEnd(r.startContainer,r.startOffset)
+   const div=document.createElement('div');div.append(range.cloneContents());return clean(div.innerHTML)
+ }
+ const left=r?section(false,true):'',right=r?section(true,false):''
+ const canSplit=plain(left)&&plain(right)
+ modal('Dividir o unir capítulos','<div class="studio"><b>'+esc(c.title)+'</b>'+
+ (canSplit?textField('new37','Título de la segunda parte','Parte 2')+'<button type="button" id="divide37">Dividir aquí</button>':'<p>Coloca el cursor entre dos fragmentos antes de abrir este menú para dividir.</p>')+
+ '<small>Las escenas y las notas quedan en el primer capítulo. Se guarda un borrador antes del cambio.</small>'+
+ (next?'<button type="button" id="join37">Unir con '+esc(next.title)+'</button>':'')+'</div>')
+ if(canSplit)$('#divide37').onclick=()=>{
+   snapshot('Antes de dividir')
+   const other=entry(pick('new37')||'Sin título',right);other.folder=c.folder
+   other.indents=c.indents?.slice()
+   const div=document.createElement('div');div.innerHTML=left
+   const n=div.textContent.length
+   other.comments=(c.comments||[]).filter(v=>v.offset>=n).map(v=>({...v,offset:v.offset-n}))
+   c.comments=c.comments?.filter(v=>v.offset<n)
+   c.body=left;list.splice(i+1,0,other);b.index++;d.close();render();save()
+ }
+ if(next)$('#join37').onclick=()=>{
+   if(!confirm('¿Unir ambos textos y guardar el segundo capítulo en la papelera?'))return
+   snapshot('Antes de unir')
+   const n=$('#text').textContent.length
+   c.comments=[...(c.comments||[]),...(next.comments||[]).map(v=>({...v,offset:v.offset+n}))]
+   c.body=clean(c.body)+'<p><br></p>'+clean(next.body)
+   if(c.synopsis!=null||next.synopsis!=null)
+     c.synopsis=[c.synopsis??c.note,next.synopsis??next.note].filter(Boolean).join('\n')
+   c.note=[c.note,next.note].filter(Boolean).join('\n')
+   c.scenes=[...(c.scenes||[]),...structuredClone(next.scenes||[])]
+   // Las fichas y hechos siguen al texto unido. Conservamos intacta la copia en la papelera.
+   if(next.continuity5?.length)c.continuity5=[...(c.continuity5||[]),...structuredClone(next.continuity5)]
+   if(next.id4)for(const note of b.lists[4])if(note.research5?.chapter===next.id4)note.research5.chapter=(c.id4??=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'))
+   ;(b.trash??=[]).unshift({item:next,group:0,index:i+1})
+   list.splice(i+1,1);d.close();render();save()
+ }
+}
+function replaceDialog(){
+ modal('Buscar y reemplazar','<div class="studio">'+textField('search37','Buscar','','required')+textField('sub37','Sustituir por')+
+ picker('scope37','Alcance',['Capítulo actual','Toda la novela'])+
+ '<label><input type="checkbox" id="case37"> Distinguir mayúsculas</label><label><input type="checkbox" id="whole37"> Palabras completas</label><div id="matches37" aria-live="polite"></div></div>',()=>{})
+ const form=d.querySelector('form'),submit=form.querySelector('.primary')
+ submit.textContent='Reemplazar coincidencias'
+ function compute(){
+   const value=$('#search37').value,sub=$('#sub37').value
+   const updates=[]
+   if(!value)return updates
+   const literal=value.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')
+   const re=new RegExp($('#whole37').checked?'(?<![\\p{L}\\p{M}\\p{N}_])'+literal+'(?![\\p{L}\\p{M}\\p{N}_])':literal,$('#case37').checked?'gu':'giu')
+   for(const c of +pick('scope37')?b.lists[0]:[chap()]){
+     const root=document.createElement('div');root.innerHTML=clean(c.body)
+     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+     let node,hits=0
+     while(node=w.nextNode())node.data=node.data.replace(re,()=>{hits++;return sub})
+     if(hits)updates.push({c,hits,html:root.innerHTML})
+   }
+   return updates
+ }
+ function preview(){
+   const updates=compute()
+   submit.disabled=!updates.length
+   $('#matches37').innerHTML='<small>Busca en cada tramo de texto con el mismo formato. Se guardará un borrador por capítulo.</small><p>'+updates.map(x=>esc(x.c.title)+' ('+x.hits+')').join(' · ')+'</p>'
+ }
+ form.oninput=preview;preview()
+ form.onsubmit=e=>{
+   e.preventDefault()
+   const updates=compute()
+   if(!updates.length||!confirm('¿Reemplazar '+updates.reduce((a,x)=>a+x.hits,0)+' coincidencias en '+updates.length+' capítulos?'))return
+   for(const {c,html} of updates){snapshot('Antes de reemplazar',c);c.body=html}
+   d.close();render();save()
+ }
+}
+
+// El menú y el clic derecho comparten la revisión del capítulo activo.
+function vocabulary43(range){
+  const reviewChapter=()=>{
+    const editor=$('#text')
+    if(editor&&!d.open)return review({editor,book:b,modal,esc,btn,save,request})
+  }
+  lexPanel({db,b,save,request,chapterText,reviewChapter},range)
+}
+function openMotor42(){
+    function openChapter(index,all){
+      d.close()
+      b.index=index;page=0;render();save()
+      return review({editor:$("#text"),book:b,modal,esc,btn,save,request,manuscript:all?openChapter:null})
+    }
+    return panel42({book:b,modal,request,openChapter})
+  }
+
+document.addEventListener('openMotor42',openMotor42)

@@ -1,3 +1,5 @@
+// Genera las señales breves de la aplicación a partir del tipo de aviso y su volumen.
+// La entrega del audio al reproductor depende de la plataforma.
 package main
 
 import (

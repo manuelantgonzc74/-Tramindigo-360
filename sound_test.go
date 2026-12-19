@@ -1,3 +1,4 @@
+// Comprueba las melodías generadas por el núcleo sin depender del reproductor de Windows.
 package main
 
 import (

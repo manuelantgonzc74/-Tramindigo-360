@@ -1,15 +1,33 @@
+import {tr} from './ui44'
+// Revisión del manuscrito. Relaciona reglas locales, diccionarios y sugerencias externas con
+// rangos editables.
+// El texto que se propone corregir debe seguir coincidiendo con la selección cuando se aplica un
+// cambio.
+import {status42,analyze42} from './motor42'
+import {extraTerms} from './words41'
 import nspell from "nspell";
 import packed from "./es.txt?raw";
-let dictionary;
-async function spanish() {
-  if (!dictionary) {
-    const raw = Uint8Array.from(atob(packed), (c) => c.charCodeAt(0));
-    const stream = new Blob([raw])
-      .stream()
-      .pipeThrough(new DecompressionStream("gzip"));
-    dictionary = nspell(...JSON.parse(await new Response(stream).text()));
-  }
-  return dictionary;
+import {morphology} from './morph44.mjs'
+const foreign=book=>[8,9,10].includes(book.style4?.locale)
+let cached,loaded
+// La clave pertenece a la novela, independientemente del idioma de los menús.
+// Compartir la promesa evita mezclar diccionarios si cambian las preferencias.
+async function spanish(book,request) {
+ const selected=[1,2,3,4,5,6,7,8,9,10].includes(book.style4?.locale)?book.style4.locale:0
+ if(!cached||loaded!==selected){
+   loaded=selected
+   cached=(async()=>{
+     const raw=Uint8Array.from(atob(selected?await request("regional4",{locale:selected}):packed),c=>c.charCodeAt(0))
+     const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))
+     const data=JSON.parse(await new Response(stream).text())
+     if(selected<8)return nspell(...data)
+     const model=morphology(...data)
+     model.locale=selected
+     return model
+   })()
+ }
+ const current=cached
+ try{return await current}catch(e){if(cached===current)cached=null;throw e}
 }
 const lower = (s) => s.toLocaleLowerCase("es");
 const caps = (word, fix) =>
@@ -220,11 +238,11 @@ const editorial=[
  [/(?<!\p{L})(?:muy|realmente|sumamente|bastante|demasiado)\s+(?:muy|realmente|sumamente|bastante|demasiado)(?!\p{L})/giu,'Se acumulan intensificadores. Considera un adjetivo más preciso.']
 ]
 function lexicon(book){
- const personal=new Set((book.dictionary||[]).map(lower))
+ const personal=new Set([...extraTerms(book),...(book.dictionary||[]),...(book.sharedTerms4||[])].map(lower))
  const names=new Set()
  for(const c of [...book.lists[2],...book.lists[3]])
   for(const t of c.title.match(/\p{Lu}[\p{L}\p{M}]+/gu)||[])names.add(t)
- return {personal,names}
+ return {personal,names,book}
 }
 function spellIssue(w,dict,lex){
  const key=lower(w)
@@ -232,6 +250,7 @@ function spellIssue(w,dict,lex){
 }
 function suggestions(word,dict){
  const w=lower(word)
+ if(dict.locale)return w.length<=22?dict.suggest(w).map(v=>caps(word,v)):[]
  const variants=[]
  for(let i=0;i<w.length;i++){
   const v='aeiou'.indexOf(w[i])
@@ -242,6 +261,8 @@ function suggestions(word,dict){
  return [...new Set([Object.hasOwn(common,w)?common[w]:null,...variants,...(w.length<=22?dict.suggest(w):[])].filter(Boolean).map(x=>caps(word,x)))].slice(0,6)
 }
 // Preserve inline formatting by mapping each paragraph back to its text nodes.
+// Cada párrafo conserva los nodos de texto originales y su posición inicial.
+// Esto permite encontrar una palabra aunque el formato la divida entre nodos.
 function paragraphs(editor){
  const out=[];let line
  function visit(n){
@@ -257,6 +278,8 @@ function paragraphs(editor){
  }
  visit(editor);return out
 }
+// Convierte el desplazamiento de la revisión en un rango del editor.
+// El final es exclusivo, incluso cuando coincide con un cambio de formato.
 function span(line,pos,len){
  const r=new Range()
  for(const {node,start} of line.parts){
@@ -292,7 +315,21 @@ function scan(line,dict,lex,extra=[]){
    fix=alt&&alt!==word?[alt]:choices
    if(!fix.length)kind=4
   }
+  const b=lex.book
+  if(!dict.locale&&(b.mode41===1&&kind!==1||b.mode41===2&&kind!==2||b.mode41===3&&kind===4||b.mode41===4&&/^\s*—/.test(text)&&kind!==1||b.mode41===5&&b.rules41?.[kind-1]===false))return
+  if(b.protected41?.some(f=>f&&text.lastIndexOf(f,pos)>=0&&text.lastIndexOf(f,pos)+f.length>=pos+word.length))return
   items.push({line,pos,word,kind,label,fix})
+ }
+ // Las reglas gramaticales y el motor incluido corresponden al español.
+ if(dict.locale){
+   const message=['Unknown word','Mot inconnu','Palavra desconhecida'][dict.locale-8]
+   for(const m of text.matchAll(/\p{L}[\p{L}\p{M}]*(?:['’]\p{L}+)*/gu)){
+     if(spellIssue(m[0].replaceAll('’',"'"),dict,lex))add(m.index,m[0],1,message,null)
+   }
+   return items
+ }
+ for(const [pattern,correct] of [[/\bespero que hallas(?=\s+\w+(?:ado|ido)\b)/giu,'hayas'],[/\bvoy haber(?=\s+(?:si|qu[eé]))/giu,'a ver'],[/\bno s[eé] porque(?=\s+(?:lo|la|me|te|se)\b)/giu,'por qué']]){
+  for(const m of text.matchAll(pattern)){const bad=m[0].split(' ').pop();add(m.index+m[0].length-bad.length,bad,2,'Revisa el sentido en este contexto.',[correct])}
  }
  for(const [re,label,change,repeat] of [...rules,...editorial]){
   for(const m of text.matchAll(re)){
@@ -350,20 +387,20 @@ function replace(editor,r,value){
  editor.dispatchEvent(new Event('input'))
 }
 function remember(book,w,save){
- book.dictionary=[...new Set([...(book.dictionary||[]),lower(w)])];save()
+ book.dictionary=[...new Set([...extraTerms(book),...(book.dictionary||[]),lower(w)])];save()
 }
 export async function review(opts){
  const {editor,book,modal,esc,btn,save,request,selection}=opts
- let filter=opts.filter||0
+ let filter=foreign(book)?0:opts.filter||0
  const d=document.querySelector('dialog')
  modal('Revisar '+(selection?'selección':'capítulo'),'<p id="checking">Analizando el texto en este equipo…</p>')
  const marker=d.querySelector('#checking')
  await new Promise(resolve=>setTimeout(resolve,30))
  let dict
- try{dict=await spanish()}catch{marker.textContent='No se pudo abrir el diccionario. Comprueba WebView2.';return}
+ try{dict=await spanish(book,opts.request)}catch{marker.textContent='No se pudo abrir el diccionario. Comprueba WebView2.';return}
  if(!marker.isConnected||!d.open)return
  const lex=lexicon(book),queue=[],lines=paragraphs(editor)
- let changed=0,lt=false,notice='',history=[]
+ let changed=0,lt=false,notice=foreign(book)?tr('Solo ortografía para este idioma.'):'',history=[]
  const selected=(line,x)=>{
   if(!selection)return true
   const r=span(line,x.pos,x.word.length)
@@ -372,22 +409,42 @@ export async function review(opts){
  function collect(line,extra){
   for(const item of scan(line,dict,lex,extra))if(selected(line,item))queue.push(item)
  }
- for(const line of lines)collect(line)
+ if(!selection&&!foreign(book)){
+  try{
+   const state=await status42(request)
+   const alive=()=>marker.isConnected&&d.open&&editor.isConnected
+   if(!alive())return
+   if(state.Enabled){
+    marker.textContent='LanguageTool · Analizando el capítulo en este equipo…'
+    while((await status42(request)).Busy){if(!alive())return;await new Promise(r=>setTimeout(r,250))}
+    const matches=await analyze42(request,lines.map(l=>l.text),alive)
+    if(!alive())return
+    const groups=new Map()
+    for(const item of matches){if(!groups.has(item.line))groups.set(item.line,[]);groups.get(item.line).push(item)}
+    for(const [i,line] of lines.entries())collect(line,groups.get(i)||[])
+    lt=true;notice='Capítulo revisado con LanguageTool y el corrector integrado.'
+   }
+  }catch{notice='LanguageTool no disponible. Se muestra la revisión integrada.'}
+ }
+ if(!marker.isConnected||!d.open)return
+ if(!lt)for(const line of lines)collect(line)
  function draw(){
   const counts=[queue.length,0,0,0,0]
   queue.forEach(x=>counts[x.kind]++)
   const x=queue.find(x=>!filter||filter===x.kind)
-  const tabs=kinds.map((label,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(filter===i)+'">'+label+' · '+counts[i]+'</button>').join('')
+  const tabs=kinds.map((label,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(filter===i)+'">'+tr(label)+' · '+counts[i]+'</button>').join('')
   let html='<div class="rev32"><div class="tabs32">'+tabs+'</div>'
   let fixes=[]
   if(x){
    const {line,pos,word,kind,label}=x
    fixes=(x.fix??suggestions(word,dict)).filter(v=>v!==word)
-   html+='<b>'+kinds[kind]+'</b><div class="context">'+esc(line.text.slice(Math.max(0,pos-90),pos))+'<mark>'+esc(word)+'</mark>'+esc(line.text.slice(pos+word.length,pos+word.length+90))+'</div><p>'+esc(label)+'</p><div class="fixes">'+fixes.map((v,i)=>btn('Pencil','Aplicar sugerencia '+(i+1),'fix'+i,esc(kind===3?'Aplicar → '+v:v.trim()||'Quitar espacio'))).join('')+'</div>'+(fixes.length?'':'<p>Revisión manual. Edita el fragmento para activar «Aplicar corrección» u omite este aviso.</p>')+'<input aria-label="Corrección manual" value="'+esc(fixes[0]??word)+'"><div class="actions">'+btn('Pencil','Aplicar corrección','custom','Aplicar corrección')+btn('ChevronRight','Omitir','skip','Omitir')+btn('ChevronRight','Omitir similares','skipAll','Omitir similares')+'</div>'
-   if(x.fix===null)html+=btn('Book','Añadir al diccionario','learn','Añadir al diccionario de la novela')
-  }else html+='<p>'+(filter===3?'Sin propuestas de estilo pendientes.'+(counts[4]?' Consulta Consejos para los casos que requieren tu criterio.':''):'Sin avisos pendientes en esta categoría.')+'</p>'
-  html+='<div class="actions"><span>'+changed+' cambios aplicados</span>'+(history.length?btn('Undo2','Deshacer último cambio','back32','Deshacer último cambio'):'')+'</div>'
-  if(!selection&&!lt)html+='<details><summary>Segunda revisión con LanguageTool local</summary><p>Opcional. Requiere un servidor propio activo en 127.0.0.1:8081. Se enviará el texto del capítulo a ese proceso. Usa solo un servicio de confianza.</p>'+btn('SpellCheck','Consultar servidor local','lt32','Consultar servidor local')+'</details>'
+   html+='<b>'+tr(kinds[kind])+'</b><div class="context">'+esc(line.text.slice(Math.max(0,pos-90),pos))+'<mark>'+esc(word)+'</mark>'+esc(line.text.slice(pos+word.length,pos+word.length+90))+'</div><p>'+esc(label)+'</p><div class="fixes">'+fixes.map((v,i)=>btn('Pencil','Aplicar sugerencia '+(i+1),'fix'+i,esc(kind===3?'Aplicar → '+v:v.trim()||'Quitar espacio'))).join('')+'</div>'+(fixes.length?'':'<p>Revisión manual. Edita el fragmento para activar «Aplicar corrección» u omite este aviso.</p>')+'<input aria-label="Corrección manual" value="'+esc(fixes[0]??word)+'"><div class="actions">'+btn('Pencil','Aplicar corrección','custom','Aplicar corrección')+btn('ChevronRight','Omitir','skip','Omitir')+btn('ChevronRight','Omitir similares','skipAll','Omitir similares')+'</div>'
+   if(x.fix===null||x.kind===1&&/^[\p{L}\p{M}]+$/u.test(x.word))html+=btn('Book','Añadir al diccionario','learn','Añadir al diccionario de la novela')
+  }else html+='<p>'+(filter===3?'Sin propuestas de estilo pendientes.'+(counts[4]?' Consulta Consejos para los casos que requieren tu criterio.':''):tr('Sin avisos pendientes en esta categoría.'))+'</p>'
+  html+='<div class="actions"><span>'+changed+' '+tr('cambios aplicados')+'</span>'+(history.length?btn('Undo2','Deshacer último cambio','back32','Deshacer último cambio'):'')+'</div>'
+  if(!foreign(book))html+=btn('SpellCheck','LanguageTool','manage42',lt?'LanguageTool · Configurar':'LanguageTool · Instalar o configurar')
+  if(!selection&&!lt&&!foreign(book))html+='<details><summary>Avanzado · Servidor propio en el puerto 8081</summary><p>Opcional. Requiere un servidor propio activo en 127.0.0.1:8081. Se enviará el texto del capítulo a ese proceso. Usa solo un servicio de confianza.</p>'+btn('SpellCheck','Consultar servidor local','lt32','Consultar servidor local')+'</details>'
+  if(opts.manuscript)html+='<div class="actions"><span>Capítulo '+(book.index+1)+' de '+book.lists[0].length+' · '+esc(book.lists[0][book.index].title)+'</span>'+(book.index?btn('ChevronLeft','Capítulo anterior','prev42','Anterior'):'')+(book.index+1<book.lists[0].length?btn('ChevronRight','Capítulo siguiente','next42','Siguiente'):btn('X','Finalizar','end42','Finalizar'))+'</div>'
   html+='<p role="status">'+esc(notice)+'</p></div>'
   modal('Revisar '+(selection?'selección':'capítulo'),html)
   const form=d.querySelector('form')
@@ -424,6 +481,9 @@ export async function review(opts){
    e.preventDefault();e.stopPropagation()
    const a=button.dataset.a
    if(button.dataset.tab!=null){filter=+button.dataset.tab;return draw()}
+   if(a==='manage42')return document.dispatchEvent(new Event('openMotor42'))
+   if(a==='end42')return d.close()
+   if(a==='next42'||a==='prev42')return opts.manuscript(book.index+(a==='next42'?1:-1),true)
    if(a==='back32'){
     editor.innerHTML=history.pop();editor.dispatchEvent(new Event('input'))
     return review({...opts,selection:null,filter})
@@ -467,6 +527,7 @@ export function selectChapter(editor){
 let dismiss=()=>{}
 export function attachReview(opts){
  const {editor,book,save}=opts
+ const extras42=liveReview42(opts)
  dismiss()
  editor.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='a'){
@@ -507,11 +568,14 @@ export function attachReview(opts){
   menu.onmousedown=ev=>ev.preventDefault()
   menu.onclick=ev=>ev.stopPropagation()
   const add=(name,fn,parent=menu)=>{
-   const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('role','menuitem')
+   const b=document.createElement('button');b.type='button';b.textContent=tr(name);b.setAttribute('role','menuitem')
    b.onclick=()=>{dismiss();fn()};parent.append(b)
   }
   const quick=document.createElement('div');menu.append(quick)
   add('Seleccionar todo',()=>selectChapter(editor))
+  if(wordRange&&opts.lex)add('Sinónimos y vocabulario',()=>opts.lex(wordRange.cloneRange()))
+  if(range)add('Proteger de la revisión',()=>{book.protected41=[...new Set([...(book.protected41||[]),range.toString()])];save()})
+  if(range&&opts.sendAtlas)add('Enviar al mapa mental',()=>opts.sendAtlas(range.toString()))
   if(range)add('Revisar selección',()=>review({...opts,selection:range}))
   if(line){
    const r=span(line,0,line.text.length)
@@ -524,9 +588,9 @@ export function attachReview(opts){
   document.body.append(menu);place()
   if(!line||!wordRange)return
   let dict
-  try{dict=await spanish()}catch{return}
+  try{dict=await spanish(book,opts.request)}catch{return}
   if(!menu.isConnected)return
-  const options=scan(line,dict,lexicon(book)).filter(x=>{
+  const options=scan(line,dict,lexicon(book),extras42(line)).filter(x=>{
    const r=span(line,x.pos,x.word.length)
    return r&&r.comparePoint(wordRange.startContainer,wordRange.startOffset)<=0&&r.comparePoint(wordRange.endContainer,wordRange.endOffset)>=0
   })
@@ -534,8 +598,124 @@ export function attachReview(opts){
    const r=span(line,x.pos,x.word.length)
    const title=document.createElement('small');title.textContent=kinds[x.kind]+' · '+x.label;quick.append(title)
    for(const v of (x.fix??suggestions(x.word,dict)).slice(0,4))add(v||'Quitar espacio',()=>{if(r.toString()===x.word){editor.focus();sel.removeAllRanges();sel.addRange(r);if(!document.execCommand('insertText',false,v))replace(editor,r,v)}},quick)
-   if(x.fix===null)add('Añadir al diccionario',()=>remember(book,x.word,save),quick)
+   if(x.fix===null||x.kind===1&&/^[\p{L}\p{M}]+$/u.test(x.word))add('Añadir al diccionario',()=>remember(book,x.word,save),quick)
   }
   place()
  }
+}
+let dispose42
+// Cada nueva edición invalida el análisis pendiente mediante epoch. Una respuesta
+// tardía no debe subrayar texto que el usuario ya modificó.
+function liveReview42({editor,book,request}){
+ dispose42?.()
+ if(foreign(book)||!globalThis.CSS?.highlights||!globalThis.Highlight)return ()=>[]
+ const colors=['','#ee5959','#398fed','#ad78ee','#ad78ee']
+ if(!document.querySelector('#underline42')){
+  const style=document.createElement('style')
+  style.id='underline42'
+  style.textContent=colors.map((v,i)=>i?'::highlight(lt'+i+'){text-decoration:underline wavy '+v+'}':'').join('')
+  document.head.append(style)
+ }
+ let timer,epoch=0,cache=[]
+ function clear(){
+  clearTimeout(timer);epoch++;cache=[]
+  for(let i=1;i<=4;i++)CSS.highlights.delete('lt'+i)
+ }
+ async function run(){
+  const id=epoch,alive=()=>editor.isConnected&&id===epoch
+  try{
+   const state=await status42(request)
+   if(!alive()||!state.Live)return
+   if(state.Busy){timer=setTimeout(run,1300);return}
+   const caret=getSelection()?.anchorNode
+   const lines=paragraphs(editor)
+   const at=Math.max(0,lines.findIndex(l=>l.parts.some(x=>x.node===caret)))
+   const chosen=lines.slice(Math.max(0,at-2),at+3).filter(l=>l.text.length<=6000)
+   const found=await analyze42(request,chosen.map(l=>l.text),alive)
+   if(!alive())return
+   const dict=await spanish(book,request)
+   if(!alive())return
+   const marks=colors.map(()=>new Highlight())
+   const lex=lexicon(book)
+   for(const [i,line] of chosen.entries()){
+    const extra=found.filter(v=>v.line===i)
+    cache.push({node:line.parts[0].node,text:line.text,extra})
+    for(const x of scan(line,dict,lex,extra)){
+     const r=span(line,x.pos,x.word.length)
+     if(r&&r.toString()===x.word)marks[x.kind].add(r)
+    }
+   }
+   for(let i=1;i<=4;i++)CSS.highlights.set('lt'+i,marks[i])
+  }catch{if(alive())clear()}
+ }
+ function schedule(){clear();timer=setTimeout(run,1100)}
+ editor.addEventListener('input',schedule)
+ document.addEventListener('reset42',clear)
+ document.addEventListener('live42',schedule)
+ dispose42=()=>{clear();document.removeEventListener('reset42',clear);document.removeEventListener('live42',schedule)}
+ schedule()
+ return line=>cache.find(v=>v.node===line.parts[0].node&&v.text===line.text)?.extra||[]
+}
+
+// El texto de las ideas es plano. Se revisa con las reglas locales en español
+// y el diccionario de la novela, sin enviar la nota a un servicio externo.
+export async function ideaReview(event,field,book,request,remember){
+ if(event.shiftKey)return
+ event.preventDefault()
+ const original=field.value
+ const popup=document.createElement('dialog')
+ popup.className='ideaReview43'
+ popup.setAttribute('aria-label','Revisar idea')
+ popup.innerHTML='<section><strong>Revisar idea</strong><button type="button">Cerrar</button></section><div role="status">Revisando ortografía y gramática…</div>'
+ document.body.append(popup)
+ const status=popup.lastChild
+ popup.querySelector('button').onclick=()=>popup.close()
+ popup.onclose=()=>popup.remove()
+ popup.onclick=e=>{if(e.target===popup)popup.close()}
+ popup.onkeydown=e=>e.stopPropagation()
+ popup.showModal()
+ const x=Math.max(6,Math.min(event.clientX,innerWidth-popup.offsetWidth-8))
+ popup.style.left=x+'px'
+ popup.style.top=Math.max(6,Math.min(event.clientY,innerHeight-Math.min(370,innerHeight*.7)-10))+'px'
+ try{
+   const dict=await spanish(book,request)
+   if(!popup.open)return
+   // Mantener las exclusiones del autor sin heredar un filtro de solo estilo.
+   const lex=lexicon(book)
+   lex.book={...book,mode41:0}
+   const start=Math.max(0,field.selectionStart-2000)
+   const sample=original.slice(start,start+4000)
+   const items=scan({text:sample},dict,lex).filter(x=>x.kind===1||x.kind===2)
+   status.textContent=items.length?'Elige una sugerencia.':'Sin sugerencias de ortografía o gramática.'
+   if(sample.length<original.length)status.textContent+=' Se revisó un fragmento alrededor del cursor.'
+   if(items.length>12)status.textContent+=' Se muestran las primeras 12.'
+   for(const issue of items.slice(0,12)){
+     const {word,kind}=issue
+     const pos=start+issue.pos
+     const row=document.createElement('div')
+     const label=document.createElement('strong')
+     label.textContent=(kind===1?'Ortografía':'Gramática')+' · '+word
+     const reason=document.createElement('small')
+     reason.textContent=issue.label
+     row.append(label,reason)
+     popup.append(row)
+     for(const fix of (issue.fix??suggestions(word,dict)).filter(v=>v!==word).slice(0,4)){
+       const option=document.createElement('button')
+       option.type='button'
+       option.textContent=fix||'Eliminar'
+       option.onclick=()=>{
+         if(!field.isConnected||field.value!==original||original.slice(pos,pos+word.length)!==word){
+           status.textContent='La idea cambió. Vuelve a revisarla.'
+           return
+         }
+         popup.close()
+         field.focus()
+         remember()
+         field.setRangeText(fix,pos,pos+word.length,'end')
+         field.dispatchEvent(new Event('input',{bubbles:true}))
+       }
+       row.append(option)
+     }
+   }
+ }catch{status.textContent='No se pudo revisar la idea. Comprueba el diccionario.'}
 }

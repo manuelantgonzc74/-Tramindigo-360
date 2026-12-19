@@ -1,3 +1,6 @@
+// Control de la ventana de Windows. Conserva el estilo y la posición para poder salir del modo de
+// concentración.
+// Las llamadas a user32 trabajan con el identificador nativo de la ventana de WebView2.
 package main
 
 import (

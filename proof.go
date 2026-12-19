@@ -1,3 +1,7 @@
+// Segunda revisión mediante un servidor en el equipo del usuario. El adaptador acepta párrafos y
+// devuelve hallazgos por línea.
+// El análisis de posiciones también se utiliza al consultar el proceso Java administrado por
+// lt42.go.
 package main
 
 import (
@@ -36,6 +40,16 @@ func proof(raw json.RawMessage) ([]finding, error) {
 		return nil, bad
 	}
 	defer res.Body.Close()
+	if res.StatusCode != 200 {
+		return nil, bad
+	}
+	return parse42(q.Lines, res.Body)
+}
+// parse42 traduce posiciones globales a posiciones dentro de cada párrafo.
+// Java y el editor cuentan unidades UTF-16. Los dos saltos añadidos entre
+// párrafos también ocupan dos posiciones, incluso después de un emoji.
+func parse42(lines []string, body io.Reader) ([]finding, error) {
+	bad := errors.New("Respuesta inválida")
 	var r struct {
 		Matches []struct {
 			Offset, Length int
@@ -44,12 +58,12 @@ func proof(raw json.RawMessage) ([]finding, error) {
 			Rule           struct{ IssueType string }
 		}
 	}
-	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4000000)).Decode(&r) != nil || r.Matches == nil {
+	if json.NewDecoder(io.LimitReader(body, 4000000)).Decode(&r) != nil || r.Matches == nil {
 		return nil, bad
 	}
 	out := []finding{}
 	start := 0
-	for i, line := range q.Lines {
+	for i, line := range lines {
 		n := len(utf16.Encode([]rune(line)))
 		for _, m := range r.Matches {
 			pos := m.Offset - start

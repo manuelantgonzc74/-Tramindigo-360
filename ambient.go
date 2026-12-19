@@ -1,3 +1,5 @@
+// Audio ambiental. Resuelve las pistas incorporadas y las que el usuario importa.
+// El editor solicita el contenido mediante audioFile y mixer.js administra su reproducción.
 package main
 
 import (

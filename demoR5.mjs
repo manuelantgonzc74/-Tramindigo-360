@@ -1,3 +1,4 @@
+// Genera una demostración por perfil para comparar la máquina clásica y el teclado de computadora.
 import {sample} from './typewriter.mjs'
 import fs from 'node:fs'
 for(const profile of ['classic','pc']){

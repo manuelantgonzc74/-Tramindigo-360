@@ -1,3 +1,4 @@
+// Aplica una sugerencia de estilo y comprueba el cambio en el texto del manuscrito.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

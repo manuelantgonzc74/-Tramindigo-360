@@ -1,0 +1,22 @@
+/* El ancho del informe no modifica los diálogos de corrección ni el manuscrito. */
+dialog:has(#literary5){width:min(920px,95vw);max-width:95vw;max-height:92vh;overflow:auto}
+dialog:has(#literary5) form{display:block}
+#literary5{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#literary5 .filters5:not([hidden]),#literary5 .hitL5{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-block:12px}
+#literary5 .hitL5{border:1px solid var(--edge);border-radius:12px;padding:15px;align-items:center}
+#literary5 .hitL5 div{flex:1 1 330px;min-width:0}
+#literary5 strong,#literary5 summary,#numberL5{color:var(--accent)}
+#literary5 .hitL5 p{font:17px/1.48 Lora,Georgia,serif;margin:6px 0}
+#literary5 small,#progressL5{font-size:14px;color:var(--muted)}
+#literary5 summary{cursor:pointer;margin-block:10px}
+#literary5 mark{background:var(--soft);color:var(--ink);border-bottom:2px solid var(--accent)}
+#literary5 label{display:grid;min-width:0;gap:5px;flex:1 1 220px;font-size:14px}
+#literary5 :is(select,textarea){max-width:100%;width:100%;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--edge);padding:8px;box-sizing:border-box}
+#literary5 textarea{height:75px;min-height:72px;resize:vertical;margin-bottom:8px}
+#literary5 button{height:auto;min-height:38px;border:1px solid var(--edge);white-space:normal}
+#progressL5{margin:10px 0}
+#summaryL5{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px}
+#summaryL5 div{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:13px}
+#summaryL5 b{display:block;font-size:21px;color:var(--accent)}
+#numberL5{padding:8px 0}
+#resultsL5{margin-bottom:16px}

@@ -1,3 +1,4 @@
+// Prueba visual de la regla. Registra los estilos del editor después de manipular sus controles.
 import {chromium} from 'playwright'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
 const p=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1.5,locale:'es-ES'})

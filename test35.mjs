@@ -1,3 +1,5 @@
+// Recorre las plantillas y las combinaciones de apariencia para detectar pérdidas de
+// configuración.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})

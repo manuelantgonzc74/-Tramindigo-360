@@ -1,3 +1,4 @@
+# Prepara las fuentes y compone las páginas del manual con ReportLab a partir de las capturas.
 from fontTools.ttLib import TTFont as T
 from fontTools.varLib.instancer import instantiateVariableFont
 from reportlab.pdfgen.canvas import Canvas
@@ -13,9 +14,11 @@ for key,weight in [('DM',440),('DB',720),('Lora',0)]:
  pm.registerFont(TTFont(key,key+".ttf"))
 pm.registerFontFamily('DM',normal='DM',bold='DB')
 W,H=A4
-c=Canvas('../Manual-Tramindigo-3.6.0.pdf',pagesize=A4)
-c.setTitle('Tramíndigo 3.6.0 | Manual de usuario de escritorio')
-c.setAuthor('Tramíndigo')
+from reportlab import rl_config
+rl_config.useA85=0
+c=Canvas('../Manual-Tramindigo-3.8.1.pdf',pagesize=A4)
+c.setTitle('Tramíndigo 3.8.1 | Manual de usuario de escritorio')
+c.setAuthor('Manuel Antonio González Cabrera')
 ink='#24213F';purple='#6045B6';muted='#55536C';light='#F1EFFB';white='#FFFFFF';gold='#FFDC96';edge='#DBD9E9'
 logo='../icono.png'
 def box(x,y,w,h,col,r=0):
@@ -35,10 +38,13 @@ titles=['Manual de usuario','Índice','Instalar y empezar','Organizar tu bibliot
 titles+=['Tramas y narradores','Borradores del capítulo','Ritmo y reescritura']
 titles+=['Corregir con clic derecho','Una revisión de estilo','Ambientes de escritura']
 titles+=['Elegir una plantilla','Temas y paletas','Fondos y menciones']
+titles+=['Novedades de la versión 3.7','Cinta de opciones','Carpetas de capítulos','Pizarra de capítulos','Mapa mental','Imágenes en las notas','Dos capítulos en paralelo','Manuscrito continuo','Comentarios del capítulo','Buscar y reemplazar','Dividir y unir capítulos','Papelera de la novela','Copias y restauración','Consejos y actualizaciones']
+titles+=['Grabar una nota de voz','Guardar y trasladar el audio','Temas y barra de título','Sonidos al escribir','Buscar actualizaciones','Instalar la nueva versión']
+titles+=["Organizar desde la barra lateral","Recuperar capítulos y carpetas","Personalizar las barras","Compilar un libro impreso"]
 def bookmark(n):
  c.bookmarkPage(str(n));c.addOutlineEntry(titles[n-1],str(n),level=0)
 def head(n,section,sub):
- bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.6.0','DB',10,purple)
+ bookmark(n);icon(40,24,23);text(72,40,'Tramíndigo', 'Lora',14);text(459,40,'MANUAL   /   3.8.1','DB',10,purple)
  box(40,59,515,1,edge);text(40,85,section.upper(),'DB',10,purple)
  title=titles[n-1];text(40,123,title,'Lora',min(28,510/pm.stringWidth(title,'Lora',1)))
  end=para(40,139,515,sub,12,muted)
@@ -67,10 +73,10 @@ def side(n,section,sub,img,rows,topic,extra,note,w=250,sz=11.6):
  end=para(40,y+26,515,extra,11.8)
  print(n,round(end));tip(note);c.showPage()
 bookmark(1);box(0,0,W,H,ink);box(0,0,W,9,'#9F87F1');icon(40,48,74)
-text(132,78,'TRAMÍNDIGO    /    3.6.0','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
+text(132,78,'TRAMÍNDIGO    /    3.8.1','DB',14,gold);text(132,102,'Windows  ·  Linux  ·  macOS','DM',12,white)
 text(40,201,'Manual de usuario','Lora',46,white)
 para(42,229,490,'De la primera frase a la copia de seguridad. Aprende a planificar, escribir y revisar tu novela en tu PC.',16,'#E0DEF7')
-shot('dark',40,334,515)
+shot('Paralelo37',40,334,515)
 text(42,690,'Código abierto · República Dominicana','Lora',17,white)
 para(42,706,500,'Una app traída a usted por <b>Manuel Antonio González Cabrera</b>, escritor y autor, como un aporte a quienes aman escribir.',12,'#E1DEFF')
 box(41,773,151,35,'#8669DD',9);text(60,795,'Abrir el índice   ›','DB',12,white);link(2,40,771,155,40)
@@ -92,7 +98,9 @@ for i,label in enumerate(['30   Corregir con clic derecho','31   Una revisión d
 for i,label in enumerate(['33   Elegir una plantilla','34   Temas y paletas','35   Fondos y menciones']):
  x=40+i*172
  text(x,704,label,'DB',10,purple);link(33+i,x,690,168,19)
-tip('<b>Sobre las capturas.</b> Se tomaron en el editor de las versiones 3.1 a 3.6.0 ejecutado en Chromium con una conexión simulada a Windows. La novela y las cifras son ejemplos. Los cuadros del sistema pueden variar en tu PC.')
+for i,label in enumerate(['36   Guía de la serie 3.7','50   Voz y copias de audio','52   Apariencia y sonido','54   Buscar e instalar actualizaciones']):
+ x=40+(i%2)*265;y=720+31*(i//2)
+ box(x,y,249,27,light,6);text(x+10,y+18,label,'DB',10,purple);link([36,50,52,54][i],x,y,249,27)
 c.showPage()
 wide(3,'01   /   Primeros pasos','Windows 11 x64 utiliza WebView2. En Linux y Mac el motor viene incluido. El editor funciona sin Internet. La inteligencia artificial es opcional.','blank','Tras pulsar Abrir editor. El manuscrito está en blanco y el contador marca cero palabras.',[
 ('Instala la aplicación.','Abre el instalador de Windows, el paquete DEB de Linux o la aplicación para tu Mac. Consulta la licencia en Ayuda. Si actualizas, haz una copia y cierra la app antes.'),
@@ -101,7 +109,7 @@ wide(3,'01   /   Primeros pasos','Windows 11 x64 utiliza WebView2. En Linux y Ma
 side(4,'01   /   Primeros pasos','La biblioteca reúne tus proyectos. Cada novela tiene capítulos, fichas, notas y objetivos propios.','books',[
 ('Abre la biblioteca.','Pulsa la portada de la barra izquierda o entra en <b>Archivo › Mis novelas</b>.'),
 ('Cambia de proyecto.','Pulsa un título de la lista. La próxima vez que abras la aplicación se recuperará el proyecto activo.'),
-('Crea otra novela.','Pulsa <b>Nueva novela</b>, escribe su título y guarda. El proyecto anterior seguirá en la lista.')],'Si vienes de Pluma','Al iniciar Tramíndigo por primera vez, la aplicación intenta copiar los proyectos del usuario de Windows desde Pluma. El ejemplo original intacto se omite. Si falta una obra, exporta su JSON desde Pluma y usa <b>Archivo › Importar copia</b>.','<b>Evita duplicados.</b> Comprueba primero qué novelas aparecen en la biblioteca. La importación crea copias adicionales y las dos aplicaciones no sincronizan los cambios posteriores.')
+('Crea otra novela.','Pulsa <b>Nueva novela</b>, escribe su título y guarda. El proyecto anterior seguirá en la lista.')],'Si vienes de Pluma','Al iniciar Tramíndigo por primera vez, la aplicación intenta copiar los proyectos del usuario de Windows desde Pluma. El ejemplo original intacto se omite. Si falta una obra, exporta su JSON desde Pluma y usa <b>Archivo › Importar novelas</b>.','<b>Evita duplicados.</b> Comprueba primero qué novelas aparecen en la biblioteca. La importación crea copias adicionales y las dos aplicaciones no sincronizan los cambios posteriores.')
 wide(5,'01   /   Primeros pasos','Organiza los acontecimientos antes de redactar. En este ejemplo, Inés descubre que una calle ha desaparecido del mapa.','structure','Estructura. Cada fila reúne el título y las notas de un capítulo.',[
 ('Resume el conflicto.','En <b>Novela › Sinopsis</b>, escribe qué quiere Inés, qué se lo impide y qué ocurrirá si fracasa. Pulsa <b>Guardar</b>.'),
 ('Traza la secuencia.','Abre <b>Estructura › Añadir</b>. Pon título al capítulo. Pulsa su nombre para anotar qué cambia durante la escena.'),
@@ -151,12 +159,12 @@ side(14,'03   /   Ritmo de trabajo','Esta función es opcional. Elige un servido
 side(15,'04   /   Archivos y ayuda','Abre la novela que quieres compartir. Pulsa <b>Exportar</b> en la esquina superior derecha o usa <b>Archivo › Exportar</b>.','export',[
 ('Para leer o imprimir.','Pulsa <b>Imprimir o guardar PDF</b>. En el diálogo del sistema, elige guardar en PDF o la impresora Microsoft Print to PDF.'),
 ('Para editar en Word.','Elige <b>Word (.docx)</b> para texto editable con formato básico. Para lectores digitales, elige <b>Libro electrónico (.epub)</b>.'),
-('Para otros editores.','Elige <b>.txt</b> para texto sin formato o <b>.html</b> para conservar la estructura y el formato básico.')],'Antes de enviarlo a otra persona','Define la firma en <b>Herramientas › Análisis y calendario</b>. Si la dejas vacía, DOCX y EPUB indican «Anónimo». Comprueba el orden y los saltos de página. El manuscrito exportado contiene los títulos y el texto. El JSON conserva fichas, escenas, relaciones y notas.','<b>Para continuar en otro PC</b>, selecciona <b>Copia completa (.json)</b> y transfiere el archivo. En Tramíndigo, abre <b>Archivo › Importar copia</b>. El PDF sirve para lectura, el JSON para restaurar.',242)
+('Para otros editores.','Elige <b>.txt</b> para texto sin formato o <b>.html</b> para conservar la estructura y el formato básico.')],'Antes de enviarlo a otra persona','Define la firma en <b>Herramientas › Análisis y calendario</b>. Si la dejas vacía, DOCX y EPUB indican «Anónimo». Comprueba el orden y los saltos de página. El manuscrito exportado contiene los títulos y el texto. El JSON conserva fichas, escenas, relaciones y notas.','<b>Para continuar en otro PC</b>, selecciona <b>Copia completa (.json)</b> y transfiere el archivo. En Tramíndigo, abre <b>Archivo › Importar novelas</b>. El PDF sirve para lectura, el JSON para restaurar.',242)
 side(16,'04   /   Archivos y ayuda','El guardado automático, el historial y las copias externas cubren problemas distintos. Crea una copia antes de una revisión importante.','file',[
 ('Confirma el guardado.','Pulsa <b>Ctrl + S</b> y espera a ver <b>Guardado en el PC</b>. En los formularios, usa primero su botón <b>Guardar</b>.'),
 ('Copia todas las novelas.','Elige <b>Archivo › Copia de la biblioteca</b>. Guarda el JSON en otra unidad y conserva la fecha en el nombre.'),
 ('Recupera una versión.','Elige <b>Archivo › Historial de versiones</b>. Pulsa una fecha y luego el título. Se añadirá una novela independiente.'),
-('Recupera un JSON.','En <b>Archivo › Importar copia</b>, selecciona el archivo. Comprueba el resultado en <b>Mis novelas</b>.')],'Dónde están los originales','<b>Archivo › Abrir carpeta</b> abre la biblioteca local. También puedes pegar <b>%LOCALAPPDATA%&#92;Tramindigo&#92;Biblioteca</b> en el Explorador de archivos. No edites a mano Biblioteca.json. Los archivos son legibles sin cifrado.','<b>Historial.</b> La aplicación conserva hasta 30 versiones de la biblioteca anterior a un cambio, separadas por al menos 15 minutos. No hay una versión por cada guardado. El historial del mismo disco no protege frente a una avería.',190,11.5)
+('Recupera un JSON.','En <b>Archivo › Importar novelas</b>, selecciona el archivo. Comprueba el resultado en <b>Mis novelas</b>.')],'Dónde están los originales','<b>Archivo › Abrir carpeta</b> abre la biblioteca local. También puedes pegar <b>%LOCALAPPDATA%&#92;Tramindigo&#92;Biblioteca</b> en el Explorador de archivos. No edites a mano Biblioteca.json. Los archivos son legibles sin cifrado.','<b>Historial.</b> Por defecto se conservan hasta 30 versiones con un intervalo mínimo de 15 minutos. Ajusta ambos valores en Archivo › Copias automáticas. No hay una versión por cada guardado. El historial del mismo disco no protege frente a una avería.',190,11.5)
 head(17,'04   /   Archivos y ayuda','Usa estos atajos con el manuscrito abierto. Si tienes un formulario delante, guarda o cierra ese cuadro antes de cambiar de herramienta.')
 for i,(k,v) in enumerate([('Ctrl + S','Solicitar el guardado de cambios pendientes.'),('Ctrl + F','Buscar en la novela activa.'),('F7','Revisar ortografía, gramática y estilo del capítulo.'),('F8','Entrar en concentración o volver a la vista habitual.'),('Ctrl + Mayús + I','Abrir la IA local con el fragmento seleccionado.'),('F1','Abrir Acerca de Tramíndigo.'),('Flechas','Recorrer los menús y sus opciones.'),('Esc','Cerrar un menú o cuadro sin aceptar más cambios.')]):
  y=186+i*34
@@ -226,7 +234,7 @@ wide(28,'07   /   Planificación y ritmo','Abre el capítulo que quieres revisar
 ('Crea una copia.','Escribe un nombre y pulsa Guardar nuevo borrador. Cierra el cuadro y reescribe el capítulo.'),
 ('Compara.','Vuelve a Borradores y elige la versión anterior. Se resaltan párrafos distintos. Los cambios de orden y formato no se marcan.'),
 ('Recupera.','Confirma la recuperación del texto y su formato. Se crea una copia del texto sustituido. Las escenas y el título se mantienen.')],
-'<b>Protege tu trabajo.</b> Los borradores se guardan en la biblioteca. Crea también una copia JSON en otro disco. Al iniciar con una biblioteca válida, la 3.6.0 conserva una copia inicial en Respaldo-inicial-3.5.0.json.')
+'<b>Protege tu trabajo.</b> Los borradores se guardan en la biblioteca. Crea también una copia JSON en otro disco. Al iniciar con una biblioteca válida, la aplicación conserva una copia inicial en Respaldo-inicial-3.5.0.json.')
 wide(29,'07   /   Planificación y ritmo','En Herramientas › Ritmo por capítulo compara la extensión de tus capítulos y localiza pasajes que quieras leer en voz alta.','pulse','La barra más larga corresponde al capítulo con mayor número de palabras.',[
 ('Interpreta las cifras.','El porcentaje de diálogo es aproximado. Cuenta palabras de párrafos que comienzan con raya o comillas, incluidas las acotaciones.'),
 ('Revisa el ritmo.','Despliega oraciones largas para ver frases de más de 35 palabras. Selecciona un título para ir al capítulo y pulsa F7 para revisar.'),
@@ -260,5 +268,149 @@ wide(34,'10   /   Personalización','Abre Vista › Temas y paletas para persona
 wide(35,'10   /   Personalización','En Vista › Fondos y patrones puedes decorar la barra izquierda y el espacio alrededor del manuscrito.','patterns36','Caligrafía en ambos fondos. La hoja mantiene su color.',[
 ('Elige un fondo.','Selecciona la zona y un motivo. Ajusta intensidad y tamaño. Pulsa Usar en ambos para copiar los ajustes.'),
 ('Usa una imagen.','Sube un JPG, PNG o WebP de hasta 10 MB. Puedes repetirlo como mosaico. Pulsa Aplicar fondos o Cancelar para deshacer la vista previa.'),
-('Localiza menciones.','En Novela › Menciones en la novela, selecciona una ficha de personaje o lugar. Prueba un alias temporal y pulsa el capítulo para abrirlo.')],'<b>Privacidad.</b> Las imágenes se guardan en la biblioteca. Para quitarlas selecciona Eliminar imagen en cada zona antes de compartir una copia.')
+('Localiza menciones.','En Novela › Menciones en la novela, selecciona una ficha de personaje o lugar. Añade un alias y guárdalo y pulsa el capítulo para abrirlo.')],'<b>Privacidad.</b> Las imágenes se guardan en la biblioteca. Para quitarlas selecciona Eliminar imagen en cada zona antes de compartir una copia.')
+
+head(36,'11   /   Guía rápida','Pulsa un tema para abrirlo. Para volver a esta lista, usa el marcador de la página 36 o el enlace del índice general.')
+for i in range(37,60):
+ y=184+(i-37)*22
+ text(45,y+16,str(i),'DB',11,purple);text(83,y+16,titles[i-1],'DM',12)
+ box(40,y+23,515,.6,edge);link(i,40,y,515,27)
+tip('Las capturas usan novelas ficticias. Las páginas 3 a 49 conservan imágenes de versiones anteriores. Las páginas 50 a 59 explican las novedades de la edición 3.8.1. Los controles del sistema pueden variar según el equipo.')
+c.showPage()
+def guide(n,img,sub,cap,a,b,d,note):
+ wide(n,'11   /   Tramíndigo 3.7',sub,img+'37',cap,[v.split('|',1) for v in [a,b,d]],note)
+guide(37,'Cinta','Reúne los comandos frecuentes en una franja bajo los menús. Puedes mantenerla visible mientras trabajas o recuperar el espacio para el texto.','La pestaña Planificación da acceso directo a la pizarra, las carpetas y el mapa.',
+'Actívala.|Abre Vista › Mostrar cinta de opciones. Los menús superiores siguen disponibles.',
+'Elige una pestaña.|Usa Escritura para el manuscrito, Planificación para ordenar ideas, Revisión para comparar capítulos y Aspecto para cambiar el entorno.',
+'Ocúltala.|Pulsa la cruz situada a la derecha de la cinta o usa Vista › Ocultar cinta de opciones. La aplicación recuerda tu elección.',
+'<b>Para revisar.</b> Vuelve al manuscrito si no aparecen Ortografía y Estilo. Estos controles trabajan sobre el capítulo activo.')
+guide(38,'Carpetas','Agrupa capítulos por partes, actos o narradores. Cada capítulo puede pertenecer a una carpeta de la novela.','La primera parte agrupa los cuatro capítulos iniciales.',
+'Crea una carpeta.|En Novela › Nueva carpeta, escribe un nombre como «I · Las cartas».',
+'Agrupa capítulos.|Marca los títulos que quieras incluir y pulsa Guardar. Pliega o despliega la carpeta pulsando su nombre en la barra izquierda.',
+'Modifica el grupo.|Pulsa los tres puntos de la carpeta. Puedes cambiar el nombre, desmarcar títulos o eliminar la carpeta conservando los capítulos.',
+'<b>Orden de lectura.</b> Las carpetas tienen un solo nivel. La numeración indica el orden del manuscrito y de la exportación. Para cambiarlo utiliza la pizarra.')
+guide(39,'Pizarra','Abre Novela › Pizarra de capítulos para leer de un vistazo la secuencia completa de tu historia.','Cada ficha muestra el número, la extensión, el título, la sinopsis y la carpeta.',
+'Resume el cambio.|Escribe en la ficha qué descubre el personaje o qué decisión toma. Si aún no hay sinopsis, la ficha muestra la nota del capítulo como punto de partida.',
+'Reordena.|Arrastra la cabecera de una ficha hasta otra o usa las flechas inferiores. El cambio afecta al orden real del libro.',
+'Vuelve al texto.|Elige una carpeta en la lista de la ficha o pulsa Escribir para abrir el capítulo.',
+'<b>Ejercicio.</b> Lee solo las sinopsis. Si Ana reconoce la letra antes de encontrar la carta, decide si quieres adelantar el hallazgo o explicar ese recuerdo.')
+guide(40,'Mapa','En Novela › Mapa mental puedes relacionar pistas, personajes y decisiones de la novela sin cambiar el manuscrito.','Una pregunta central conecta cinco pistas de la historia.',
+'Crea una idea.|Haz doble clic en un espacio vacío o pulsa + Idea. Escribe en la tarjeta. Arrastra el asa de puntos para moverla y usa el círculo para cambiar su color.',
+'Conecta dos ideas.|Pulsa Unir en la primera y después en la segunda. Repite la operación sobre la misma pareja para quitar la línea.',
+'Explora el mapa.|Usa los controles de zoom y desplázate por el lienzo. La cruz de una tarjeta elimina la idea y sus conexiones tras confirmar.',
+'<b>Dos mapas distintos.</b> Para describir vínculos entre fichas de personajes utiliza Novela › Mapa de relaciones. El mapa mental admite texto libre.')
+guide(41,'Notas','Guarda referencias visuales de vestuario, escenarios o personajes junto a tus apuntes.','El panel de notas permanece al lado del capítulo mientras escribes.',
+'Abre Notas.|Pulsa Notas en el encabezado del manuscrito. Elige una nota o crea otra, escribe un título y añade una descripción.',
+'Adjunta imágenes.|Pulsa + Imagen y selecciona archivos JPG, PNG o WebP de hasta 10 MB cada uno. Espera a que aparezcan las miniaturas.',
+'Revisa el detalle.|Pulsa una miniatura para ampliarla. Para retirarla de la nota pulsa Quitar imagen y confirma.',
+'<b>Conserva los originales.</b> La biblioteca guarda copias JPEG reducidas a un máximo de 1200 píxeles por lado. También viajan en el JSON. Revisa las imágenes antes de compartirlo.')
+guide(42,'Paralelo','Compara dos momentos del libro en una sola ventana. Necesitas al menos dos capítulos para elegir textos distintos.','Ana encuentra una carta a la izquierda y recuerda el faro a la derecha.',
+'Abre la vista.|Entra en Vista › Dos capítulos en paralelo. También puedes usar Revisión › En paralelo en la cinta.',
+'Elige los textos.|Selecciona un capítulo distinto en cada lista. Coloca el cursor en cualquiera de los dos paneles para modificar el manuscrito.',
+'Regresa al editor.|Pulsa Esc para salir. Vuelve a la vista individual si necesitas los controles de formato o la revisión de estilo.',
+'<b>Los cambios son reales.</b> Si quieres ensayar una versión alternativa, guarda primero un borrador del capítulo. Consulta la página 28.')
+guide(43,'Continuo','Abre Vista › Manuscrito continuo para leer varios capítulos seguidos y revisar las transiciones.','La última frase del primer capítulo precede al comienzo del siguiente.',
+'Lee en orden.|Desplázate por el manuscrito. Los títulos separan los capítulos y permiten reconocer dónde empieza cada uno.',
+'Ajusta el enlace.|Edita el texto directamente. Por ejemplo, evita que el segundo capítulo repita la revelación de la última línea del primero.',
+'Sal de la vista.|Pulsa Esc. Los capítulos siguen separados y puedes abrirlos desde la barra izquierda.',
+'<b>Para cambiar la estructura</b>, utiliza la pizarra si quieres mover capítulos o Dividir o unir capítulos si quieres modificar sus límites.')
+guide(44,'Comentarios','Marca una frase que quieras revisar más tarde sin interrumpir la escritura.','La cita y la observación se guardan juntas en el capítulo.',
+'Selecciona una frase.|En el editor individual, resalta el fragmento que quieres comentar.',
+'Escribe la observación.|Abre Herramientas › Comentarios del capítulo, escribe tu comentario y pulsa Guardar.',
+'Resuelve la revisión.|Abre el mismo panel y pulsa Ver fragmento para localizar la cita. Resolver retira el comentario de la lista.',
+'<b>Si cambiaste el texto</b>, es posible que la cita ya no coincida. El comentario conserva la frase original para que puedas identificar el pasaje.')
+guide(45,'Reemplazar','Cambia un nombre o una expresión con Herramientas › Buscar y reemplazar.','El ejemplo muestra las coincidencias de Ana antes de sustituir el nombre por Julia.',
+'Define el cambio.|Escribe el texto que buscas y el que debe sustituirlo. Si dejas el segundo campo vacío, se borrarán las coincidencias.',
+'Limita la búsqueda.|Elige el capítulo actual o toda la novela. Activa Palabras completas para evitar que «Ana» coincida dentro de «Anabel».',
+'Revisa y aplica.|Comprueba las coincidencias y pulsa Reemplazar coincidencias. Se crea un borrador previo de cada capítulo afectado.',
+'<b>Formato.</b> La búsqueda es literal y funciona por tramos de texto con el mismo formato. Una frase con palabras en cursiva entre otras sin cursiva puede requerir una revisión manual.')
+guide(46,'Unir','Trabaja en la vista de un capítulo. Abre Novela › Dividir o unir capítulos para cambiar los límites del texto.','La opción de unir muestra el título del capítulo siguiente.',
+'Divide.|Sitúa el cursor entre dos fragmentos antes de abrir el menú. Escribe el título de la segunda parte y pulsa Dividir aquí.',
+'Comprueba el resultado.|La segunda parte se añade a continuación. Las escenas y notas quedan en la primera. Revisa las citas que cruzaban el corte.',
+'Une.|Abre el primero de dos capítulos consecutivos, elige Unir con el título siguiente y confirma. Se combinan el texto, las notas y las sinopsis.',
+'<b>Para deshacer una unión</b>, recupera el texto anterior del primer capítulo desde Borradores y el segundo capítulo desde Papelera. Comprueba las notas, escenas y comentarios antes de continuar.')
+guide(47,'Papelera','Cada novela tiene una papelera para recuperar capítulos y fichas que hayas eliminado.','En este ejemplo se puede recuperar el capítulo «Una carta sin abrir».',
+'Abre la novela correcta.|Comprueba el título en la barra lateral y selecciona Archivo › Papelera.',
+'Elige el elemento.|Comprueba el nombre y la categoría. Pulsa Recuperar junto al título que necesitas.',
+'Verifica el orden.|Si recuperaste un capítulo, comprueba dónde quedó en el manuscrito. Puedes recolocarlo desde la pizarra.',
+'<b>¿Solo cambiaste una frase?</b> La papelera recupera elementos eliminados. Para revisar textos anteriores del mismo capítulo abre Archivo › Borradores del capítulo.')
+guide(48,'Copias','Usa Archivo › Copias automáticas para definir la frecuencia del historial local. Mantén también una copia externa.','Al guardar cambios se conserva periódicamente la versión anterior.',
+'Ajusta el historial.|Elige de 1 a 60 minutos y de 5 a 100 copias. Pulsa Guardar. Al reducir la cantidad se borran las más antiguas en la próxima rotación.',
+'Añade novelas.|Usa Archivo › Importar novelas para agregar proyectos desde un JSON sin sustituir toda tu biblioteca.',
+'Restaura todo.|Archivo › Restaurar biblioteca completa reemplaza las novelas y preferencias. Antes de confirmar, comprueba el archivo y guarda tu propia copia.',
+'<b>Importante.</b> Se guarda una copia previa en Historial. Conserva también un JSON de Archivo › Copia de la biblioteca en otro disco y traslada por separado tus audios importados.')
+guide(49,'Consejos','Consulta ejercicios de escritura y comprueba qué versión tienes instalada desde el menú Ayuda.','Puedes leer un consejo nuevo sin cerrar ni reiniciar el editor.',
+'Prueba un ejercicio.|En Ayuda › ¿Sabías que? Consejos, pulsa Otro consejo para cambiar la propuesta.',
+'Elige cuándo verlo.|Desmarca Al iniciar para ocultar los consejos al abrir la aplicación. Vuelve al mismo menú para activarlos.',
+'Consulta novedades.|En Ayuda › Buscar actualizaciones pulsa Consultar ahora. Para configurar los avisos y descargar un paquete, ve a la página 54.',
+'<b>Descargas.</b> Visita <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>. En Windows extrae el ZIP. En Ubuntu usa el DEB amd64. En Mac elige arm64 para Apple Silicon o x64 para Intel. La edición 3.8.1 no está notarizada por Apple.')
+
+side(50,'12   /   Voz','Guarda una idea mientras escribes. El nombre del capítulo activo queda junto a la nota para que puedas recuperar el contexto más tarde.','Voz',[
+('Abre la grabadora.','Entra en la novela y elige <b>Herramientas › Notas de voz</b> o pulsa el micrófono de la barra superior.'),
+('Ponle un título.','Prueba con «Final alternativo». Pulsa <b>Grabar</b> y autoriza el micrófono si el sistema lo solicita.'),
+('Termina la toma.','Pulsa <b>Detener y guardar</b>. A los tres minutos la grabación termina automáticamente.')],
+'Escuchar una idea','Pulsa <b>Escuchar</b> junto al título. Usa los controles del reproductor para detenerte o volver atrás. Puedes consultar las notas desde cualquier capítulo de esa novela.',
+'<b>Prueba de sonido.</b> Graba una frase y escúchala antes de empezar. Si no se oye, revisa el micrófono predeterminado, el volumen y los permisos de privacidad del sistema.',254,11.2)
+head(51,'12   /   Voz','Las grabaciones se guardan en el equipo. El archivo JSON conserva referencias a los audios. Necesitas ambos para escucharlos en otra instalación.')
+y=steps([('Localiza la carpeta.','En <b>Notas de voz</b>, pulsa <b>Abrir carpeta de novelas</b>. Dentro de Biblioteca encontrarás la carpeta <b>Voces</b>. Los archivos usan nombres internos. Evita cambiarlos.'),
+('Prepara una copia.','Usa <b>Archivo › Copia de la biblioteca</b>. Espera a que termine el guardado, cierra Tramíndigo y copia la carpeta Voces completa junto al JSON en otra unidad.'),
+('Traslada la novela.','En el equipo de destino, localiza Biblioteca y cierra la aplicación. Copia los archivos de audio en su carpeta Voces sin borrar los que ya existan. Abre Tramíndigo e importa el JSON.'),
+('Verifica el resultado.','Abre la novela, busca la grabación por título y pulsa Escuchar. Conserva la copia original hasta haber comprobado el texto y la voz.')],40,194,515,12)
+text(40,y+30,'Cómo se guardan las notas','Lora',17,purple)
+para(40,y+48,515,'Windows genera archivos WAV. Linux y macOS generan WebM. Si falla el guardado, comprueba el espacio libre e intenta guardar de nuevo antes de descartar la toma. Los audios se guardan sin cifrar. Pide permiso si grabas a otra persona.',12)
+tip('<b>Antes de eliminar.</b> Al confirmar Eliminar se borra el audio del disco. Las copias antiguas que apunten a ese archivo también perderán acceso a él si no guardaste Voces por separado.')
+c.showPage()
+head(52,'13   /   Apariencia','La barra de título de la ventana sigue el tema del editor. Puedes cambiar la iluminación sin perder la paleta de colores que elegiste.')
+for x,img,caption in [(40,'Claro','Tema claro'),(306,'Oscuro','Tema oscuro')]:
+ y=shot(img,x,196,249)
+ text(x,y+23,caption,'DB',11,purple)
+steps([('Cambia de tema.','Pulsa el icono de sol o luna de la barra superior para alternar entre claro y oscuro. Comprueba el cambio en el editor y en el marco de la ventana.'),
+('Ajusta la paleta.','En Vista abre el selector de temas y paletas. Prueba una combinación. Pulsa <b>Aplicar apariencia</b> para conservarla o <b>Cancelar</b> para volver al diseño anterior.'),
+('Personaliza los fondos.','Abre <b>Vista › Fondos y patrones</b> para decorar la barra lateral o el escritorio detrás de la hoja. Consulta las páginas 34 y 35.')],40,397,515,12)
+tip('Las capturas muestran el área del editor. El marco exterior lo dibuja el sistema operativo. En Linux, algunos gestores de ventanas conservan su propio color de barra de título.')
+c.showPage()
+side(53,'13   /   Apariencia y sonido','En <b>Herramientas › Sonidos</b> puedes elegir qué escuchar mientras escribes y ajustar los avisos de sesión y de objetivos.','Sonidos374',[
+('Activa Sonido al escribir.','Selecciona <b>Máquina antigua · estilo Olivetti</b> o <b>Teclado mecánico</b>. Pulsa Probar para escuchar el perfil.'),
+('Ajusta el volumen.','Empieza con un nivel bajo. En la máquina antigua puedes activar la campanilla al pulsar Intro.'),
+('Elige los avisos.','Activa Fin de sesión o Victoria al alcanzar una meta. Ajusta el volumen de los avisos por separado y pulsa Guardar.')],
+'Escribir con menos estímulos','Si quieres oír solo el final de una sesión, desactiva Sonido al escribir y conserva el aviso del temporizador. Para añadir lluvia o cafetería, consulta la página 32.',
+'<b>Para grabar una voz más limpia</b>, usa auriculares o silencia los sonidos del teclado y los ambientes antes de pulsar Grabar.',222,11.6)
+wide(54,'14   /   Actualizaciones','Entra en <b>Ayuda › Buscar actualizaciones</b> para consultar tu versión y decidir cuándo descargar una edición posterior de la serie 3.x.','Actualizar','Ejemplo simulado. La versión 3.8.1 de la imagen ilustra un aviso de actualización.',[
+('Configura los avisos.','La casilla activa la búsqueda al abrir y cada 24 horas mientras la aplicación siga abierta. Desmárcala para consultar solo a petición.'),
+('Consulta GitHub.','Pulsa <b>Consultar ahora</b>. Si aparece una recomendación automática, elige Ver actualización o Más tarde.'),
+('Descarga el paquete.','En Windows elige <b>Descargar e instalar</b> o <b>Solo descargar</b>. En Linux y macOS pulsa Descargar actualización. Consulta la página 55.')],
+'<b>Privacidad.</b> La búsqueda requiere Internet. GitHub recibe datos de conexión, incluida tu IP. Tramíndigo mantiene los manuscritos y las grabaciones en el equipo.')
+head(55,'14   /   Actualizaciones','La descarga queda en <b>Biblioteca/Actualizaciones</b> cuando el tamaño y la huella SHA-256 coinciden con los datos publicados por GitHub.')
+y=steps([('Antes de actualizar.','Haz una copia de la biblioteca y de Voces. Si prefieres instalar manualmente, pulsa Abrir carpeta de actualizaciones, guarda y cierra la aplicación.'),
+('Windows 11 x64.','Desde la 3.8.1, elige Descargar e instalar y confirma. Mantén el panel abierto. Tras verificar y guardar, se inicia el asistente y se cierra Tramíndigo. Si eliges Solo descargar o usas una versión anterior, extrae el ZIP y abre el instalador.'),
+('Ubuntu de 64 bits.','Abre el paquete .deb con el instalador de paquetes del sistema y confirma la actualización.'),
+('macOS.','Usa arm64 para Apple Silicon o x64 para Intel. Descomprime el ZIP y copia Tramíndigo en Aplicaciones. Conserva tus copias de seguridad.'),
+('Comprueba la versión.','Vuelve a abrir la aplicación y consulta <b>Ayuda › Acerca de Tramíndigo</b>. Comprueba que puedes leer la novela y reproducir las notas de voz.')],40,185,515,11.8)
+text(40,y+22,'Si la descarga falla','Lora',16,purple)
+para(40,y+39,515,'Comprueba tu conexión y el espacio disponible. Vuelve a consultar y descarga de nuevo. Desde la versión 3.7.2 o anterior, descarga el paquete directamente en <a color="#6045B6" href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases">GitHub Releases</a>.',11.5)
+tip('La verificación SHA-256 comprueba la integridad del archivo. El instalador de Windows carece de firma de editor y la aplicación de macOS no está notarizada. Mantén activas las protecciones del sistema.')
+c.showPage()
+wide(56,'15   /   Manuscrito','Haz clic derecho en un capítulo de la barra izquierda o pulsa Mayús + F10 con el capítulo seleccionado.','Menu38','El menú muestra el título y el recuento de palabras del capítulo.',[
+('Reordena.','Arrastra sobre otro capítulo para ocupar su posición. También puedes usar Subir o Bajar dentro del grupo. La numeración indica el orden de lectura.'),
+('Clasifica.','Elige Estado y etiqueta para indicar si es un borrador o está en revisión. Prueba un color distinto por narrador.'),
+('Prueba otra versión.','Duplicar capítulo crea una copia editable. Cambia el título y revisa qué versiones incluyes al compilar.')],
+'<b>Carpetas.</b> Suelta un capítulo sobre una carpeta o usa Mover a carpeta. Para sacar un capítulo elige Sin carpeta. Mover una carpeta reagrupa el manuscrito en el orden lateral y sitúa los capítulos sueltos al final.')
+wide(57,'15   /   Manuscrito','La papelera está en la barra izquierda, encima del objetivo de escritura. Cada novela tiene su propia papelera.','Bin38','Una carpeta completa se recupera con una sola acción.',[
+('Retira un capítulo.','Abre su menú contextual y pulsa Enviar a la papelera. Confirma el título. Si retiras el último, se crea un capítulo vacío.'),
+('Decide qué conservar.','En el menú de una carpeta puedes quitar solo la agrupación o enviar la carpeta y sus capítulos a la papelera.'),
+('Recupera.','Pulsa Papelera y elige Recuperar o Recuperar carpeta. Si después de eliminar cambiaste el orden, revisa las posiciones recuperadas.')],
+'<b>Borrado definitivo.</b> Haz clic derecho en Papelera para vaciarla. Dentro, haz clic derecho en una fila o pulsa ··· para eliminar solo ese elemento. Confirma con cuidado. Las carpetas incluyen todos sus capítulos. Las copias anteriores permanecen intactas.')
+head(58,'15   /   Manuscrito','Mueve los controles que más utilizas para tenerlos a mano. El orden se guarda con la configuración de la biblioteca.')
+steps([('Elige una zona.','Puedes ordenar los nombres de los menús, los accesos rápidos de la derecha, las pestañas de la cinta, los botones de cada pestaña y las herramientas de formato.'),
+('Arrastra.','Mantén pulsado el botón izquierdo sobre el control y llévalo hasta otro de su grupo. Suelta cuando veas el contorno de destino. Los controles se intercambian de posición dentro de su zona.'),
+('Organiza la cinta.','Actívala en Vista. Selecciona una pestaña y reordena sus botones. Cambia de pestaña para personalizar otro grupo. Los comandos que dependen del manuscrito pueden ocultarse al abrir otras secciones.'),
+('Comprueba el resultado.','Cambia de capítulo o vuelve a abrir el programa. El orden de los controles permanece guardado.'),
+('Recupera el diseño original.','Pulsa Vista › Restablecer barras superiores y confirma. El cambio solo afecta a la disposición de los controles.')],40,195,515,12)
+tip('Los botones se mueven dentro de su grupo. Por ejemplo, puedes acercar el micrófono al buscador sin cambiar el orden de Archivo o Novela.')
+c.showPage()
+wide(59,'16   /   Publicación','En Archivo › Compilar libro impreso prepara un PDF del interior. Elige los capítulos que quieres incluir y revisa el título y el autor.','Print38','La vista a dos páginas permite comprobar el margen de encuadernación.',[
+('Configura.','Elige A5, A4, 6 × 9 o 5,5 × 8,5 pulgadas. Ajusta fuente, cuerpo, interlineado y márgenes interior y exterior.'),
+('Revisa.','Activa la portadilla y la numeración si las necesitas. Empezar capítulos en página derecha puede añadir páginas en blanco.'),
+('Exporta.','Recorre las páginas y pulsa Exportar PDF. Comprueba el documento final e imprime una prueba a tamaño real antes de encargar ejemplares.')],
+'<b>Alcance.</b> Se unifica el formato del texto. El PDF no incluye cubierta, sangrado, imágenes ni estilos enriquecidos. Consulta las especificaciones de tu imprenta.')
 c.save()

@@ -1,0 +1,32 @@
+/* Biblioteca local. Las listas tienen su propio desplazamiento y el
+   reproductor comparte espacio con la nota que se está transcribiendo. */
+dialog:has(#res5){width:min(1110px,96vw);max-height:94vh}
+dialog:has(#res5) form{display:block}
+#res5,#res5 .rsPanel,#res5 .rsIndex,#rsEdit,#rsPreview{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+#res5 [hidden]{display:none!important}
+#res5 .rsColumns,#res5 .rsPair{display:grid;grid-template-columns:minmax(208px,30%) minmax(0,1fr);gap:20px}
+#res5 .rsPair{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#res5 .rsBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#res5 label{display:grid;gap:5px;min-width:0;font-size:13px}
+#res5 :is(input,textarea,select){padding:9px;width:100%;min-width:0;background:var(--paper);border:1px solid var(--edge);color:var(--ink);border-radius:8px}
+#res5 textarea{resize:vertical;height:85px;line-height:1.5}
+#res5 #rsBody{height:17vh;min-height:100px}
+#res5 button{background:var(--soft);color:var(--ink);border-radius:8px;padding:10px 12px;white-space:normal;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+#res5 button.primary,#res5 button:enabled:hover{background:var(--solid);color:white}
+#res5 button:enabled:hover small{color:inherit}
+#res5 button:disabled{opacity:.5;cursor:default}
+#res5 small,#rsTotal{font-size:13px;line-height:1.5;color:var(--muted)}
+#rsNotice{font-weight:600;overflow-wrap:anywhere}
+#rsNotice:empty{display:none}
+#res5 .rsIndex{padding:14px;border-radius:12px;background:var(--bg)}
+#res5 #rsList{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow:auto;max-height:43vh}
+#rsList button{display:grid;justify-content:stretch;border-left:4px solid transparent;gap:6px}
+#rsList button[aria-pressed=true]{border-color:var(--solid);background:var(--paper)}
+#rsList :is(b,small,span){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rsList span{font-size:12px}
+#rsPreview{background:var(--bg);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+#rsPlayer :is(video,audio){width:100%;max-height:28vh;display:block}
+@media(max-width:720px){
+ #res5 .rsColumns,#res5 .rsPair{grid-template-columns:minmax(0,1fr)}
+ #res5 #rsList{max-height:22vh}
+}

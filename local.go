@@ -1,3 +1,5 @@
+// Adaptador para Ollama y LM Studio. Distingue la consulta de modelos de la generación de texto.
+// El identificador de la petición permite coordinar estado y cancelación desde la interfaz.
 package main
 
 import (
@@ -53,12 +55,16 @@ func assistant(action string, payload json.RawMessage) (any, error) {
 		r := localRequest(ctx, q, action == "aiModels")
 		task.Lock()
 		defer task.Unlock()
+		// Una consulta anterior puede terminar después de la nueva. Solo la secuencia vigente puede
+		// publicar su resultado.
 		if task.seq == seq {
 			task.res = r
 		}
 	}(task.seq)
 	return true, nil
 }
+// localRequest elige entre dos direcciones de bucle local y rechaza redirecciones.
+// El tratamiento posterior del texto depende del servidor que ejecuta el usuario.
 func localRequest(ctx context.Context, q query, listing bool) result {
 	ollama := q.Provider == "ollama"
 	base, path := "http://127.0.0.1:1234", "/v1/models"

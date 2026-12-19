@@ -1,3 +1,5 @@
+// Prueba la interpretación de los resultados con un servidor local de ensayo que ocupa el puerto
+// 8081.
 package main
 
 import (
