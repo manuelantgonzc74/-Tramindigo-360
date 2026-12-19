@@ -10,6 +10,8 @@ La 5.0.0 permitía comprobar la versión manualmente, pero el aviso automático 
 
 **Para pasar a la 5.0.1**, abre **Ayuda → Buscar actualizaciones → Abrir descargas en GitHub** y elige tu archivo en **Assets**. En la 5.0.0 también puedes pulsar **Comprobar ahora**. Si usas la 4.7.2, sigue el enlace aunque indique que ya estás al día. Las versiones 4.x solo reconocen la serie 4.
 
+El manual incluido en los paquetes estrena portada ilustrada y reúne 120 temas en 12 secciones. En la página 2 encontrarás una guía para tu primera sesión y en la 127 una lista de comprobación antes de entregar el libro. Consulta las páginas 122 y 123 para configurar los avisos y descargar actualizaciones.
+
 [Manual ilustrado](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.0.1/Manual-Tramindigo-5.0.1.pdf) · [Novedades de la serie 5](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.0.0)
 
 ## Instalación

@@ -22,6 +22,12 @@ La consulta automática está activa por defecto, respeta la desactivación ante
 
 [Notas de la 5.0.1](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.0.1) · [Consulta de GitHub](stable501.go) · [Interfaz](desktop501.js) · [Pruebas](test501.mjs)
 
+### Manual de usuario 5.0.1
+
+<a href="Manual-Tramindigo-5.0.1.pdf"><img src="docs/imagenes/5.0.1/portada-manual.png" alt="Portada del manual de Tramíndigo, con un libro abierto, una pluma y un faro junto al río" width="210"></a>
+
+[Abre el manual ilustrado](Manual-Tramindigo-5.0.1.pdf) y elige una de las cinco tareas de la página 2. El índice interactivo organiza 120 temas en 12 secciones. Desde cada tema puedes regresar al índice con un clic. Las páginas 122 y 123 explican cómo configurar los avisos y descargar una actualización. En la página 127 encontrarás una lista para revisar el libro antes de entregarlo.
+
 ## Novedades de Tramíndigo 5.0.0
 
 **¿En qué capítulo descubre tu protagonista el secreto?** En **Novela → Continuidad de la saga**, anota quién sabe qué, dónde queda cada objeto y qué pistas siguen abiertas. Al reordenar los capítulos, revisa los avisos que surgen de tus anotaciones. En la **Matriz de tramas**, mueve las escenas y consulta el reparto de narradores.
