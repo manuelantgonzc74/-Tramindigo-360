@@ -1,4 +1,4 @@
-TRAMÍNDIGO 5.0.0 · PRIVACIDAD
+TRAMÍNDIGO 5.0.1 · PRIVACIDAD
 
 La aplicación no integra publicidad, telemetría propia, registro de usuario, validación remota de licencias ni sincronización de manuscritos con un servicio del editor.
 
@@ -25,14 +25,17 @@ La aplicación reproduce los sonidos de forma local. Los archivos que importes s
 Linux y macOS
 Estas ediciones utilizan Electron. La carpeta de datos es ~/.var/app/com.tramindigo.Tramindigo/config/Tramindigo4 en Flatpak ($XDG_CONFIG_HOME/Tramindigo4) y ~/Library/Application Support/Tramindigo4 en macOS. Contiene Biblioteca, Ambientes y el perfil local. La comunicación con el proceso de almacenamiento se hace por canales internos. Las rutas de Windows anteriores solo se aplican en Windows.
 
-En la edición de escritorio, al pulsar Comprobar ahora en Ayuda > Buscar actualizaciones se consulta la API pública de GitHub. GitHub recibe los datos normales de conexión, incluida la dirección IP. No se adjuntan textos ni archivos de la biblioteca.
+Comprobación de versiones
+La edición de escritorio consulta la última versión estable en la API pública de GitHub. La consulta automática se realiza unos segundos después de iniciar y cada 24 horas con la aplicación abierta. Está activa por defecto y respeta la desactivación anterior del perfil. Para desactivarla o volver a activarla, abre Ayuda > Buscar actualizaciones. Comprobar ahora funciona también en modo manual.
+
+GitHub recibe los datos habituales de conexión, incluida la dirección IP y el identificador genérico de la aplicación. La consulta no envía tu versión, datos de tu equipo, títulos ni contenido del manuscrito. La aplicación identifica el paquete de tu plataforma en la respuesta localmente. La preferencia se guarda en Biblioteca/Actualizaciones501.json, fuera del archivo .tramindigo. Abrir descargas en GitHub usa el navegador del sistema. La instalación es manual.
 Las imágenes de notas se guardan como copias JPEG locales en la biblioteca, incluidas sus copias de seguridad. El índice del consejo de inicio se conserva localmente.
 
 Las descargas requieren una acción explícita y usan GitHub y sus servidores de publicación. Las notas de voz se graban al pulsar Grabar y se guardan localmente en Biblioteca/Voces. No están cifradas. Solicita consentimiento si grabas a otras personas.
 
 Los diccionarios locales, el análisis de formas españolas y las traducciones de interfaz se incluyen en la aplicación. No envían texto a terceros. El idioma de la interfaz pertenece al perfil y el diccionario seleccionado se conserva con la novela.
 
-Taller de autor 5.0.0
+Taller de autor 5.0.1
 Los borradores de voz, guiones y referencias importadas se conservan en el proyecto. El dictado lo gestiona el sistema o herramienta elegida, que puede enviar audio a terceros. La lectura solicita voces identificadas como locales. Las carpetas sincronizadas están sujetas a los ajustes y políticas del proveedor que elijas. Se comparte todo el archivo al colocarlo en una de esas carpetas.
 
 Herramientas de la versión 5

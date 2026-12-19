@@ -1,0 +1,19 @@
+/* Los estados usan los colores del tema y etiquetas de texto. La notificación
+   se mantiene fuera del pie de página y del área editable del manuscrito. */
+dialog:has(.updates501){width:min(460px,94vw);max-height:92dvh;overflow:auto}
+dialog .updates501{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.updates501 .build501{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.build501 span{border:1px solid var(--edge);border-radius:18px;padding:4px 10px;font-size:12px}
+dialog .updates501 p{margin:0;font-size:14px;line-height:1.5}
+dialog .updates501 label{display:flex;flex-direction:row;align-items:flex-start;gap:10px;margin:0;line-height:1.5;cursor:pointer}
+dialog .updates501 input[type=checkbox]{display:block;flex:none;width:18px;height:18px;accent-color:var(--accent);margin:2px 0}
+#prefStatus501:empty{display:none}
+#release4{background:var(--bg);padding:12px 14px;border-radius:9px;border-inline-start:4px solid var(--edge)}
+#release4[data-state=current],#release4[data-state=new]{border-color:var(--accent)}
+#release4[data-state=error]{border-color:#d09249}
+#stable4{justify-content:center;min-height:40px}
+#notice501{position:fixed;bottom:56px;right:14px;max-width:calc(100vw - 28px);z-index:3000;color:var(--ink);background:var(--paper);display:flex;gap:8px;flex-wrap:wrap;width:335px;box-shadow:0 6px 32px #10102140;border:1px solid var(--edge);border-radius:12px;padding:16px;overflow-wrap:anywhere}
+#notice501 b{width:100%;margin-bottom:5px}
+#notice501 button{white-space:normal;border:1px solid var(--edge)}
+#notice501 #see501{background:var(--solid);color:white}
+#app.focus~#notice501{display:none}

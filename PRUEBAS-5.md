@@ -1,4 +1,4 @@
-# Tramíndigo 5.0.0 · Guía de comprobación
+# Tramíndigo 5.0.1 · Guía de comprobación
 
 Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación comparte el perfil local de la serie 4. La verificación del guardado y la recuperación local complementan las copias externas.
 
@@ -10,9 +10,11 @@ Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación c
 6. Compila un PDF con páginas pares e impares, créditos, dedicatoria, notas al pie e ilustraciones. Comprueba la vista previa, el corte y la impresión. Verifica tu EPUB con la revisión local y con EPUBCheck.
 7. Guarda dos cambios en el archivo. Espera a que cada guardado termine. En Archivo > Recuperar versión anterior revisa el contenido y guarda una copia con un nombre libre. Asegúrate de poder abrir el original y la copia. Repite con un archivo de prueba cifrado.
 
+8. En Ayuda > Buscar actualizaciones desactiva la consulta automática. Reinicia y comprueba el ajuste. Prueba Comprobar ahora con y sin conexión. Elige Abrir descargas en GitHub y comprueba que dirige a la última publicación estable. Reactiva el ajuste si lo deseas.
+
 ## Para quienes compilan
 
-En el código fuente etiquetado v5.0.0, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
+En el código fuente etiquetado v5.0.1, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
 
 ```sh
 npm ci
@@ -28,8 +30,11 @@ do
     node "test${t}5.mjs" || exit 1
 done
 node testLoad4.mjs
+node test501.mjs
 ```
 
 El flujo de GitHub Actions contiene la matriz de pruebas y empaquetado. Los resultados automatizados dependen de los sistemas, fuentes y dispositivos disponibles. Una prueba satisfactoria no cubre todas las combinaciones de hardware, controladores, archivos ni lectores electrónicos.
 
 Para informar de un problema indica versión del sistema, pasos y resultado esperado. Evita incluir claves o manuscritos privados.
+
+La prueba test501.mjs simula publicaciones y errores sin acceder a la red. Para verificar también el endpoint de producción, ejecuta `TRAM_GITHUB_TEST501=1 go test -count=1 -run TestStableGitHub501 -v .` en un equipo compatible con conexión.

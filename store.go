@@ -95,6 +95,18 @@ func call(action string, payload json.RawMessage) (any, error) {
 	if action == "thesaurus41" {
 		return lookup41(payload)
 	}
+	if action == "updatePrefs501" {
+		return readPrefs501()
+	}
+	if action == "saveUpdatePrefs501" {
+		return writePrefs501(payload)
+	}
+	if action == "stableStart501" {
+		return stableDesktop501.start(), nil
+	}
+	if action == "stablePoll501" {
+		return stableDesktop501.poll(), nil
+	}
 	if action == "stableInfo" {
 		return stableInfo()
 	}

@@ -1,5 +1,5 @@
-// Consulta de versiones de GitHub. stableInfo identifica el canal estable. Las funciones de
-// descarga conservan el flujo anterior.
+// El escritorio actual consulta el canal estable en stable501.go. La serie 3
+// conserva su flujo de prueba, deshabilitado en el puente de escritorio.
 // El nombre de cada paquete debe coincidir con el que publica el proceso de compilación.
 package main
 
@@ -219,19 +219,6 @@ var stableTag = regexp.MustCompile(`^v([1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,5})\.(0
 type stableRelease5 struct {
 	Tag               string `json:"tag_name"`
 	Draft, Prerelease bool
-}
-
-func stableInfo() (string, error) {
-	res, e := githubClient(12 * time.Second).Get(releaseAPI)
-	if e != nil {
-		return "", updateError
-	}
-	defer res.Body.Close()
-	var rows []stableRelease5
-	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&rows) != nil {
-		return "", updateError
-	}
-	return chooseStable5(rows)
 }
 
 // Comparar componentes enteros evita confundir 5.10 con 5.1. Una respuesta vacía

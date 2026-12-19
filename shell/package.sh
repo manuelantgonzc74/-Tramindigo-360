@@ -1,5 +1,5 @@
 # Script de empaquetado de escritorio. Prepara el árbol DEB histórico y los archivos de macOS.
-# La distribución de Linux en la serie 4 se construye con flatpak/build.sh.
+# La distribución actual de Linux se construye con flatpak/build.sh.
 set -e
 out="$PWD"
 cd .electron341
@@ -29,7 +29,7 @@ chmod 755 "$d/usr/share/mime" "$d/usr/share/mime/packages" "$d/usr/share/icons/h
 chmod 644 "$d/usr/share/mime/packages/tramindigo4.xml" "$d/usr/share/icons/hicolor/512x512/mimetypes/application-x-tramindigo.png"
 cat > "$d/DEBIAN/control" <<'DOC'
 Package: tramindigo4
-Version: 5.0.0-1
+Version: 5.0.1-1
 Section: editors
 Priority: optional
 Architecture: amd64
@@ -50,14 +50,14 @@ Terminal=false
 Categories=Office;WordProcessor;
 DOC
 chmod 644 "$d"/DEBIAN/control "$d"/usr/share/applications/* "$d"/usr/share/icons/hicolor/512x512/apps/*
-(cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-5.0.0-1-Ubuntu-amd64.deb")
+(cd "$out/shell/ubuntu" && bash package.sh "$d" "$out/Tramindigo-5.0.1-1-Ubuntu-amd64.deb")
 fi
 for arch in arm64 x64; do
 (
 cd mac-$arch
 find Tramindigo.app -type d -exec chmod 755 {} +
 cat > LEEME.txt <<'DOC'
-Tramíndigo 5.0.0 · macOS · Código abierto
+Tramíndigo 5.0.1 · macOS · Código abierto
 Abre el ZIP en tu Mac y arrastra Tramindigo4.app a Aplicaciones.
 Usa la edición arm64 si tu Mac tiene chip de Apple o x64 si tiene Intel.
 Esta versión tiene firma local ad hoc, sin Developer ID ni notarización.
@@ -71,7 +71,7 @@ El manual está en Ayuda. Los atajos del editor usan Control y pueden requerir F
 DOC
 chmod 644 LEEME.txt
 mv Tramindigo.app Tramindigo4.app
-zip -qry -3 "$out/Tramindigo-5.0.0-macOS-$arch.zip" Tramindigo4.app LEEME.txt
-unzip -tq "$out/Tramindigo-5.0.0-macOS-$arch.zip"
+zip -qry -3 "$out/Tramindigo-5.0.1-macOS-$arch.zip" Tramindigo4.app LEEME.txt
+unzip -tq "$out/Tramindigo-5.0.1-macOS-$arch.zip"
 )
 done

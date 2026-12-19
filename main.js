@@ -4,6 +4,7 @@ import {ebook47} from './ebook47'
 import {lab, validLab} from "./lab46"
 import {desk,validDesk} from "./desk45"
 import {languages,setUI,tr,localize} from './ui44'
+import {desktopUpdates501} from './desktop501'
 import {workspace5,splitControls} from './workspace5'
 function go5(i,type=0){
  if(!b.lists[type]?.[i])return
@@ -1180,11 +1181,12 @@ async function start() {
     b = db.books[db.id];
     render();
     await request("ready");
-    // Test builds do not connect to the 3.x release channel.
     if (!stored) schedule();
     else message("✓ Guardado en el PC");
     const info4=await request("projectInfo").catch(()=>null)
     desktop4=info4?.documents===true
+    // La consulta no bloquea la carga de la biblioteca ni el primer dibujo.
+    if(desktop4)void stableDesktop.init(db.auto373)
     if(desktop4)setInterval(async()=>{
      if(fileBusy||busy||recording()||(d.open&&!$('#resume35')))return
      if(await request('pending4').catch(()=>false)){d.close();await files4('startup')}
@@ -2115,7 +2117,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.0.0.txt?raw'
+import terms from './Licencia-Tramindigo-5.0.1.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2534,7 +2536,7 @@ function backupSettings(){
  db.backupMinutes=+pick('minutes37');db.backupCount=+pick('count37')
  })
 }
-let installing381=false,updating=false,downloaded='',notice
+let installing381=false,updating=false,downloaded=''
 const newer=tag=>{
  if(!/^v[1-9]\d{0,4}\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
  const parts=tag.slice(1).split('.').map(Number)
@@ -2556,21 +2558,9 @@ async function job(action,payload){
   throw Error()
  }finally{updating=false}
 }
-async function autoCheck(){
- if(db.auto373===false||updating||downloaded)return
- try{
-  const tag=await job('updates')
-  if(!newer(tag)||db.auto373===false)return
-  notice?.remove()
-  notice=document.createElement('div')
-  notice.style.cssText='position:fixed;right:20px;bottom:55px;z-index:3000;background:var(--solid);color:white;padding:14px;border-radius:10px;max-width:320px;box-shadow:0 4px 22px #0003'
-  notice.setAttribute('role','status')
-  notice.innerHTML='<b>Te recomendamos actualizar a '+esc(tag)+'</b><div><button>Ver actualización</button><button>Más tarde</button></div>'
-  notice.querySelector('button').onclick=()=>{notice.remove();checkUpdates(tag)}
-  notice.querySelector('button:last-child').onclick=()=>notice.remove()
-  document.body.append(notice)
- }catch{}
-}
+// El comprobador de escritorio comparte el canal estable en las tres plataformas.
+const stableDesktop=desktopUpdates501({request,modal,d,version,newer,releaseLink:releaseLink471,
+ quiet:()=>focus||fileBusy||!!document.querySelector('#splash45')})
 // El navegador del sistema abre una dirección fija. Sin permisos para
 // navegar desde la vista del manuscrito ni para abrir URL arbitrarias.
 function releaseLink471(){
@@ -2603,19 +2593,8 @@ function releaseLink471(){
  d.querySelector('form').append(link,url,error)
 }
 function checkUpdates(known){
- if(desktop4){
-  modal('Buscar actualizaciones','<p>Tramíndigo '+version+' · Canal estable</p><p>Consulta GitHub sin enviar el manuscrito. GitHub recibirá tu dirección IP. La instalación es manual.</p><button type="button" id="stable4">Comprobar ahora</button><p role="status" id="release4"></p>')
-  releaseLink471()
-  const button=$('#stable4'),out=$('#release4')
-  button.onclick=async()=>{
-   button.disabled=true;out.textContent='Consultando…'
-   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Pulsa «Abrir descargas en GitHub».':'Tienes la última versión estable.'}
-   catch{out.textContent='No se pudo consultar GitHub. Vuelve a intentarlo más tarde.'}
-   finally{button.disabled=false}
-  }
-  return
- }
- notice?.remove()
+ if(desktop4)return stableDesktop.open()
+ // Interfaz histórica de las pruebas de compatibilidad con la serie 3.
  modal('Buscar actualizaciones','<div class="studio"><p>Versión instalada · '+version+'</p><label><input id="auto373" type="checkbox"> Buscar en GitHub al abrir y cada 24 horas</label><p>GitHub recibe tu dirección IP. Tus novelas y audios permanecen en este equipo.</p><button type="button" id="check37">Consultar ahora</button><p role="status" id="answer37"></p><button type="button" hidden id="download373" class="primary">Descargar actualización</button><button type="button" hidden id="install381" class="primary">Descargar e instalar</button><button type="button" hidden id="folder373">Abrir carpeta de actualizaciones</button></div>')
  releaseLink471()
  const out=$('#answer37'),check=$('#check37'),get=$('#download373'),folder=$('#folder373'),auto=$('#auto373')

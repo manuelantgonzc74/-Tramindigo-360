@@ -309,6 +309,22 @@ Omitir similares|Skip similar|Ignorer les cas similaires|Ignorar semelhantes
 Todo|All|Tout|Tudo
 Numerar hojas del manuscrito|Number manuscript pages|Numéroter les pages du manuscrit|Numerar páginas do manuscrito
 Ocultar números de hoja|Hide page numbers|Masquer les numéros de page|Ocultar números de página
+Canal estable|Stable channel|Canal stable|Canal estável
+Comprobando…|Checking…|Vérification en cours…|Verificando…
+Comprobar ahora|Check now|Vérifier maintenant|Verificar agora
+Consultando la versión estable en GitHub…|Checking the latest stable release on GitHub…|Recherche de la dernière version stable sur GitHub…|Consultando a versão estável mais recente no GitHub…
+No se pudo consultar GitHub. Comprueba la conexión y vuelve a intentarlo.|Could not reach GitHub. Check your connection and try again.|Impossible de consulter GitHub. Vérifiez votre connexion et réessayez.|Não foi possível consultar o GitHub. Verifique a conexão e tente novamente.
+Puedes comprobar la versión en cualquier momento.|You can check for updates at any time.|Vous pouvez vérifier les mises à jour à tout moment.|Você pode verificar se há atualizações a qualquer momento.
+Disponible|Available|Disponible|Disponível
+Guarda tu trabajo antes de instalar.|Save your work before installing.|Enregistrez votre travail avant l’installation.|Salve seu trabalho antes de instalar.
+Tienes la última versión estable.|You have the latest stable version.|Vous disposez de la dernière version stable.|Você tem a versão estável mais recente.
+Actualización disponible|Update available|Mise à jour disponible|Atualização disponível
+Ver actualización|View update|Voir la mise à jour|Ver atualização
+Más tarde|Later|Plus tard|Mais tarde
+No se pudo leer el ajuste. La comprobación automática está desactivada.|Could not read the setting. Automatic checks are off.|Impossible de lire le réglage. La vérification automatique est désactivée.|Não foi possível ler o ajuste. A verificação automática está desativada.
+No se pudo guardar el ajuste. Inténtalo de nuevo.|Could not save the setting. Try again.|Impossible d’enregistrer le réglage. Réessayez.|Não foi possível salvar o ajuste. Tente novamente.
+Buscar al abrir y cada 24 horas mientras la aplicación esté abierta|Check at startup and every 24 hours while the app is open|Vérifier au démarrage et toutes les 24 heures tant que l’application reste ouverte|Verificar ao iniciar e a cada 24 horas enquanto o aplicativo estiver aberto
+GitHub recibe tu dirección IP. La consulta no envía tu novela ni descarga o instala programas.|GitHub receives your IP address. This check does not send your novel or download or install any software.|GitHub reçoit votre adresse IP. La vérification ne transmet pas votre roman et ne télécharge ni n’installe de logiciel.|O GitHub recebe seu endereço IP. A consulta não envia seu romance nem baixa ou instala programas.
 Abrir descargas en GitHub|Open downloads on GitHub|Voir les téléchargements sur GitHub|Abrir downloads no GitHub
 Copia esta dirección en tu navegador.|Copy this address into your browser.|Copiez cette adresse dans votre navigateur.|Copie este endereço no navegador.
 Insertar|Insert|Insérer|Inserir
