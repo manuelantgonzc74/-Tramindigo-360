@@ -8,6 +8,12 @@
 
 ![Tramíndigo 5 con pestañas, un capítulo abierto y carpetas anidadas](docs/imagenes/5.0.0/escritorio.png)
 
+### Cómo abrir varios capítulos en la barra superior
+
+En **Vista → Pestañas y favoritos**, pulsa **Mostrar pestañas**. Aparecerá el capítulo actual sobre el editor. Pulsa **＋ Abrir** y elige otro capítulo. Para volver al anterior, haz clic en su título. La **×** cierra la pestaña y conserva el capítulo.
+
+Puedes abrir también personajes, lugares y notas. Marca una ficha con **☆** y activa **Solo favoritos** para encontrarla enseguida.
+
 ## Tramíndigo 5.0.2 · Lectura en voz alta, mapas recuperables y accesos personalizables
 
 **Vista → Modo lectura** abre un espacio de lectura con controles de tamaño de letra y selector de capítulos. Con **Herramientas → Leer en voz alta** escucha la selección o el capítulo. Puedes elegir una frase, pausar, reanudar y cambiar la velocidad. Las 12 voces sintéticas incluidas funcionan sin conexión en español, inglés, portugués, francés, alemán, italiano, catalán, neerlandés y polaco. También puedes elegir las voces locales que ofrezca el equipo.
@@ -18,7 +24,7 @@ En **Novela → Mapa mental**, selecciona **Mapa… → Enviar a la papelera**. 
 | --- | --- |
 | ![Lectura en voz alta con una voz de español latinoamericano](docs/imagenes/5.0.2/lectura.png) | ![Papelera con dos mapas locales y uno de la saga](docs/imagenes/5.0.2/papelera.png) |
 
-Al escribir un párrafo que continúa en la hoja siguiente, el cursor permanece visible. Puedes desplazarte a mano y seguir escribiendo con la numeración activa. El modo máquina de escribir conserva el centrado de la línea.
+Al escribir un párrafo que continúa en la hoja siguiente, el cursor permanece visible. Puedes desplazarte a mano y seguir escribiendo con la numeración activa. El modo máquina de escribir conserva el centrado de la línea. Activa o desactiva la numeración en **Vista → Numerar hojas del manuscrito** o **Vista → Ocultar números de hoja**.
 
 En **Vista → Personalizar accesos** elige qué herramientas se ven en la barra izquierda y en cada pestaña de la cinta. Busca por nombre, marca o desmarca cada opción, ordénala con las flechas y pulsa **Guardar**. **Restablecer esta barra** recupera los accesos iniciales de la barra elegida. Si la cinta está oculta, ve a **Vista → Mostrar cinta de opciones**.
 
