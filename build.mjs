@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
+import "./voicePack502.mjs";
 
 // El diccionario se empaqueta en el editor para funcionar sin red.
 const data = ["aff", "dic"].map((ext) =>

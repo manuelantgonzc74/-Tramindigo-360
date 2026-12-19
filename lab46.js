@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Herramientas locales. Nunca se interpretan HTML, rutas ni URL del archivo bibliográfico.
+import {narrator502,defaultVoice502} from './readVoice502'
 import {familyTree5,validHouses5} from './family5'
 import {download} from './publication'
 import {scriptFile,blocks} from './script46'
@@ -132,33 +133,35 @@ export function lab({b,d,modal,esc,editor,range,schedule,request,file,files,chap
   preview()
  }
  function voice(){
-  slot().innerHTML='<h3>Dictado y lectura</h3><p>Coloca el cursor en el recuadro. En Windows pulsa Windows + H. En macOS activa Dictado en Teclado y usa su atajo. En Linux usa tu herramienta de dictado.</p><p>El reconocimiento depende del sistema y podría enviar audio a su proveedor. Comprueba sus ajustes antes de dictar.</p><textarea id="voice46" aria-label="Borrador de voz" maxlength="60000"></textarea><div class="row46">'+button('paste46','Insertar en el capítulo')+button('speak46','Leer en voz alta')+button('stop46','Detener')+'</div><p>Lee el borrador o, si está vacío, el capítulo. Solo se usan voces locales disponibles.</p>'
+  slot().innerHTML='<h3>Dictado y lectura</h3><p>Coloca el cursor en el recuadro. En Windows pulsa Windows + H. En macOS activa Dictado en Teclado y usa su atajo. En Linux usa tu herramienta de dictado.</p><p>El reconocimiento depende del sistema y podría enviar audio a su proveedor. Comprueba sus ajustes antes de dictar.</p><textarea id="voice46" aria-label="Borrador de voz" maxlength="60000"></textarea><div class="row46">'+button('paste46','Insertar en el capítulo')+button('speak46','Leer en voz alta')+button('stop46','Detener')+'</div><p>Lee el borrador o, si está vacío, el capítulo. Usa la voz incluida para el idioma de la interfaz. En Herramientas → Leer en voz alta puedes elegir otras voces para el manuscrito.</p>'
   const box=q('#voice46')
   box.value=c.voiceDraft46||''
   box.oninput=()=>{c.voiceDraft46=box.value;schedule()}
   set('paste46',()=>insert(box.value))
-  const synth=window.speechSynthesis
-  let generation=0
-  cleanup=()=>{generation++;synth?.cancel()}
-  set('stop46',()=>{cleanup();note('Lectura detenida.')})
-  set('speak46',()=>{
-   cleanup()
-   const voices=synth?.getVoices().filter(v=>v.localService)||[]
-   const voice=voices.find(v=>v.lang.startsWith('es'))||voices[0]
-   if(!voice)return note('No se encontró una voz local en este sistema.')
-   const text=box.value.trim()||chapterText(c)
-   const id=generation
-   let offset=0
-   function speak(){
-    if(id!==generation)return
-    if(offset>=text.length)return note('Fin de la lectura.')
-    let end=Math.min(offset+180,text.length)
-    if(end<text.length){const boundary=text.lastIndexOf(' ',end);if(boundary>offset)end=boundary+1}
-    const u=new SpeechSynthesisUtterance(text.slice(offset,end));u.voice=voice;u.lang=voice.lang
-    offset=end;u.onend=speak;u.onerror=()=>{if(id===generation)note('La voz seleccionada no está disponible.')}
-    synth.speak(u)
+  // El borrador usa la misma síntesis local que el lector, aunque el sistema
+  // no ofrezca voces. Al cambiar de apartado se destruye el motor.
+  let text='',offset=0
+  const narrator=narrator502(request,speak,()=>note('Leyendo el texto…'),()=>note('No se pudo reproducir la voz.'))
+  cleanup=()=>narrator.close()
+  function speak(){
+   if(offset>=text.length)return note('Fin de la lectura.')
+   let end=Math.min(offset+190,text.length)
+   if(end<text.length){
+    const boundary=text.lastIndexOf(' ',end)
+    if(boundary>offset)end=boundary+1
+    if(/[\uD800-\uDBFF]/.test(text[end-1]))end--
    }
-   note('Leyendo con '+voice.name);speak()
+   const part=text.slice(offset,end)
+   offset=end
+   narrator.play(part,defaultVoice502(),1)
+  }
+  set('stop46',()=>{narrator.stop();note('Lectura detenida.')})
+  set('speak46',()=>{
+   text=(box.value.trim()||chapterText(c)).replace(/\s+/gu,' ').trim()
+   offset=0
+   narrator.stop()
+   if(!text)return note('No hay texto que leer.')
+   note('Preparando voz…');speak()
   })
   box.focus()
  }

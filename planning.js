@@ -1,7 +1,7 @@
 import {validRealms} from "./realms.js"
 // Planificación de la novela. Agrupa carpetas, fichas de capítulos, pizarra y enlaces al mapa.
 // Recibe del editor las funciones que actualizan la vista y programan el guardado.
-import {atlas,validAtlas} from './atlas'
+import {atlas,validAtlas,validMapBin} from './atlas'
 import {numberAt} from './numbering'
 // SPDX-License-Identifier: GPL-3.0-only
 import {resize} from './patterns'
@@ -26,10 +26,10 @@ export function validPlan(b){
  return validRealms(b,imageOK)&&optional(b.folders,f=>typeof f?.name==='string'&&typeof f.id==='string'&&(f.parent5==null||typeof f.parent5==='string'))&&
  b.lists[0].every(c=>c.synopsis==null||typeof c.synopsis==='string')&&
  b.lists[4].every(n=>optional(n.photos,imageOK))&&
- (!b.map37||validAtlas(b.map37))&&optional(b.maps41,validAtlas)
+ (!b.map37||validAtlas(b.map37))&&optional(b.maps41,validAtlas)&&validMapBin(b)
 
 }
-export function planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem}){
+export function planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem,updateBin}){
  const chapters=b.lists[0],folders=b.folders||[]
  const q=s=>d.querySelector(s)
  // No anidar ciclos procedentes de archivos antiguos o editados externamente.
@@ -178,6 +178,6 @@ export function planning({b,db,d,request,btn,esc,modal,schedule,render,chapterTe
    box.firstChild.onclick=()=>box.remove()
    setTimeout(()=>box.remove(),18000)
  }
- function mind(snippet){atlas({b,db,d,request,modal,schedule,render,openItem},snippet)}
+ function mind(snippet){atlas({b,db,d,request,modal,schedule,render,openItem,updateBin},snippet)}
  return {rail,mount,folder,chapterFields,readFields,cork,gallery,tips,toast,mind}
 }

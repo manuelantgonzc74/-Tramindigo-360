@@ -6,6 +6,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -18,6 +19,12 @@ import (
 	"sync"
 	"time"
 )
+
+// El trabajador de síntesis solo procede del paquete verificado al compilar.
+// Esta operación no acepta rutas, direcciones de red ni palabras de la novela.
+//
+//go:embed readerEngine502.txt
+var readerEngine502 string
 
 var root string
 var diskMu sync.Mutex
@@ -86,6 +93,9 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	if action == "readerEngine502" {
+		return readerEngine502, nil
+	}
 	if action == "typeface47" {
 		return typeface47(payload)
 	}

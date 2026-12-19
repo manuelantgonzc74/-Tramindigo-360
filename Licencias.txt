@@ -1,4 +1,4 @@
-AVISOS DE TERCEROS · TRAMÍNDIGO 3.6.0
+AVISOS DE TERCEROS · TRAMÍNDIGO 5.0.2
 Cada componente conserva su licencia.
 DOMPurify 3.5.1 se usa bajo MPL 2.0. Código original sin cambios disponible en
 https://github.com/cure53/DOMPurify/tree/3.5.1
@@ -3651,3 +3651,30 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Tramíndigo 5.0.2 · Lectura en voz alta sin conexión
+
+meSpeak, paquete npm mespeak 2.0.2, GNU GPL. La cabecera del módulo indica
+meSpeak 1.9.6. © 2011–2014 Norbert Landsteiner. Adaptación para CommonJS
+mantenida por Mikola Lysenko. El paquete identifica la licencia como GPL
+sin especificar una versión. Tramíndigo lo distribuye bajo la GNU GPL v3.
+Código y datos del paquete utilizado
+https://github.com/mikolalysenko/mespeak/tree/5edce8f28455a74af54273fe60358c5098ed8f89
+https://registry.npmjs.org/mespeak/-/mespeak-2.0.2.tgz
+
+meSpeak se basa en speak.js, adaptación de eSpeak a JavaScript mediante
+Emscripten. Contribuciones de Alon Zakai, copyright Mozilla Foundation,
+GNU GPL v3. eSpeak, Jonathan Duddington y colaboradores, GNU GPL v3 o posterior.
+Código, autores, licencia y fuentes de los diccionarios de speak.js
+https://github.com/kripken/speak.js/tree/9c6f642f7d78bab51d16b2e8b79cdf205643ec35
+https://github.com/kripken/speak.js/tree/9c6f642f7d78bab51d16b2e8b79cdf205643ec35/dictsource
+https://espeak.sourceforge.net/
+
+La compilación integra el sintetizador, su configuración y una selección de
+voces con sus diccionarios de pronunciación. Se incluyen español de España
+y América Latina, inglés británico y estadounidense, portugués de Brasil y
+Portugal, francés, alemán, italiano, catalán, neerlandés y polaco. Estas
+voces sintéticas se procesan en el equipo. Las voces opcionales del sistema
+se rigen por las condiciones de sus proveedores.
+
+El texto de la GNU GPL v3 se incluye en Licencia-Tramindigo-5.0.2.txt.

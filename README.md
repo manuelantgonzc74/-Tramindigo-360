@@ -8,7 +8,15 @@
 
 ![Tramíndigo 5 con pestañas, un capítulo abierto y carpetas anidadas](docs/imagenes/5.0.0/escritorio.png)
 
-## Tramíndigo 5.0.2 · Escritura en hojas y accesos personalizables
+## Tramíndigo 5.0.2 · Lectura en voz alta, mapas recuperables y accesos personalizables
+
+**Vista → Modo lectura** abre un espacio de lectura con controles de tamaño de letra y selector de capítulos. Con **Herramientas → Leer en voz alta** escucha la selección o el capítulo. Puedes elegir una frase, pausar, reanudar y cambiar la velocidad. Las 12 voces sintéticas incluidas funcionan sin conexión en español, inglés, portugués, francés, alemán, italiano, catalán, neerlandés y polaco. También puedes elegir las voces locales que ofrezca el equipo.
+
+En **Novela → Mapa mental**, selecciona **Mapa… → Enviar a la papelera**. Usa **Papelera → Recuperar** para rescatar las ideas, conexiones y trazos. La recuperación y el borrado de los mapas de saga afectan a todos sus libros.
+
+| Escucha el fragmento resaltado | Recupera mapas de la novela o la saga |
+| --- | --- |
+| ![Lectura en voz alta con una voz de español latinoamericano](docs/imagenes/5.0.2/lectura.png) | ![Papelera con dos mapas locales y uno de la saga](docs/imagenes/5.0.2/papelera.png) |
 
 Al escribir un párrafo que continúa en la hoja siguiente, el cursor permanece visible. Puedes desplazarte a mano y seguir escribiendo con la numeración activa. El modo máquina de escribir conserva el centrado de la línea.
 
@@ -18,7 +26,7 @@ En **Vista → Personalizar accesos** elige qué herramientas se ven en la barra
 | --- | --- |
 | ![Búsqueda de mapa mental en Personalizar accesos](docs/imagenes/5.0.2/accesos.png) | ![Manuscrito numerado con accesos a Mapa mental y Compilar libro impreso](docs/imagenes/5.0.2/barras.png) |
 
-[Descarga y notas de la versión 5.0.2](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.0.2) · [Prueba de escritura](testSheets.mjs) · [Prueba de accesos](testAccess502.mjs)
+[Descarga y notas de la versión 5.0.2](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.0.2) · [Prueba de escritura](testSheets.mjs) · [Prueba de accesos](testAccess502.mjs) · [Lectura](testReader502.mjs) · [Voces](testSpeech502.mjs) · [Papelera de mapas](testMapBin502.mjs)
 
 ### Manual de usuario 5.0.2
 

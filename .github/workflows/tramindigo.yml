@@ -114,6 +114,9 @@ jobs:
           CORE4=/tmp/tram-core node test501.mjs
           node testSheets.mjs
           node testAccess502.mjs
+          node testMapBin502.mjs
+          node testSpeech502.mjs
+          CORE4=/tmp/tram-core node testReader502.mjs
           CORE4=/tmp/tram-core node testContinuity5.mjs
           CORE4=/tmp/tram-core node testMap5.mjs
           CORE4=/tmp/tram-core node testWorld5.mjs
@@ -172,5 +175,5 @@ jobs:
           files=(Tramindigo-5.0.2-Windows.zip Tramindigo-5.0.2-macOS-{arm64,x64}.zip Tramindigo-5.0.2-Linux-x86_64.flatpak Manual-Tramindigo-5.0.2.pdf Licencia-Tramindigo-5.0.2.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v5.0.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.0.2 · Escritura en hojas y accesos personalizables' -F ../Notas502.md "${files[@]}" SHA256SUMS.txt
+          gh release create v5.0.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.0.2 · Lectura en voz alta, mapas recuperables y accesos personalizables' -F ../Notas502.md "${files[@]}" SHA256SUMS.txt
           gh release view v5.0.2 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

@@ -11,6 +11,9 @@ Archivo > Abrir carpeta permite localizar la biblioteca. La desinstalación cons
 IA opcional
 Detectar modelos solicita una lista a 127.0.0.1 en el puerto 11434 o 1234. Al generar se envían al servidor local las instrucciones, la tarea, el modelo y el contexto elegido. El servidor puede registrar peticiones o utilizar servicios externos según sus ajustes. Usa servidores y modelos locales de confianza. Revisa el contexto antes de generar. Puedes usar el editor sin activar la IA.
 
+Lectura en voz alta
+Las voces incluidas funcionan en el equipo sin conexión. Solo reciben fragmentos del texto que eliges leer. El audio de lectura se reproduce en memoria. No se guarda en la biblioteca ni se envía a un servidor. El selector ofrece también las voces que el sistema identifica como locales. El dictado del sistema es independiente y puede utilizar servicios externos según su configuración.
+
 Informes y sugerencias
 El formulario crea un TXT con la versión, el tipo de equipo, la categoría y lo que escribes. No adjunta la biblioteca ni envía el archivo. Si decides enviarlo, evita incluir datos personales o textos inéditos. Para cualquier consulta, utiliza el canal de publicación del titular, Manuel Antonio González Cabrera.
 

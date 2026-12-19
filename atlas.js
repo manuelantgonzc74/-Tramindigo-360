@@ -3,6 +3,7 @@
 // El mapa inicial se conserva en map37 para poder abrir proyectos anteriores.
 // SPDX-License-Identifier: GPL-3.0-only
 import './atlas5.css'
+import {moveMapToBin,sagaFor} from './mapBin502'
 import {tr} from './ui44'
 import {ideaReview} from "./revision"
 import {download} from './publication'
@@ -52,8 +53,17 @@ function validDrawing(ink){
    s.xy.length>=4&&s.xy.length%2===0&&(total+=s.xy.length)<=maxInk*2&&
    s.xy.every(v=>dimension(v,0,100000)))
 }
-export const validSagaAtlas=w=>w?.maps5==null||Array.isArray(w.maps5)&&
- w.maps5.every(m=>validAtlas(m)&&text(m.uid5))&&new Set(w.maps5.map(m=>m.uid5)).size===w.maps5.length
+// El contenido de la papelera se valida con las mismas reglas que el
+// lienzo activo, incluso si el archivo procede de otra instalación.
+export const validMapBin=owner=>owner?.mapBin502==null||Array.isArray(owner.mapBin502)&&
+ owner.mapBin502.every(t=>Number.isSafeInteger(t?.index)&&t.index>=0&&validAtlas(t.map))
+export function validSagaAtlas(w){
+ if(!validMapBin(w))return false
+ const maps=w?.maps5??[]
+ if(!Array.isArray(maps)||!maps.every(validAtlas))return false
+ const ids=maps.map(m=>m.uid5).concat((w?.mapBin502||[]).map(t=>t.map.uid5))
+ return ids.every(text)&&new Set(ids).size===ids.length
+}
 const categories5=['Escena','Reino','Mapa geográfico','Universo','Cronología','Mapa mental','Archivo del mundo']
 function validReference(n){
  if(n.ref5!=null&&(!categories5.includes(n.ref5.kind)||!text(n.ref5.key)||n.ref5.book5!=null&&!text(n.ref5.book5)))return false
@@ -72,12 +82,12 @@ export function validAtlas(m){
 }
 const words=s=>String(s).replace(/[\x00-\x1f]/g,' ').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const svgEl=(name,attr)=>{const g=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attr))g.setAttribute(k,v);return g}
-export function atlas({b,db,d,request,modal,schedule,render,openItem},snippet=''){
+export function atlas({b,db,d,request,modal,schedule,render,openItem,updateBin},snippet=''){
  const base=b.map37??={nodes:[],edges:[],title:'Mapa general'}
  const other=b.maps41??=[]
  // Las vistas de saga apuntan al mismo objeto compartido sin copiar los
  // contenidos en cada libro. Los mapas de novela conservan su índice original.
- const saga=db?.sagas4?.find(s=>s.id===b.saga4)
+ const saga=sagaFor(db,b)
  const shared=saga&&validSagaAtlas(saga)?(saga.maps5??=[]):[]
  const maps=[base,...other,...shared]
  const isShared=m=>shared.includes(m)
@@ -114,6 +124,7 @@ export function atlas({b,db,d,request,modal,schedule,render,openItem},snippet=''
  }
  const blank=title=>({title,nodes:[],edges:[]})
  function append(m,toSaga=false){
+   delete m.temporary502
    if(toSaga){
      m.uid5=id()
      for(const n of m.nodes)for(const link of [n.link,n.ref5]){
@@ -127,11 +138,22 @@ export function atlas({b,db,d,request,modal,schedule,render,openItem},snippet=''
    activate(maps.indexOf(m))
  }
  choose.onchange=()=>activate(choose.selectedIndex)
- group(bar,['Mapa…','Nuevo','Duplicar','Renombrar','Eliminar adicional','Plantilla · Trama','Plantilla · Familia','Plantilla · Conflicto',...(saga?['Nuevo en la saga','Copiar a la saga']:[])],i=>{
- if(i===4){const j=maps.indexOf(map);if(!j)return tell('El mapa general siempre se conserva.');if(confirm(isShared(map)?'¿Eliminar este mapa de toda la saga?':'¿Eliminar el mapa actual?')){
-   const tracks=isShared(map)?shared:other
-   tracks.splice(tracks.indexOf(map),1);maps.splice(j,1);activate(0)
- }return}
+ group(bar,['Mapa…','Nuevo','Duplicar','Renombrar','Enviar a la papelera','Plantilla · Trama','Plantilla · Familia','Plantilla · Conflicto',...(saga?['Nuevo en la saga','Copiar a la saga']:[])],i=>{
+ if(i===4){
+   const common=isShared(map)
+   const name=map.title||'Mapa '+(maps.indexOf(map)+1)
+   const question=tr('¿Enviar este mapa mental a la papelera?')+' «'+name+'»'
+   const scope=common?' '+tr('Se retirará de todos los libros de la saga.'):''
+   if(!confirm(question+scope)||!moveMapToBin(db,b,map,common))return
+   // Reconstruir la lista también invalida selecciones, vínculos en pantalla
+   // e historial de deshacer del mapa que acaba de salir del editor.
+   maps.length=0
+   maps.push(b.map37,...other,...shared)
+   activate(0)
+   updateBin()
+   tell(tr('Mapa enviado a la papelera.'))
+   return
+ }
  const title=prompt('Nombre del mapa',i===2||i===9?(map.title||'Mapa')+' · copia':'Mapa '+(maps.length+1))?.trim()
  if(!title)return
  if(i===3)return edit(()=>{map.title=title;updateChoices()})

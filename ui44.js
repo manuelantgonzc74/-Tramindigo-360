@@ -148,6 +148,12 @@ Sinopsis|Synopsis|Synopsis|Sinopse
 Tramas y narradores|Plots and narrators|Intrigues et narrateurs|Tramas e narradores
 Pizarra de capítulos|Chapter board|Tableau des chapitres|Quadro de capítulos
 Mapa mental|Mind map|Carte mentale|Mapa mental
+Enviar a la papelera|Move to trash|Mettre à la corbeille|Mover para a lixeira
+¿Enviar este mapa mental a la papelera?|Move this mind map to the trash?|Mettre cette carte mentale à la corbeille ?|Mover este mapa mental para a lixeira?
+Se retirará de todos los libros de la saga.|It will be removed from all books in the series.|Elle sera retirée de tous les livres de la série.|Ele será removido de todos os livros da série.
+La eliminación de mapas compartidos afecta a toda la saga.|Deleting shared maps affects the entire series.|La suppression des cartes partagées touche toute la série.|A exclusão de mapas compartilhados afeta toda a série.
+Mapa enviado a la papelera.|Map moved to trash.|Carte mise à la corbeille.|Mapa movido para a lixeira.
+Mapa mental de la saga|Series mind map|Carte mentale de la série|Mapa mental da série
 Nueva carpeta|New folder|Nouveau dossier|Nova pasta
 Tablero de escenas|Scene board|Tableau des scènes|Quadro de cenas
 Línea temporal|Timeline|Frise chronologique|Linha do tempo
@@ -309,6 +315,27 @@ Aplicar corrección|Apply correction|Appliquer la correction|Aplicar correção
 Omitir|Skip|Ignorer|Ignorar
 Omitir similares|Skip similar|Ignorer les cas similaires|Ignorar semelhantes
 Todo|All|Tout|Tudo
+Modo lectura|Reading mode|Mode lecture|Modo de leitura
+Leer en voz alta|Read aloud|Lire à voix haute|Ler em voz alta
+Detener|Stop|Arrêter|Parar
+Pausar|Pause|Mettre en pause|Pausar
+Reanudar|Resume|Reprendre|Retomar
+Voz|Voice|Voix|Voz
+Velocidad|Speed|Vitesse|Velocidade
+Voces incluidas|Built-in voices|Voix intégrées|Vozes incluídas
+Voces locales del equipo|Local system voices|Voix locales du système|Vozes locais do sistema
+Fragmento anterior|Previous passage|Passage précédent|Trecho anterior
+Fragmento siguiente|Next passage|Passage suivant|Próximo trecho
+Texto seleccionado|Selected text|Texte sélectionné|Texto selecionado
+Selecciona un fragmento para empezar por él.|Select a passage to start reading there.|Sélectionnez un passage pour commencer la lecture à cet endroit.|Selecione um trecho para começar a leitura por ele.
+No hay texto en este capítulo.|This chapter is empty.|Ce chapitre est vide.|Este capítulo está vazio.
+Preparando voz…|Preparing voice…|Préparation de la voix…|Preparando voz…
+Lectura en pausa.|Reading paused.|Lecture en pause.|Leitura em pausa.
+Fin de la lectura.|End of reading.|Fin de la lecture.|Fim da leitura.
+No se pudo reproducir. Prueba con otra voz.|Playback failed. Try another voice.|Lecture impossible. Essayez une autre voix.|Não foi possível reproduzir. Tente outra voz.
+Lectura detenida.|Reading stopped.|Lecture arrêtée.|Leitura interrompida.
+Escuchando|Listening|Écoute en cours|Ouvindo
+Seleccionar capítulo|Select chapter|Sélectionner un chapitre|Selecionar capítulo
 Numerar hojas del manuscrito|Number manuscript pages|Numéroter les pages du manuscrit|Numerar páginas do manuscrito
 Ocultar números de hoja|Hide page numbers|Masquer les numéros de page|Ocultar números de página
 Canal estable|Stable channel|Canal stable|Canal estável

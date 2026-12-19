@@ -1,6 +1,6 @@
 # Atlas · Mapas mentales
 
-Abre **Novela → Mapa mental** y elige un mapa en la primera lista. Cada novela conserva su mapa general. El menú **Mapa…** permite crear, duplicar y renombrar mapas, así como partir de una plantilla de trama, familia o conflicto.
+Abre **Novela → Mapa mental** y elige un mapa en la primera lista. El menú **Mapa…** permite crear, duplicar y renombrar mapas, así como partir de una plantilla de trama, familia o conflicto.
 
 ## De una idea a una escena
 
@@ -21,6 +21,12 @@ Abre **Novela → Mapa mental** y elige un mapa en la primera lista. Cada novela
 ## Mapas compartidos entre novelas
 
 Si la novela pertenece a una saga, **Mapa… → Nuevo en la saga** crea un único mapa para sus libros. **Copiar a la saga** deja intacto el mapa de novela y crea una copia compartida independiente. La lista identifica los compartidos con «Saga ·». Los cambios y la eliminación se aplican a toda la saga. Para editar un capítulo vinculado de otra novela, abre primero esa novela desde la biblioteca.
+
+## Papelera de mapas
+
+Abre **Mapa… → Enviar a la papelera** y confirma. Si retiras el único mapa de la novela, el editor te ofrece un lienzo vacío. Desde **Papelera → Recuperar** puedes devolver el mapa original con sus conexiones y dibujos. Si ya anotaste ideas en el lienzo nuevo, se conserva como otro mapa. Al volver a **Novela → Mapa mental**, el mapa recuperado estará seleccionado.
+
+Los mapas de saga se guardan en la papelera compartida y aparecen en todos los tomos vinculados de la biblioteca. Antes de confirmar **··· → Eliminar definitivamente** o **Vaciar papelera**, revisa el aviso de la saga. Esas acciones no se pueden deshacer desde la papelera.
 
 ## Guardar y exportar
 

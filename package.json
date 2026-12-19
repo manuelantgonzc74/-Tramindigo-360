@@ -19,6 +19,7 @@
     "fflate": "^0.8.4",
     "hyphen": "1.14.1",
     "lucide": "^1.91.0",
+    "mespeak": "2.0.2",
     "nspell": "^2.1.5",
     "pdf-lib": "1.17.1",
     "playwright": "^1.66.0",

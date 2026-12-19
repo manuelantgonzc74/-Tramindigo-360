@@ -7,6 +7,13 @@ original conforme a la Licencia Pública General de GNU, versión 3 exclusivamen
 Al distribuir binarios debes facilitar el código fuente correspondiente conforme
 a la sección 6. Conserva los avisos e identifica tus modificaciones y su fecha.
 El programa se ofrece sin garantía en la medida permitida por la ley.
+
+Lectura en voz alta integrada
+El paquete mespeak 2.0.2 (meSpeak, basado en speak.js y eSpeak) y sus voces
+y diccionarios se distribuyen con esta edición bajo la GNU GPL v3.
+Consulta los créditos, las fuentes y las condiciones en Licencias.txt.
+https://github.com/mikolalysenko/mespeak/tree/5edce8f28455a74af54273fe60358c5098ed8f89
+
 Componentes opcionales descargados directamente de sus proveedores
 LanguageTool 6.6 · Equipo de LanguageTool · GNU LGPL 2.1. Las bibliotecas,
 diccionarios y recursos tienen condiciones propias. Consulta COPYING.txt,

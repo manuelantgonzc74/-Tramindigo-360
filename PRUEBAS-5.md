@@ -15,6 +15,9 @@ Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación c
 9. Activa Numerar hojas del manuscrito sin modo máquina de escribir. Continúa el mismo párrafo durante tres hojas. Desplázate hasta la línea activa y escribe con el teclado. Verifica que la vista no vuelva al principio del párrafo. Prueba Intro, Mayús + Intro, deshacer y cambiar el tamaño de la ventana. Repite con el centrado activado.
 10. En Vista > Personalizar accesos añade Mapa mental a la izquierda y Compilar libro impreso a la pestaña Escritura. Oculta y mueve un acceso. Guarda, cambia de sección y reinicia. Restablece una sola barra y comprueba las otras. Verifica que Cancelar descarta los cambios y que personalizar accesos no altera el archivo de la novela.
 
+11. Abre Vista > Modo lectura, cambia de capítulo, pulsa una frase y ajusta el tamaño de letra. Prueba también Herramientas > Leer en voz alta con una selección. Sin red, cambia de voz y velocidad, pausa y reanuda. Cierra con Esc y comprueba que el audio se detiene sin alterar el manuscrito.
+12. Envía a la papelera un mapa general y uno adicional, reinicia y recupéralos. Comprueba los trazos y enlaces. Recupera un mapa compartido desde otro libro de la saga. Cancela el vaciado y confirma que el mapa permanece disponible.
+
 ## Para quienes compilan
 
 En el código fuente etiquetado v5.0.2, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
@@ -36,6 +39,9 @@ node testLoad4.mjs
 node test501.mjs
 node testSheets.mjs
 node testAccess502.mjs
+node testMapBin502.mjs
+node testSpeech502.mjs
+node testReader502.mjs
 ```
 
 El flujo de GitHub Actions contiene la matriz de pruebas y empaquetado. Los resultados automatizados dependen de los sistemas, fuentes y dispositivos disponibles. Una prueba satisfactoria no cubre todas las combinaciones de hardware, controladores, archivos ni lectores electrónicos.

@@ -1,3 +1,4 @@
+import {reader502} from './reader502'
 import {foot47} from './notes47'
 import {guide47,bundled47,getFont47} from './design47'
 import {ebook47} from './ebook47'
@@ -41,6 +42,7 @@ function workspace4(){
 import {printBook as compileBook} from './print38.js'
 import {organize,arrange,contextMenu} from './binder.js'
 import {voiceNotes,recording} from "./voice.js"
+import {sagaFor,mapBinCount,restoreMap} from './mapBin502'
 import {planning,validPlan} from './planning'
 import {diffWordsWithSpace} from 'diff'
 import {applyPatterns,backgrounds} from "./patterns.js"
@@ -373,7 +375,7 @@ function toggleFocus(){
  change.then(()=>requestAnimationFrame(align))
 }
 
-const planner=()=>planning({b,db,d,request,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
+const planner=()=>planning({b,db,d,request,updateBin,btn,esc,modal,schedule,render,chapterText,count,openItem:(k,i)=>{page=k;if(!k)b.index=i;render();schedule();if(k)document.querySelector('[data-a="edit'+i+'"]')?.click()}})
 // La interfaz pertenece al perfil de este equipo. El diccionario viaja en
 // style4 con cada novela y conserva los códigos regionales de archivos antiguos.
 function languageSettings(){
@@ -404,7 +406,7 @@ function render() {
 ${btn('SlidersHorizontal','Personalizar accesos','sideAccess502','Personalizar accesos')}
 <section><small>CAPÍTULOS</small><div class="planTools">${btn("PanelsTopLeft","Pizarra de capítulos","cork")}${btn("FolderPlus","Nueva carpeta","folderAdd")}${btn("Plus","Nuevo capítulo","new")}</div></section>
 <div class="chapters">${planner().rail()}</div>
-<button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${(b.trash?.length||0)+(b.folderBin?.length||0)}</small></button>
+<button class="bin38" data-a="trash37">${ic("Trash2")} Papelera <small>${binCount()}</small></button>
 <div class="goal"><section>${ic("Target")} Objetivo de escritura ${btn("Pencil", "Editar objetivo", "goal")}</section><progress max="${b.goal}"></progress><div id="progress"></div></div></aside>
 <main>${menuBar()}${ribbon()}<header>${btn("PanelLeft", "Mostrar u ocultar menú", "menu")}<b>${tr(names[page])}</b> ${!page ? ic("ChevronRight") + "<span>"+tr("Capítulo")+" " + numberAt(chap(),b.index) + "</span>" : ""}<div class="space"></div>${!page ? btn("StickyNote","Notas de la novela","notes341","Notas")+btn("PanelRight", "Panel de consulta", "refs") : ""}<div id="slot"></div>${btn("Download", "Exportar", "export", "Exportar")}</header>
 ${
@@ -554,6 +556,10 @@ document.onclick = async (e) => {
    }})
    paint()
    return
+  }
+  if(a==='reader502'||a==='aloud502'){
+   const selection=!page?selected37()?.toString().trim():''
+   return reader502({b,d,chapterText,selection,request,aloud:a==='aloud502'})
   }
   if(a==='research5')return research5({b,d,modal,esc,schedule,render,go:i=>go5(i)})
   if(a==='editorial5')return editorial5({d,modal})
@@ -1384,6 +1390,7 @@ function menuGroups(page){
       ...names.slice(1).map((n, i) => ["page" + (i + 1), n, sym[i + 1]]),
     ])
     group("Vista", [
+      ["reader502","Modo lectura","BookOpen"],
       !page&&["sheets471",labelSheets(b.sheets471===true),"BookOpen"],
       ["tabs5","Pestañas y favoritos","BookOpen"],
       ["guide47","Guía de páginas","BookOpen"],
@@ -1418,6 +1425,7 @@ function menuGroups(page){
       !page && ["minus", "Reducir texto", "Minus"],
     ])
     group("Herramientas", [
+      ["aloud502","Leer en voz alta","Volume2"],
       ["research5","Biblioteca de investigación","BookOpen"],
       ["literary5","Revisión literaria","SpellCheck"],
       ["lab46","Taller de autor","BookOpen"],
@@ -2708,20 +2716,30 @@ function checkUpdates(known){
  else if(updating)out.textContent='Hay una operación en curso. Vuelve a abrir este panel cuando termine.'
 }
 function binCount(){
- return (b.trash?.length||0)+(b.folderBin?.length||0)
+ return (b.trash?.length||0)+(b.folderBin?.length||0)+mapBinCount(db,b)
+}
+function updateBin(){
+ const badge=$('.bin38 small')
+ if(badge)badge.textContent=binCount()
 }
 function discardTrash(list,record,label){
  const all=!list
  if(all&&!binCount())return
  const message=all?'¿Vaciar la papelera de «'+b.title+'»? Se eliminarán '+binCount()+' elementos, incluido el contenido de las carpetas.':'¿Eliminar definitivamente «'+label+'»?'
- if(!confirm(message+' No podrás recuperarlo desde la papelera.'))return
- if(all){b.trash=[];b.folderBin=[]}
+ const saga=sagaFor(db,b)
+ const shared=saga?.mapBin502
+ const scope=shared?.length&&(all||list===shared)?' '+tr('La eliminación de mapas compartidos afecta a toda la saga.'):''
+ if(!confirm(message+scope+' No podrás recuperarlo desde la papelera.'))return
+ if(all){
+  b.trash=[];b.folderBin=[];b.mapBin502=[]
+  if(shared)shared.length=0
+ }
  else{
   const i=list.indexOf(record)
   if(i<0)return
   list.splice(i,1)
  }
- $('.bin38 small').textContent=binCount()
+ updateBin()
  schedule()
  if(d.open)trashDialog()
 }
@@ -2739,8 +2757,23 @@ function trashDialog(){
  const row=(name,attr,action)=>'<div tabindex="0" class="trash381"><span>'+esc(name)+'</span><button type="button" '+attr+'>'+action+'</button><button type="button" class="more381" aria-label="Opciones">···</button></div>'
  const folders=bin.map((t,i)=>row('Carpeta · '+t.folder.name+' ('+t.records.length+' capítulos)','data-bin="'+i+'"','Recuperar carpeta')).join('')
  const rows=trash.map((t,i)=>row(names[t.group]+' · '+t.item.title+fromFolder(t),'data-restore="'+i+'"','Recuperar')).join('')
- modal('Papelera de la novela','<div class="studio">'+(folders+rows||'No hay elementos eliminados.')+'<button type="button" id="empty381" '+(binCount()?'':'disabled')+'>Vaciar papelera</button></div>')
+ // El índice de pantalla nunca se utiliza para borrar en la otra colección.
+ const maps=[b,sagaFor(db,b)].flatMap(owner=>(owner?.mapBin502||[]).map(entry=>{
+  const kind=owner===b?'Mapa mental':'Mapa mental de la saga'
+  const label=tr(kind)+' · '+(entry.map.title||'Mapa '+(entry.index+1))
+  return {owner,entry,label}
+ }))
+ const mapRows=maps.map(({label},i)=>row(label,'data-map-bin="'+i+'"','Recuperar')).join('')
+ modal('Papelera de la novela','<div class="studio">'+(folders+rows+mapRows||'No hay elementos eliminados.')+'<button type="button" id="empty381" '+(binCount()?'':'disabled')+'>Vaciar papelera</button></div>')
  $('#empty381').onclick=()=>discardTrash()
+ for(const button of d.querySelectorAll('[data-map-bin]')){
+  const {owner,entry,label}=maps[Number(button.dataset.mapBin)]
+  bindBinMenu(button.parentElement,owner.mapBin502,entry,label,button)
+  button.onclick=()=>{
+   if(!restoreMap(db,b,owner,entry))return
+   d.close();updateBin();schedule()
+  }
+ }
  for(const restore of d.querySelectorAll('[data-bin],[data-restore]')){
   const folder=restore.hasAttribute('data-bin')
   const list=folder?bin:trash
