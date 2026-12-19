@@ -1,42 +1,16 @@
-## Tramíndigo 5.0.2 · Lectura en voz alta, mapas recuperables y accesos personalizables
+## Tramíndigo 5.1.0 · Personajes e IA local
 
-### Lee y escucha tu novela sin conexión
+En **Personajes**, crea o edita una ficha. Elige un estilo y pulsa **Sugerir nombres**. Selecciona una propuesta para editarla o escribe tu propio nombre. Las combinaciones se generan en el dispositivo sin conexión ni modelos de IA.
 
-Abre **Vista → Modo lectura** para leer sin editar. Elige un capítulo, ajusta el tamaño de letra y pulsa una frase para situarte en ella. Con **Herramientas → Leer en voz alta** puedes escuchar el capítulo o solo el texto seleccionado. La frase activa se resalta mientras suena. Puedes pausar, reanudar, detener, cambiar de fragmento y ajustar la velocidad.
+Añade una imagen de referencia, el pasado y la descripción física. Despliega la ficha para trabajar las motivaciones, relaciones, objetivos y evolución. Solo se conserva una copia reducida de la imagen al guardar. Al cerrar sin guardar se descartan los cambios.
 
-La aplicación incluye **12 voces sintéticas en 9 idiomas** mediante meSpeak. Hay variantes de español latinoamericano y de España, inglés de Estados Unidos y del Reino Unido, y portugués de Brasil y de Portugal. También incluye francés, alemán, italiano, catalán, neerlandés y polaco. El selector ofrece además las voces que el sistema identifica como locales. Pulsa **Esc** para detener la lectura y volver al manuscrito.
+**Ollama** ahora reúne respuestas fragmentadas, solicita respuestas directas a modelos compatibles y distingue el agotamiento del límite de generación de otros errores. Detecta los modelos de nuevo tras cambiar el servidor y usa un modelo de chat instalado en el equipo.
 
-### Recupera tus mapas mentales
+Antes de actualizar, guarda una copia de tus novelas y cierra Tramíndigo. Elige Windows x64, macOS arm64 o x64, o Linux x86-64 con Flatpak. Windows sin firma comercial y macOS sin notarización de Apple.
 
-En **Novela → Mapa mental**, elige **Mapa… → Enviar a la papelera**. Desde **Papelera → Recuperar** puedes restaurar el mapa general, los adicionales y los compartidos con sus tarjetas, conexiones y dibujos. Si retiras el último mapa de la novela, puedes escribir en un lienzo nuevo y conservarlo al recuperar el anterior.
+En Linux, con Flathub configurado, ejecuta desde la carpeta de descarga:
 
-Los mapas de saga se comparten entre sus libros. Revisa el aviso antes de eliminarlos definitivamente o vaciar la papelera.
+    flatpak install --user --bundle ./Tramindigo-5.1.0-Linux-x86_64.flatpak
+    flatpak run com.tramindigo.Tramindigo
 
-### Escribe sin perder de vista la línea
-
-Con **Vista → Numerar hojas del manuscrito**, el editor mantiene el cursor visible cuando un párrafo continúa en la hoja siguiente. Si bajas a mano y sigues escribiendo, la vista respeta tu posición mientras la línea siga visible. En modo máquina de escribir la línea activa permanece centrada.
-
-### Elige tus accesos
-
-Abre **Vista → Personalizar accesos** o pulsa **Personalizar accesos** en la barra izquierda. Elige la barra lateral o una pestaña de la cinta. Busca una herramienta, marca o desmarca su casilla, ajusta el orden con las flechas y pulsa **Guardar**.
-
-- Puedes elegir accesos diferentes en **Escritura**, **Planificación**, **Revisión** y **Aspecto**. Si la cinta está oculta, actívala en **Vista → Mostrar cinta de opciones**.
-- Prueba a dejar **Mapa mental** en la barra izquierda y **Compilar libro impreso** en Escritura. Los accesos que dependen del manuscrito aparecen al volver a él.
-- **Restablecer esta barra** recupera la selección inicial de la barra elegida. Las preferencias se guardan en el equipo. Las herramientas siguen disponibles en los menús.
-
-El [manual ilustrado](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.0.2/Manual-Tramindigo-5.0.2.pdf) explica los accesos en las páginas 17 y 18 y la lectura en voz alta en la 34, la papelera en la 44 y la escritura en hojas en la 49 y la 50.
-
-**Para actualizar desde la 5.0.1**, usa el aviso de actualización o entra en **Ayuda → Buscar actualizaciones → Comprobar ahora**. Pulsa **Abrir descargas en GitHub** y elige el paquete de tu equipo.
-
-## Instalación
-
-Haz una copia de tus proyectos antes de actualizar. Cierra Tramíndigo y elige el archivo de tu sistema en Assets. Windows sin firma comercial y macOS sin notarización de Apple.
-
-**Linux x86-64** · [Configura Flatpak y Flathub](https://flatpak.org/setup/). En la carpeta de descarga ejecuta
-
-```sh
-flatpak install --user --bundle ./Tramindigo-5.0.2-Linux-x86_64.flatpak
-flatpak run com.tramindigo.Tramindigo
-```
-
-Si ya tienes el Flatpak instalado, añade `--reinstall` a la primera orden. Si vienes del DEB, guarda tus novelas como archivos .tramindigo en Documentos y ábrelas desde el Flatpak. Las bibliotecas son independientes.
+Si ya está instalado, añade --reinstall a la primera orden.

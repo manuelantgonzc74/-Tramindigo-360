@@ -576,7 +576,7 @@ document.onclick = async (e) => {
   if(a==='lex41')return vocabulary43()
   if(a==='health41'){
    const size=v=>new Blob([JSON.stringify(v)]).size/1048576
-   const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...(x.realms43||[]).flatMap(r=>r.maps.map(m=>m.src)),...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
+   const data=docData(),total=size(data),snap=size(data.books.map(x=>[x.pool41,x.snap4])),images=size(data.books.map(x=>[...(x.realms43||[]).flatMap(r=>r.maps.map(m=>m.src)),...x.lists[2].map(y=>y.portrait510),...x.lists[4].map(y=>y.photos),...[x.map37,...(x.maps41||[])].flatMap(m=>m?.nodes.map(n=>n.photo)||[])]))
    modal('Diagnóstico del proyecto','<p>'+data.books.length+' novela(s) · '+b.lists[0].length+' capítulos en la novela activa</p><p>Datos en memoria, sin audios: '+total.toFixed(2)+' MiB<br>Historial de versiones: '+snap.toFixed(2)+' MiB<br>Imágenes de notas y mapas: '+images.toFixed(2)+' MiB</p><p>Índice aproximado: '+Math.max(0,total-images).toFixed(2)+' de 96 MiB. Proyecto con audios: límite de 256 MiB. Las cifras pueden variar al codificar el archivo.</p><p>'+((total-images)>72||total>190?'Precaución: exporta una copia y revisa el historial. ':'')+(dirty?'Hay cambios pendientes de guardar.':'Sin cambios pendientes.')+'</p><p>Para gestionar las instantáneas usa Novela → Versiones y tareas.</p>')
    return
   }
@@ -808,19 +808,22 @@ document.onclick = async (e) => {
   if (a === "add" || a.startsWith("edit")) {
     let v = l[i] || entry(""),
       key = page < 2 ? "note" : "body";
-    return modal(
+    let commitPortrait
+    modal(
       page < 2 ? "Capítulo y notas" : names[page],
-      field(v.title) +
-        area(v[key]) + (page<2?planner().chapterFields(v):'') + (page===2?profile(v):"")+
+      (page===2?pair('Nombre del personaje',field(v.title).replace('placeholder="Título"','placeholder="Nombre"'))+tools510+pair('Descripción general',area(v[key])):field(v.title)+area(v[key])) + (page<2?planner().chapterFields(v):'') + (page===2?profile(v):"")+
         (l[i] && (page >= 2 || l.length > 1)
           ? btn("Trash2", "Eliminar", "del" + i, "Eliminar")
           : ""),
       () => {
         v.title = val();
         v[key] = body();if(page<2)planner().readFields(v);if(page===2)v.traits=characterFields.map((_,k)=>pick("trait"+k))
+        commitPortrait?.()
         if (!l[i]) l.push(v);
       },
     );
+    if(page===2)commitPortrait=bindCharacter(d.querySelector('form'),v,l)
+    return
   }
   if (a.startsWith("del")) {
     if(page<2&&l.length<2)return
@@ -2169,7 +2172,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.0.2.txt?raw'
+import terms from './Licencia-Tramindigo-5.1.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2195,9 +2198,13 @@ const picker=(id,label,items,index=0)=>pair(label,'<select id="'+id+'">'+items.m
 const command=(key,title)=>'<button type="button" data-a="v3'+key+'">'+esc(title)+'</button>'
 const pick=id=>d.querySelector('#'+id).value.trim()
 const author='Manuel Antonio González Cabrera'
-const characterFields=['Edad y contexto','Objetivo','Conflicto','Evolución','Voz y rasgos']
+import {tools510,bindCharacter,portraitOK} from './character510'
+// Se conservan los cinco índices originales para los proyectos de ediciones anteriores.
+const characterFields=['Edad y contexto','Objetivo','Conflicto','Evolución','Voz y rasgos','Pasado','Descripción física','Motivación y temores','Relaciones importantes']
 function profile(v){
- return '<details class="profile"><summary>Ficha de personaje</summary>'+characterFields.map((n,i)=>textField('trait'+i,n,v.traits?.[i])).join('')+'</details>'
+ const long=i=>'<label class="trait510">'+characterFields[i]+'<textarea id="trait'+i+'">'+esc(v.traits?.[i]||'')+'</textarea></label>'
+ return long(5)+long(6)+'<details class="profile"><summary>Ficha de personaje · objetivos, conflicto y evolución</summary>'+
+  characterFields.slice(0,5).map((n,i)=>textField('trait'+i,n,v.traits?.[i])).join('')+long(7)+long(8)+'</details>'
 }
 function detailsFor(x){
  return [x.body,...characterFields.map((name,i)=>x.traits?.[i]?name+' · '+x.traits[i]:'')].filter(Boolean).join('\n')
@@ -2380,7 +2387,7 @@ function validExtras(n){
  const objects=(xs,check)=>xs==null||Array.isArray(xs)&&xs.every(x=>x&&typeof x==='object'&&check(x))
  const str=x=>typeof x==='string'
  return (n.plot==null||str(n.plot))&&objects(n.lists[0],c=>objects(c.drafts,r=>str(r.name)&&str(r.html)&&str(r.at))&&objects(c.scenes,s=>[s.strand,s.pov,s.turn].every(t=>t==null||str(t))&&str(s.title)&&str(s.body)&&str(s.date)&&[0,1,2].includes(s.stage)))&&
- objects(n.relations,r=>str(r.a)&&str(r.z)&&str(r.label))&&objects(n.lists[2],x=>x.traits==null||Array.isArray(x.traits)&&x.traits.every(str))
+ objects(n.relations,r=>str(r.a)&&str(r.z)&&str(r.label))&&objects(n.lists[2],x=>(x.portrait510==null||portraitOK(x.portrait510))&&(x.traits==null||Array.isArray(x.traits)&&x.traits.every(str)))
 }
 
 function threads(){

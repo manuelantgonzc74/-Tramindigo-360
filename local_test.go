@@ -3,9 +3,11 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 )
@@ -44,5 +46,57 @@ func TestLocal(t *testing.T) {
 		}
 		cancel()
 		srv.Close()
+	}
+}
+
+// Los bloques de razonamiento, las interrupciones y los errores no deben llegar al manuscrito.
+func TestOllamaBlocks(t *testing.T) {
+	for _, c := range []struct {
+		raw, want string
+		retry     bool
+	}{
+		{`{"message":{"thinking":"privado"},"done":false}
+ {"message":{"content":"La "},"done":false}
+ {"message":{"content":"isla"},"done":true}`, "La isla", false},
+		{`{"response":"Luz","done":true}`, "Luz", false},
+		{`{"done":true,"done_reason":"length"}`, "", true},
+		{`{"done":false,"message":{"content":"corte"}}`, "", false},
+		{`{"error":"interno"}`, "", false},
+	} {
+		got, again := readOllama(strings.NewReader(c.raw))
+		if got.Text != c.want || again != c.retry || (got.Error == "") != (c.want != "") {
+			t.Fatal(got, again)
+		}
+	}
+}
+
+// Reproduce un modelo que termina la primera consulta sin contenido visible.
+func TestOllamaRetry510(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:11434")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Think   any
+			Options map[string]int
+		}
+		if json.NewDecoder(r.Body).Decode(&body) != nil || body.Think != false {
+			http.Error(w, "config", 400)
+			return
+		}
+		switch body.Options["num_predict"] {
+		case 2048:
+			fmt.Fprint(w, `{"message":{"thinking":"privado"},"done":true,"done_reason":"length"}`)
+		case 4096:
+			fmt.Fprint(w, `{"message":{"content":"Propuesta"},"done":true}`)
+		}
+	})}
+	go srv.Serve(ln)
+	defer srv.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	if got := localRequest(ctx, query{"ollama", "local", "hola"}, false); got.Text != "Propuesta" {
+		t.Fatal(got)
 	}
 }

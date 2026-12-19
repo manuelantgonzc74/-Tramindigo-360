@@ -1,0 +1,14 @@
+/* Estilos limitados a la ficha para que el editor y los demás diálogos conserven su tamaño. */
+dialog:has(.cast510){width:min(710px,93vw)}
+.cast510>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cast510 select{flex:1;min-width:125px}
+.cast510 button,.cast510 select{background:var(--bg);color:inherit;border:1px solid currentColor;border-radius:9px;padding:7px 11px;white-space:normal}
+.cast510 button:hover{outline:2px solid currentColor}
+.cast510 .names510:not(:empty){margin:12px 0}
+.cast510>div:last-child{padding:12px;background:var(--bg);border-radius:10px;margin-top:12px}
+.cast510 img{width:96px;height:110px;object-fit:contain;border-radius:8px}
+.cast510 [hidden]{display:none}
+.cast510 label{min-width:0;flex:1 1 235px}
+.cast510 input{max-width:100%;display:block;margin:6px 0}
+dialog:has(.cast510) textarea{height:94px;min-height:72px;resize:vertical}
+dialog:has(.cast510) .trait510{display:grid;gap:6px}
