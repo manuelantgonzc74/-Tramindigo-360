@@ -1,0 +1,12 @@
+/* El panel comparte los colores activos y permite envolver las acciones en ventanas estrechas. */
+dialog:has(#w52){width:min(760px,95vw);max-width:95vw;max-height:90vh;overflow:auto}
+dialog:has(#w52) form{display:block}
+#w52,#w52pane,#w52 label{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#w52 nav,.bars52{display:flex;flex-wrap:wrap;gap:6px;position:static}
+#w52 button{width:auto;white-space:normal}
+#w52 textarea,#c5text52{min-height:118px;resize:vertical}
+#w52 pre,#w52out{white-space:pre-wrap;overflow-wrap:anywhere}
+#w52 del{background:#ea627744}#w52 ins{background:#39bf9e55}
+#w52 summary{cursor:pointer;font-weight:bold;padding:9px}
+.bars52 span{display:grid;flex:1;gap:6px}
+.bars52 meter{width:100%;min-width:44px}

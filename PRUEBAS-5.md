@@ -1,4 +1,4 @@
-# Tramíndigo 5.1.0 · Guía de comprobación
+# Tramíndigo 5.2.0 · Guía de comprobación
 
 Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación comparte el perfil local de la serie 4. La verificación del guardado y la recuperación local complementan las copias externas.
 
@@ -20,7 +20,7 @@ Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación c
 
 ## Para quienes compilan
 
-En el código fuente etiquetado v5.1.0, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
+En el código fuente etiquetado v5.2.0, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
 
 ```sh
 npm ci

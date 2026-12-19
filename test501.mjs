@@ -17,7 +17,7 @@ try{
  let db={id:0,welcome:false,tips:false,books:[{index:0,title:'Mareas',goal:80000,lists:[[chapter],[],[],[],[]]}]}
  let rev=0,auto=null,readFailure=false,saveFailure=false,reads=0,starts=0,polls=0,opens=0
  const ready=tag=>({state:'ready',tag})
- let reply=ready('v5.1.1')
+ let reply=ready('v5.2.1')
  await p.clock.install()
  await p.exposeFunction('plumaAPI',(_,action,payload)=>{
   if(['stableStart501','stablePoll501','openReleases471','updatePrefs501','saveUpdatePrefs501'].includes(action))
@@ -79,7 +79,7 @@ try{
  await p.waitForSelector('#notice501')
  assert.equal(starts,1)
  assert.ok(await p.locator('#text').evaluate(el=>el===document.activeElement))
- assert.match(await p.innerText('#notice501'),/5\.1\.1/)
+ assert.match(await p.innerText('#notice501'),/5\.2\.1/)
  assert.equal(opens,0)
  await p.click('#later501')
  await p.waitForSelector('#notice501',{state:'hidden'})
@@ -117,7 +117,7 @@ try{
  // Con las consultas de fondo desactivadas, comprobar a petición sigue
  // funcionando sin descargar ni instalar nada.
  await manual({state:'error'},/No se pudo consultar/)
- await manual(ready('v5.1.0'),/Tienes la última versión estable/)
+ await manual(ready('v5.2.0'),/Tienes la última versión estable/)
  await manual(ready('v6.0.0'),/Disponible.*6\.0\.0/)
  await manual(ready('v8.0.1-beta'),/No se pudo consultar/)
  await p.click('#openReleases471')
@@ -136,7 +136,7 @@ try{
  await p.waitForTimeout(350)
  assert.equal(await p.locator('dialog[open],#notice501:visible').count(),0)
  await open()
- await manual(ready('v5.1.1'),/Disponible.*5\.1\.1/)
+ await manual(ready('v5.2.1'),/Disponible.*5\.2\.1/)
  for(const width of [390,768,1280]){
   await p.setViewportSize({width,height:740})
   await p.waitForTimeout(180)
@@ -154,7 +154,7 @@ try{
  await p.clock.fastForward(19000)
  await p.waitForSelector('#stable4:enabled')
  assert.match(await p.innerText('#release4'),/No se pudo consultar/)
- await manual(ready('v5.1.0'),/Tienes la última versión estable/)
+ await manual(ready('v5.2.0'),/Tienes la última versión estable/)
  // Si guardar la preferencia falla, la interfaz refleja el valor anterior.
  saveFailure=true
  await p.click('#auto501')

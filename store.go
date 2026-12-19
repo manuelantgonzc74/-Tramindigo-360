@@ -93,6 +93,14 @@ func versions() ([]Version, error) {
 	return out, nil
 }
 func call(action string, payload json.RawMessage) (any, error) {
+	// La constancia identifica solo el texto recibido. No autentica al autor.
+	if action == "hash52" {
+		var in struct{ Text string }
+		if json.Unmarshal(payload, &in) != nil || len(in.Text) == 0 || len(in.Text) > 16<<20 {
+			return nil, errors.New("texto no válido")
+		}
+		return fmt.Sprintf("%x", sha256.Sum256([]byte(in.Text))), nil
+	}
 	if action == "readerEngine502" {
 		return readerEngine502, nil
 	}

@@ -18,6 +18,7 @@ function go5(i,type=0){
 }
 function desk5(){return workspace5({b,modal,d,esc,schedule,render,go:go5,page})}
 import {openLiterary5} from './literary5'
+import {taller52} from './taller52'
 import {openContinuity5} from './continuity5'
 import {validContinuity5} from './continuityModel5.mjs'
 import {research5,validResearch5} from './research5'
@@ -564,7 +565,8 @@ document.onclick = async (e) => {
   if(a==='research5')return research5({b,d,modal,esc,schedule,render,go:i=>go5(i)})
   if(a==='editorial5')return editorial5({d,modal})
   if(a==='recovery5')return recovery5({b,request,modal,d,esc,schedule,clean,render,canSave:()=>!busy&&!dirty&&!conflict&&!fileBusy})
-  if(a==='story5'||a==='matrix5')return openContinuity5({b,db,schedule,esc,modal,go:i=>go5(i),tab:a==='story5'?'story':'matrix'})
+  if(a==='taller52')return taller52({b,c:chap(),d,modal,esc,schedule,render,clean,snapshot,chapterText,daily,count,plain,request,diffWordsWithSpace})
+  if(a==='story5'||a==='matrix5')return openContinuity5({b,db,clean,snapshot,render,schedule,esc,modal,go:i=>go5(i),tab:a==='story5'?'story':'matrix'})
   if(a==='calendar5'||a==='magic5')return worldTools5(b,modal,d,schedule,a,db)
   if(a==='literary5')return openLiterary5({b,db,esc,modal,clean,schedule,go:i=>go5(i)})
   if(a==="tabs5")return desk5().browse()
@@ -1431,6 +1433,7 @@ function menuGroups(page){
       ["aloud502","Leer en voz alta","Volume2"],
       ["research5","Biblioteca de investigación","BookOpen"],
       ["literary5","Revisión literaria","SpellCheck"],
+      ["taller52","Estudio de escritura","BookOpen"],
       ["lab46","Taller de autor","BookOpen"],
       ["desk45","Mesa de trabajo","BookOpen"],
       ["language44","Idioma y diccionario","Book"],
@@ -2172,7 +2175,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.1.0.txt?raw'
+import terms from './Licencia-Tramindigo-5.2.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={

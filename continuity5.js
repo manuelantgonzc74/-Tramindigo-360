@@ -2,6 +2,7 @@
 // Registro narrativo por capítulo y matriz de escenas. No se analiza ni
 // modifica el texto de la novela al consultar o corregir una incidencia.
 import './continuity5.css'
+import {block52,publish52} from './escena52'
 import {numberAt} from './numbering'
 import {group5,labels5,validContinuity5,validRecord5,norm5,volumes5,ledger5,grid5,move5} from './continuityModel5.mjs'
 
@@ -18,7 +19,7 @@ const tag=(e)=>{
 }
 const toneStyle=t=>'style="--strand5:'+paints[t]+'"'
 
-export function openContinuity5({b,db,schedule,esc,modal,go,tab}){
+export function openContinuity5({b,db,schedule,esc,modal,go,tab,clean,snapshot,render}){
  const volumes=()=>volumes5(db,b)
  if(!volumes().every(validContinuity5)){
   modal('Continuidad','<p>Hay datos narrativos incompletos en este proyecto. Revisa una copia antes de continuar.</p>')
@@ -208,17 +209,25 @@ export function openContinuity5({b,db,schedule,esc,modal,go,tab}){
   start()
   const s=card?.scene||{title:'',pov:'',body:'',turn:'',date:'',stage:0,strand:line.name}
   const entry=(id,label,v,max,extra='')=>input(id,label,v,Math.max(max,(v||'').length),extra)
-  function keep(){
+  function keep(action){
    if(!value('title'))return note('Escribe un título para la escena.')
    const dest=+value('target'),strand=value('strand')
+   const text=q('text52').value.trim()
+   if(action==='bind'&&!block52(chapters,text,clean))return note('Copia uno o más párrafos completos y únicos, con un salto entre ellos.')
+   if(action==='publish'&&!confirm('¿Actualizar el texto vinculado o añadirlo al final del capítulo elegido? Se guardará un borrador de cada capítulo afectado.'))return
    if(card){
     if(!move5(b,card,dest,strand))return note('La tarjeta ya no existe. Vuelve a la matriz.')
    }else (chapters[dest].scenes??=[]).push(s)
    Object.assign(s,{title:value('title'),strand,pov:value('pov'),turn:value('turn'),stage:+value('stage'),body:q('body').value})
+   s.text52=text
+   if(action==='bind')s.link52=text
+   if(action==='detach')delete s.link52
+   const result=action==='publish'?publish52({s,chapters,dest:chapters[dest],clean,snapshot}):''
+   if(result.startsWith('Manuscrito actualizado'))render()
    schedule();col=Math.floor(dest/columnCount)
    tagQuery=''
    linePage=Math.floor(grid5(b).lines.findIndex(l=>norm5(l.name)===norm5(strand))/rowCount)
-   matrix();note('Escena guardada en '+byChapter(b,dest)+'.')
+   matrix();note(result||'Escena guardada en '+byChapter(b,dest)+'.')
   }
   paint('<h3>'+(card?'Editar escena':'Nueva escena')+'</h3><div class="co5grid">'+
    entry('title','Título',s.title,200)+select('target','Capítulo',chapters.map((_,n)=>byChapter(b,n)),i)+
@@ -226,7 +235,12 @@ export function openContinuity5({b,db,schedule,esc,modal,go,tab}){
    select('stage','Estado',stages,s.stage)+entry('turn','Consecuencia',s.turn,320)+'</div>'+
    options('strands',grid5(b).lines.map(l=>l.name))+options('cast',b.lists[2].map(x=>x.title))+
    area('body','Sinopsis de la escena',s.body)+
-   '<div class="co5bar">'+button('Guardar escena',keep,'primary','data-confirm5')+button('Cancelar',matrix)+
+   '<details><summary>Documento de escena · '+(s.link52?'vinculado':'independiente')+'</summary>'+
+   area('text52','Texto · un salto por párrafo',typeof s.text52==='string'?s.text52:'',100000)+
+   '<p>Guardar escena conserva el borrador independiente. Para vincular texto existente copia párrafos completos y únicos. Publicar también traslada el texto al capítulo elegido. Arrastrar solo mueve la tarjeta.</p><div class="co5bar">'+
+   button('Vincular texto existente',()=>keep('bind'))+button('Publicar en manuscrito',()=>keep('publish'))+
+   (s.link52?button('Desvincular sin borrar texto',()=>keep('detach')):'')+'</div></details>'+
+   '<div class="co5bar">'+button('Guardar escena',()=>keep(),'primary','data-confirm5')+button('Cancelar',matrix)+
    (card?button('Eliminar escena',()=>{
     if(!confirm('¿Eliminar esta tarjeta del tablero de escenas y de la matriz? El texto del manuscrito no cambia.'))return
     const j=chapters[i].scenes.indexOf(s)
