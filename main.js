@@ -417,7 +417,7 @@ ${
     : `<div class="scroll"><div class="collection"><section><h1>${names[page]}</h1>${btn("Plus", "Añadir", "add", "Añadir")}</section>${page === 1 ? '<button data-a="plot">✎ &nbsp; Sinopsis y planificación</button><p>' + esc(b.plot) + "</p>" : ""}${list()
         .map(
           (v, i) =>
-            `<div class="card"><section><button data-a="edit${i}">${page === 1 ? numberAt(v,i) + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? (v.synopsis??v.note) : v.body)}</p>${page===4?'<div class="pictures" data-gallery="'+i+'"></div>':''}</div>`,
+            `<div class="card"><section><button data-a="edit${i}">${page===2&&portraitOK(v.portrait510)?'<img class="castThumb510" alt="" src="'+v.portrait510+'">':''}${page === 1 ? numberAt(v,i) + ". " : ""}${esc(v.title)}</button>${i ? btn("ArrowUp", "Subir", "up" + i) : ""}${i < list().length - 1 ? btn("ArrowDown", "Bajar", "down" + i) : ""}${page === 1 ? btn("PenLine", "Escribir", "chap" + i) : ""}</section><p>${esc(page === 1 ? (v.synopsis??v.note) : v.body)}</p>${page===4?'<div class="pictures" data-gallery="'+i+'"></div>':''}</div>`,
         )
         .join("")}</div></div>`
 }</main>`;

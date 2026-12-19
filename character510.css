@@ -12,3 +12,4 @@ dialog:has(.cast510){width:min(710px,93vw)}
 .cast510 input{max-width:100%;display:block;margin:6px 0}
 dialog:has(.cast510) textarea{height:94px;min-height:72px;resize:vertical}
 dialog:has(.cast510) .trait510{display:grid;gap:6px}
+.collection img.castThumb510{width:46px;height:54px;border-radius:7px;object-fit:cover;margin-right:10px;vertical-align:middle;flex-shrink:0}
