@@ -14,8 +14,8 @@ try{
   if(a==='titleTheme')themes.push(p.dark)
   if(a==='voiceWrite'){audio=p.audio;return 'c'.repeat(32)+'.webm'}
   if(a==='voiceRead')return audio
-  if(a==='updates')task='v4.9.0'
-  if(a==='downloadUpdate'&&p.tag==='v4.9.0')task='paquete.zip'
+  if(a==='updates')task='v5.9.0'
+  if(a==='downloadUpdate'&&p.tag==='v5.9.0')task='paquete.zip'
   if(a==='updateStatus')return task
   return true
  })

@@ -1,6 +1,6 @@
 {
   "name": "tramindigo",
-  "version": "4.7.2",
+  "version": "5.0.0",
   "description": "",
   "scripts": {
     "build": "node build.mjs",
@@ -17,6 +17,7 @@
     "diff": "^8.0.4",
     "dompurify": "^3.5.1",
     "fflate": "^0.8.4",
+    "hyphen": "1.14.1",
     "lucide": "^1.91.0",
     "nspell": "^2.1.5",
     "pdf-lib": "1.17.1",

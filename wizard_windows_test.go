@@ -93,24 +93,34 @@ func TestWindowsEditor46(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, flag := range []string{"", "--modo-compatible"} {
+	for _, flag := range []string{"", "--modo-compatible", "automatico"} {
 		t.Run("inicio"+flag, func(t *testing.T) {
 			cmd := exec.Command(exe)
-			if flag != "" {
+			if flag == "--modo-compatible" {
 				cmd.Args = append(cmd.Args, flag)
 			}
-			cmd.Env = append(os.Environ(), "LOCALAPPDATA="+t.TempDir())
+			base := t.TempDir()
+			if flag == "automatico" {
+				// Simular una interrupción antes de que WebView2 confirme el primer dibujo.
+				dir := filepath.Join(base, "Tramindigo4", "Biblioteca")
+				if e := os.MkdirAll(dir, 0700); e != nil {
+					t.Fatal(e)
+				}
+				graphicsMode5(dir, "")
+			}
+			cmd.Env = append(os.Environ(), "LOCALAPPDATA="+base)
 			if err := cmd.Start(); err != nil {
 				t.Fatal(err)
 			}
 			defer func() { cmd.Process.Kill(); cmd.Wait() }()
 			found := false
 			prop, _ := windows.UTF16PtrFromString("TramindigoPainted46")
+			compatible, _ := windows.UTF16PtrFromString("TramindigoCompatible5")
 			cb := windows.NewCallback(func(hwnd, lp uintptr) uintptr {
 				var pid uint32
 				screenCall("GetWindowThreadProcessId", hwnd, uintptr(unsafe.Pointer(&pid)))
 				if int(pid) == cmd.Process.Pid && screenCall("IsWindowVisible", hwnd) != 0 && screenCall("GetPropW", hwnd, uintptr(unsafe.Pointer(prop))) != 0 {
-					found = true
+					found = (screenCall("GetPropW", hwnd, uintptr(unsafe.Pointer(compatible))) != 0) == (flag != "")
 					return 0
 				}
 				return 1

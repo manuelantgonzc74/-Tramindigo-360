@@ -4,7 +4,22 @@ import {ebook47} from './ebook47'
 import {lab, validLab} from "./lab46"
 import {desk,validDesk} from "./desk45"
 import {languages,setUI,tr,localize} from './ui44'
-import {realms} from "./realms.js"
+import {workspace5,splitControls} from './workspace5'
+function go5(i,type=0){
+ if(!b.lists[type]?.[i])return
+ page=type
+ if(!page)b.index=i
+ render();schedule()
+ if(type)document.querySelector('.collection [data-a="edit'+i+'"]')?.click()
+}
+function desk5(){return workspace5({b,modal,d,esc,schedule,render,go:go5,page})}
+import {openLiterary5} from './literary5'
+import {openContinuity5} from './continuity5'
+import {validContinuity5} from './continuityModel5.mjs'
+import {research5,validResearch5} from './research5'
+import {editorial5} from './editorial5'
+import {recovery5} from './recovery5'
+import {realms,worldTools5} from "./realms.js"
 import {symbols} from "./symbols.js"
 // Punto de entrada del editor. Coordina la novela activa, los menús, el estado de edición y la
 // persistencia.
@@ -402,6 +417,7 @@ ${
   $("nav").children[page].className = "active";
   $('.chapters [data-a="chap'+b.index+'"]').className="current"
   planner().mount(page)
+  desk5().mount()
   bindBinMenu($(".bin38"))
   const shared=universe(db,b)
   Object.defineProperty(b,'author41',{configurable:true,enumerable:false,get:()=>db.author41||''})
@@ -519,6 +535,14 @@ document.onclick = async (e) => {
   let i = Number(a.match(/\d+$/)?.[0]),
     x = chap(),
     l = list();
+  if(a==='research5')return research5({b,d,modal,esc,schedule,render,go:i=>go5(i)})
+  if(a==='editorial5')return editorial5({d,modal})
+  if(a==='recovery5')return recovery5({b,request,modal,d,esc,schedule,clean,render,canSave:()=>!busy&&!dirty&&!conflict&&!fileBusy})
+  if(a==='story5'||a==='matrix5')return openContinuity5({b,db,schedule,esc,modal,go:i=>go5(i),tab:a==='story5'?'story':'matrix'})
+  if(a==='calendar5'||a==='magic5')return worldTools5(b,modal,d,schedule,a,db)
+  if(a==='literary5')return openLiterary5({b,db,esc,modal,clean,schedule,go:i=>go5(i)})
+  if(a==="tabs5")return desk5().browse()
+  if(a==="batch5")return desk5().batch()
   if(a==="lab46")return lab({b,d,modal,esc,editor:page===0?$("#text"):null,range:selected37(),schedule,request,file:file4,files:files4,chapterText,pending:()=>dirty||busy||conflict})
   if(a==="desk45")return desk({b,d,modal,esc,chapterText,count,schedule,open:i=>{page=0;b.index=i;render();schedule()}})
   if(a==='language44')return languageSettings()
@@ -742,6 +766,7 @@ document.onclick = async (e) => {
   }
   if (a.startsWith("chap")) {
     b.index = i;
+    if(b.tabs5)b.lists[0][i].open5=true
     page = 0;
   }
   if (a === "goal") return goalDialog(false);
@@ -1274,6 +1299,8 @@ function menuBar() {
       ["file4-open","Abrir .tramindigo","BookOpen"],
       ["file4-save","Guardar","Archive"],
       ["file4-as","Guardar como…","Download"],
+      ["editorial5","Verificar EPUB y calcular lomo","BookOpen"],
+      ["recovery5","Recuperar versión anterior","Undo2"],
       ["file4-recent","Recientes","Timer"],
       ...(file4?[["file4-home","Volver a la biblioteca","Book"]]:[]),
       ["studio4-projects","Proyectos .tramindigo","Archive"],
@@ -1294,11 +1321,16 @@ function menuBar() {
       ["folder", "Abrir carpeta", "Book"],
     ]) +
     group("Novela", [
+      ["batch5","Organizar capítulos","PanelsTopLeft"],
       ["foot47","Notas al pie","BookOpen"],
       ["goalChapter","Objetivo del capítulo…","Target"],
       ["number401","Cambiar número del capítulo…","Pencil"],
       ["studio4-series","Sagas literarias","BookOpen"],
       ["studio4-world","Universo narrativo","MapPin"],
+      ["story5","Continuidad de la saga","BookOpen"],
+      ["matrix5","Matriz de tramas","PanelsTopLeft"],
+      ["calendar5","Calendario del mundo","Timer"],
+      ["magic5","Sistemas de magia","Sparkles"],
       ["realms","Reinos de fantasía","MapPin"],
       ["studio4-time","Cronología y continuidad","Timer"],
       ["studio4-history","Versiones y tareas","NotebookPen"],
@@ -1318,6 +1350,7 @@ function menuBar() {
     ]) +
     group("Vista", [
       !page&&["sheets471",labelSheets(b.sheets471===true),"BookOpen"],
+      ["tabs5","Pestañas y favoritos","BookOpen"],
       ["guide47","Guía de páginas","BookOpen"],
       ["reset38","Restablecer barras superiores","Undo2"],
       ["ribbon37",db.ribbon?"Ocultar cinta de opciones":"Mostrar cinta de opciones","PanelsTopLeft"],
@@ -1349,6 +1382,8 @@ function menuBar() {
       !page && ["minus", "Reducir texto", "Minus"],
     ]) +
     group("Herramientas", [
+      ["research5","Biblioteca de investigación","BookOpen"],
+      ["literary5","Revisión literaria","SpellCheck"],
       ["lab46","Taller de autor","BookOpen"],
       ["desk45","Mesa de trabajo","BookOpen"],
       ["language44","Idioma y diccionario","Book"],
@@ -2080,7 +2115,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-4.7.2.txt?raw'
+import terms from './Licencia-Tramindigo-5.0.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2443,18 +2478,22 @@ function mentions36(){
 
 function validCollection(data){
  const item=x=>x&&['title','body','note'].every(k=>typeof x[k]==='string')&&
+ (x.stage5==null||typeof x.stage5==='string'&&x.stage5.length<=32)&&
+ [x.open5,x.star5].every(v=>v==null||typeof v==='boolean')&&
  (x.aliases==null||Array.isArray(x.aliases)&&x.aliases.every(v=>typeof v==='string'))&&
  (x.comments==null||Array.isArray(x.comments)&&x.comments.every(v=>typeof v?.quote==='string'&&v.quote&&typeof v.text==='string'&&Number.isInteger(v.offset)))&&
  (x.indents==null||Array.isArray(x.indents)&&x.indents.length===3&&x.indents.every(Number.isFinite))
  return Number.isInteger(data?.id)&&Array.isArray(data.books)&&!!data.books[data.id]&&
  validWorld(data)&&data.books.every(validDesk)&&data.books.every(validLab)&&data.books.every(n=>
+ (n.size5==null||Number.isInteger(n.size5)&&n.size5>=25&&n.size5<=75)&&
+ [n.tabs5,n.axis5].every(v=>v==null||typeof v==='boolean')&&
  (!n.gloss41||Array.isArray(n.gloss41)&&n.gloss41.every(x=>x&&typeof x.term==='string'&&typeof x.def==='string'))&&
  (!n.protected41||Array.isArray(n.protected41)&&n.protected41.every(x=>typeof x==='string'))&&typeof n?.title==='string'&&Number.isFinite(n.goal)&&Number.isInteger(n.index)&&
  Array.isArray(n.lists)&&n.lists.length===5&&n.lists.every(l=>Array.isArray(l)&&l.every(item))&&
  !!n.lists[0][n.index]&&
  n.lists[0].every(c=>c.digital47==null||typeof c.digital47.title==='string'&&typeof c.digital47.text==='string')&&
  (n.foot47==null||typeof n.foot47==='object'&&!Array.isArray(n.foot47)&&Object.entries(n.foot47).every(([id,text])=>/^\d{1,8}$/.test(id)&&typeof text==='string'&&text.length<=280))&&
- (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
+ (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&validContinuity5(n)&&validResearch5(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
 }
 async function replaceLibrary(v){
  if(!validCollection(v))return alert('La copia está incompleta.')
@@ -2497,7 +2536,7 @@ function backupSettings(){
 }
 let installing381=false,updating=false,downloaded='',notice
 const newer=tag=>{
- if(!/^v4\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
+ if(!/^v[1-9]\d{0,4}\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/.test(tag))return false
  const parts=tag.slice(1).split('.').map(Number)
  return (version.split("-")[0].split('.').map((n,i)=>parts[i]-Number(n)).find(n=>n!==0)||0)>0
 }
@@ -2570,7 +2609,7 @@ function checkUpdates(known){
   const button=$('#stable4'),out=$('#release4')
   button.onclick=async()=>{
    button.disabled=true;out.textContent='Consultando…'
-   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Pulsa «Abrir descargas en GitHub».':'Tienes la última versión estable de la serie 4.'}
+   try{const tag=await request('stableInfo');out.textContent=newer(tag)?'Disponible '+tag+'. Pulsa «Abrir descargas en GitHub».':'Tienes la última versión estable.'}
    catch{out.textContent='No se pudo consultar GitHub. Vuelve a intentarlo más tarde.'}
    finally{button.disabled=false}
   }
@@ -2673,9 +2712,10 @@ function bindBinMenu(node,list,record,label,restore){
 }
 function trashDialog(){
  const trash=b.trash||[],bin=b.folderBin||[]
+ const fromFolder=t=>t.group===0&&t.item.folder?' · '+(b.folders?.find(f=>f.id===t.item.folder)?.name||'Carpeta eliminada'):''
  const row=(name,attr,action)=>'<div tabindex="0" class="trash381"><span>'+esc(name)+'</span><button type="button" '+attr+'>'+action+'</button><button type="button" class="more381" aria-label="Opciones">···</button></div>'
  const folders=bin.map((t,i)=>row('Carpeta · '+t.folder.name+' ('+t.records.length+' capítulos)','data-bin="'+i+'"','Recuperar carpeta')).join('')
- const rows=trash.map((t,i)=>row(names[t.group]+' · '+t.item.title,'data-restore="'+i+'"','Recuperar')).join('')
+ const rows=trash.map((t,i)=>row(names[t.group]+' · '+t.item.title+fromFolder(t),'data-restore="'+i+'"','Recuperar')).join('')
  modal('Papelera de la novela','<div class="studio">'+(folders+rows||'No hay elementos eliminados.')+'<button type="button" id="empty381" '+(binCount()?'':'disabled')+'>Vaciar papelera</button></div>')
  $('#empty381').onclick=()=>discardTrash()
  for(const restore of d.querySelectorAll('[data-bin],[data-restore]')){
@@ -2767,7 +2807,7 @@ function openDesk(continuous){
      select.onchange=()=>{indices[k]=+select.value;refresh();draw()}
      draw()
    })
-   refresh();box.showModal()
+   refresh();splitControls(box,b,schedule);box.showModal()
  }
 }
 
@@ -2846,6 +2886,9 @@ function editChapters(){
      c.synopsis=[c.synopsis??c.note,next.synopsis??next.note].filter(Boolean).join('\n')
    c.note=[c.note,next.note].filter(Boolean).join('\n')
    c.scenes=[...(c.scenes||[]),...structuredClone(next.scenes||[])]
+   // Las fichas y hechos siguen al texto unido. Conservamos intacta la copia en la papelera.
+   if(next.continuity5?.length)c.continuity5=[...(c.continuity5||[]),...structuredClone(next.continuity5)]
+   if(next.id4)for(const note of b.lists[4])if(note.research5?.chapter===next.id4)note.research5.chapter=(c.id4??=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'))
    ;(b.trash??=[]).unshift({item:next,group:0,index:i+1})
    list.splice(i+1,1);d.close();render();save()
  }

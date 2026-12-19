@@ -61,7 +61,7 @@ func startupPage46(page, key string) (string, string, error) {
  const api=(name,value={})=>window.plumaAPI(token,name,value);
  function fail(){
   if(!splash?.isConnected)return;
-  splash.querySelector("small").textContent="El inicio está tardando. Si persiste, cierra y usa Tramíndigo 4 (modo compatible) desde Inicio.";
+  splash.querySelector("small").textContent="El inicio está tardando. Si persiste, cierra y vuelve a abrir. También tienes el modo compatible en Inicio.";
  }
  const timer=setTimeout(fail,30000);
  async function start(){
@@ -84,6 +84,7 @@ func startupPage46(page, key string) (string, string, error) {
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
      if(document.querySelector("#text") && !document.querySelector("#repair"))
       api("painted46").catch(()=>{});
+     else if(document.querySelector("#repair"))api("repairPainted5").catch(()=>{});
     }));
   });
   observer.observe(document.body,{childList:true});

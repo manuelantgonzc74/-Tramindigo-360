@@ -31,6 +31,19 @@ func readDoc(name string) ([]byte, error) {
 	}
 	return os.ReadFile(name)
 }
+
+// También protege archivos abiertos mediante rutas equivalentes o enlaces duros.
+func sameFile5(a, b string) bool {
+	if filepath.Clean(a) == filepath.Clean(b) {
+		return true
+	}
+	info, e := os.Stat(a)
+	if e != nil {
+		return false
+	}
+	other, e := os.Stat(b)
+	return e == nil && os.SameFile(info, other)
+}
 func recentFiles(add string) []string {
 	f := filepath.Join(root, "Recientes4.json")
 	data, _ := os.ReadFile(f)
@@ -66,12 +79,13 @@ func writeDoc(target documentState, lib json.RawMessage) (any, error) {
 	} else if err != nil || checksum(prev) != target.hash {
 		return nil, staleDoc
 	}
-	temp, e := writeProject(filepath.Dir(target.path), lib, target.pass)
+	temp, e := stageProject5(filepath.Dir(target.path), lib, target.pass)
 	if e != nil {
 		return nil, e
 	}
 	defer os.Remove(temp)
-	data, e := readDoc(temp)
+	// El temporal ya fue validado por stageProject5 y aún no tiene nombre público.
+	data, e := os.ReadFile(temp)
 	if e != nil {
 		return nil, e
 	}
@@ -81,9 +95,10 @@ func writeDoc(target documentState, lib json.RawMessage) (any, error) {
 			return nil, e
 		}
 		backup := filepath.Join(dir, checksum([]byte(target.path))[:20]+".tramindigo")
-		if backup == target.path {
+		if sameFile5(backup, target.path) {
 			return nil, staleDoc
 		}
+		retainPrevious5(backup)
 		if e = atomic(backup, prev); e != nil {
 			return nil, e
 		}
@@ -96,21 +111,9 @@ func writeDoc(target documentState, lib json.RawMessage) (any, error) {
 		if e = os.Rename(temp, target.path); e != nil {
 			return nil, e
 		}
-	} else {
-		if e = os.Link(temp, target.path); e != nil {
-			f, e := os.OpenFile(target.path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-			if e != nil {
-				return nil, e
-			}
-			_, e = f.Write(data)
-			if e == nil {
-				e = f.Sync()
-			}
-			c := f.Close()
-			if e != nil || c != nil {
-				return nil, projectFailure
-			}
-		}
+		syncDir5(filepath.Dir(target.path))
+	} else if e = publishNew5(temp, target.path, data); e != nil {
+		return nil, e
 	}
 	target.hash = checksum(data)
 	activeDoc = target
@@ -118,6 +121,9 @@ func writeDoc(target documentState, lib json.RawMessage) (any, error) {
 	return map[string]any{"path": target.path, "rev": time.Now().UnixMilli()}, nil
 }
 func documentAction(action string, payload json.RawMessage) (any, error) {
+	if strings.HasPrefix(action, "docRecover") {
+		return recoveryAction5(action, payload)
+	}
 	var p struct {
 		Library    json.RawMessage
 		Pass, Path string

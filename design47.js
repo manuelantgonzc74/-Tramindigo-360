@@ -58,10 +58,11 @@ function trim([w,h,max=828],rigid=false){
  return {w:w*25.4,h:h*25.4,label:'KDP · '+(rigid?'Dura':'Blanda')+' · '+w+' × '+h+' in',min:rigid?75:24,max:rigid?550:max}
 }
 export const trims47=[{label:'A5 · 148 × 210 mm',w:148,h:210},trim(formats[0]),trim(formats[1]),{label:'A4 · 210 × 297 mm',w:210,h:297},...formats.slice(2).map(v=>trim(v)),...hard.map(v=>trim(v,true))]
-export function check47(trim,n,gutter,cover){
+export function check47(trim,n,gutter,cover,bleed=false,paper=null){
  if(!trim.min)return ''
  const min=n<=150?9.6:n<=300?12.7:n<=500?15.9:n<=700?19.1:22.3
- const messages=['KDP · negro sobre blanco, sin sangrado · '+trim.min+'–'+trim.max+' páginas.']
+ const messages=['KDP · '+(bleed?'con sangrado':'sin sangrado')+' · '+trim.min+'–'+trim.max+' páginas en negro sobre blanco.']
+ if(paper)messages.push('Revisa los requisitos de impresión a color.')
  if(n<trim.min||n>trim.max)messages.push('Revisa la cantidad de páginas.')
  if(gutter<min)messages.push('Interior mínimo '+min+' mm.')
  if(cover)messages.push('Para KDP quita la portada del interior y súbela por separado.')

@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* El lienzo usa coordenadas propias. El recorte del contenedor evita que
+   un zoom inferior al 100 % deje una zona desplazable vacía alrededor. */
+#atlas .extent37{overflow:hidden}
+#atlas .plane37{touch-action:none}
+#atlas .plane37[data-mode="pen"],#atlas .plane37[data-mode="box"]{cursor:crosshair}
+#atlas .plane37[data-mode="erase"] .ink5{pointer-events:stroke;cursor:pointer}
+#atlas .plane37[data-mode="erase"] .ink5:hover{stroke:#da3d56;stroke-width:7}
+#atlas .marquee5{position:absolute;pointer-events:none;background:#8251e629;outline:2px dashed #8466cf;z-index:3}
+#atlas .idea37[hidden],#atlas .atMini[hidden]{display:none}
+#atlas .idea37 .showGroup5{position:absolute;z-index:1;left:0;bottom:-30px;font-size:12px;background:#4d3587;color:#fff;box-shadow:0 2px 3px #0003}
+#atlas .extras5{border-top:1px solid var(--edge);padding-top:4px}
+#atlas .extras5 button[aria-pressed=true]{background:#563d95;color:white}
+#atlas .extras5 label{display:flex;align-items:center;gap:6px;padding:3px 6px;font-size:13px;margin:0}
+#atlas .extras5 input[type=search]{width:145px}
+#atlas .atMini{touch-action:none}
+#atlas .idea37 textarea{touch-action:auto}
+@media(max-width:1040px),(max-height:710px){
+  #atlas .atBar{flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;padding-bottom:4px;scrollbar-width:thin}
+  #atlas .atBar>*{flex:none;white-space:nowrap}
+  #atlas output{min-height:2.5em}
+}
+/* Vista de referencia de solo lectura dentro del mapa. */
+#atlas .atlasRef5{width:min(600px,80vw);max-height:80vh;padding:24px;overflow:auto}
+#atlas .atlasRef5 p{white-space:pre-wrap;overflow-wrap:anywhere}
+#atlas .atlasRef5 img{display:block;max-width:100%;max-height:48vh;margin-bottom:16px}

@@ -1,0 +1,29 @@
+/* La tira de documentos ocupa su propia línea y cede el espacio al modo concentración. */
+.tabsBook5,.tabsBook5>div,.line5,.rows5>div,.batchBar5:not([hidden]){display:flex;align-items:center;gap:6px}
+.tabsBook5{flex:none;overflow:auto;max-width:100%;padding:4px 12px;background:var(--bg);border-bottom:1px solid var(--edge)}
+.tabsBook5>div{gap:0;background:var(--paper);border-radius:8px}
+.tabsBook5 button{white-space:nowrap;flex:none;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.tabsBook5 button[aria-pressed=true],.rows5 button[aria-pressed=true]{font-weight:700;color:var(--accent)}
+#app.focus .tabsBook5{display:none}
+.line5{flex-wrap:wrap;justify-content:space-between}
+.rows5{max-height:39vh;overflow:auto;margin:10px 0}
+.rows5>label,.rows5>div{display:flex;gap:10px;align-items:center;padding:7px 5px;overflow-wrap:anywhere;border-bottom:1px solid var(--edge)}
+.rows5 button{text-align:left;overflow-wrap:anywhere}
+.batchBar5{position:sticky;top:0;background:#362860;z-index:1;color:white;border-radius:7px}
+.chapters button.selected5{outline:2px solid #88f1d2;outline-offset:-3px}
+.pair5{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.pair5>*{min-width:0}
+.chapters details details{margin-left:10px;border-left:1px solid #8485ab88;padding-left:4px}
+.top37 input[type=range]{width:min(17vw,150px);accent-color:var(--accent)}
+@media(max-width:760px){.top37{flex-wrap:wrap}.top37 strong{display:none}}
+/* Los formularios generales reservan la fila entera a los campos de texto. */
+dialog :is(.shelf5,.batch5) input[type=checkbox]{display:inline-block;width:17px;height:17px;flex:none;margin:0 5px 0 0;accent-color:var(--accent)}
+dialog .batch5 .rows5 label,dialog .shelf5 .line5 label{display:flex;flex-direction:row;align-items:center;margin:0}
+dialog:has(.batch5,.shelf5){width:min(680px,96vw)}
+dialog .pair5 :is(input,select){width:100%;min-width:0}
+@media(max-width:680px){
+ #app main .bar{flex-wrap:wrap;height:auto;padding-block:3px}
+ #app main .bar details>div{top:68px;max-height:calc(100dvh - 85px)}
+ #app main>header,#app main>footer{overflow-x:auto;flex-shrink:0}
+ #app main>header>button{flex-shrink:0}
+}

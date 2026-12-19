@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Controles agrupados por frecuencia. Las columnas permiten usar márgenes con teclado. */
+#print38 .press5 {padding:10px 8px;border:1px solid #8987ac66;border-radius:10px;margin:8px 0}
+#print38 .press5 summary {cursor:pointer;font-weight:600;font-size:13px}
+#print38 .press5 .grid5 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#print38 .press5 .grid5 label {margin:4px 0}
+#print38 .press5 p {font-size:12px;line-height:1.45;margin:8px 0;overflow-wrap:anywhere}
+#print38 .press5 button {width:100%;justify-content:center}
+#print38 .viewer38 section {flex-wrap:wrap;gap:5px}
+#print38 .viewer38 section button {font-size:13px}
+#print38 .viewer38 small {overflow-wrap:anywhere}
+#print38 #spread38 {position:relative}
+#print38 #spread38 canvas {flex:none}
+#print38 .setup38 {min-width:0}
+#print38 #sheetInfo38 {font-size:12px;line-height:1.4}
+@media(max-width:760px){
+ #print38 .viewer38 {height:auto;min-height:55vh}
+ #print38 #spread38 {min-height:31vh}
+ #print38 .viewer38 section button {padding:5px}
+}

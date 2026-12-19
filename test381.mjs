@@ -16,8 +16,8 @@ await p.exposeFunction('plumaAPI',(_,a,v)=>{
  if(a==='load')return {rev,content:JSON.stringify(db)}
  if(a==='save'){if(fail)return {conflict:true};db=v.library;return {rev:++rev}}
  if(a==='voiceBackend')return 'windows'
- if(a==='updates')task='v4.9.9'
- if(a==='downloadUpdate')task='Tramindigo-4.9.9-Windows.zip'
+ if(a==='updates')task='v5.9.9'
+ if(a==='downloadUpdate')task='Tramindigo-5.9.9-Windows.zip'
  if(a==='updateStatus')return task
  if(a==='installVerified')launched++
  return true

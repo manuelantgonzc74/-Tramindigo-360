@@ -52,7 +52,17 @@ func atomic(path string, data []byte) error {
 	if c != nil {
 		return c
 	}
-	return os.Rename(f.Name(), path)
+	// Evitar publicar como definitivo un temporal ilegible o incompleto.
+	if strings.HasSuffix(path, ".json") || docPath(path) {
+		if e = verifyFile5(f.Name(), data); e != nil {
+			return e
+		}
+	}
+	if e = os.Rename(f.Name(), path); e != nil {
+		return e
+	}
+	syncDir5(filepath.Dir(path))
+	return nil
 }
 
 type Version struct {
@@ -68,7 +78,7 @@ func versions() ([]Version, error) {
 	out := []Version{}
 	for _, f := range files {
 		n, e := strconv.ParseInt(f.Name()[:len(f.Name())-len(filepath.Ext(f.Name()))], 10, 64)
-		if e == nil && f.Name() == fmt.Sprint(n, ".json") {
+		if e == nil && f.Type().IsRegular() && f.Name() == fmt.Sprint(n, ".json") {
 			out = append(out, Version{n, time.UnixMilli(n).UTC().Format("2006-01-02 15:04:05")})
 		}
 	}
@@ -141,8 +151,12 @@ func call(action string, payload json.RawMessage) (any, error) {
 	case "history":
 		return versions()
 	case "version":
-		v, e := os.ReadFile(filepath.Join(history, fmt.Sprint(p.Rev, ".json")))
-		return json.RawMessage(v), e
+		// El transporte no puede enviar JSON truncado. Devolver un error recuperable.
+		v, e := readHistory5(p.Rev)
+		if e != nil {
+			return nil, e
+		}
+		return json.RawMessage(v), nil
 	case "save":
 		if !validLibrary(p.Library) {
 			return nil, errors.New("Datos incompletos")
@@ -206,6 +220,8 @@ func call(action string, payload json.RawMessage) (any, error) {
 // repairLibrary descarta copias ilegibles y conserva los bytes del original
 // dañado antes de sustituirlo por una versión válida del historial.
 func repairLibrary() error {
+	diskMu.Lock()
+	defer diskMu.Unlock()
 	path := filepath.Join(root, "Biblioteca.json")
 	old, e := os.ReadFile(path)
 	if e != nil && !os.IsNotExist(e) {
@@ -219,8 +235,8 @@ func repairLibrary() error {
 		return e
 	}
 	for _, v := range list {
-		backup, e := os.ReadFile(filepath.Join(root, "Historial", fmt.Sprint(v.Rev, ".json")))
-		if e != nil || !validLibrary(backup) {
+		backup, e := readHistory5(v.Rev)
+		if e != nil {
 			continue
 		}
 		if len(old) > 0 {
@@ -299,4 +315,18 @@ func migrationBackup() error {
 		return nil
 	}
 	return atomic(path, raw)
+}
+
+// Rechazar directorios, enlaces y versiones truncadas tanto al revisar como al reparar.
+func readHistory5(rev int64) ([]byte, error) {
+	path := filepath.Join(root, "Historial", fmt.Sprint(rev, ".json"))
+	st, e := os.Lstat(path)
+	if e != nil || !st.Mode().IsRegular() {
+		return nil, projectFailure
+	}
+	raw, e := os.ReadFile(path)
+	if e != nil || !validLibrary(raw) {
+		return nil, errors.New("La versión del historial está dañada")
+	}
+	return raw, nil
 }

@@ -40,6 +40,7 @@ type projectPayload struct {
 }
 
 func checksum(v []byte) string { h := sha256.Sum256(v); return hex.EncodeToString(h[:]) }
+
 // projectCipher deriva una clave de 32 bytes con PBKDF2 y configura AES-GCM.
 // El lector y el escritor comparten estos parámetros. Cambiarlos sin versionar
 // el formato impediría abrir los archivos cifrados existentes.
@@ -182,6 +183,7 @@ func voiceOK(key string, b []byte) bool {
 	}
 	return bytes.HasPrefix(b, []byte{26, 69, 223, 163})
 }
+
 // unpack4 valida el contenedor y sus referencias. Con restore=false comprueba
 // el proyecto sin crear grabaciones. Al restaurar, cada audio recibe una clave
 // local nueva y se actualiza su referencia en la biblioteca devuelta.
@@ -307,9 +309,10 @@ func backupFolder() string {
 	}
 	return filepath.Join(root, "Copias4")
 }
-// writeProject relee el temporal y lo pasa por el mismo lector que abrirá
+
+// stageProject5 relee el temporal y lo pasa por el mismo lector que abrirá
 // la novela. El nombre definitivo se asigna después de ambas comprobaciones.
-func writeProject(dir string, data json.RawMessage, pass string) (string, error) {
+func stageProject5(dir string, data json.RawMessage, pass string) (string, error) {
 	raw, e := pack4(data, pass)
 	if e != nil {
 		return "", e
@@ -322,7 +325,12 @@ func writeProject(dir string, data json.RawMessage, pass string) (string, error)
 		return "", e
 	}
 	name := tmp.Name()
-	defer os.Remove(name)
+	handoff := false
+	defer func() {
+		if !handoff {
+			os.Remove(name)
+		}
+	}()
 	if _, e = tmp.Write(raw); e != nil {
 		tmp.Close()
 		return "", e
@@ -341,8 +349,23 @@ func writeProject(dir string, data json.RawMessage, pass string) (string, error)
 	if _, e = unpack4(check, pass, false); e != nil {
 		return "", e
 	}
+	handoff = true
+	return name, nil
+}
+
+// El nombre definitivo solo aparece cuando el paquete ha superado la relectura.
+func writeProject(dir string, data json.RawMessage, pass string) (string, error) {
+	name, e := stageProject5(dir, data, pass)
+	if e != nil {
+		return "", e
+	}
+	defer os.Remove(name)
 	final := filepath.Join(dir, "Tramindigo-"+time.Now().Format("20060102-150405.000")+"-"+filepath.Base(name)[6:len(filepath.Base(name))-5]+".tramindigo")
-	if e = os.Rename(name, final); e != nil {
+	raw, e := os.ReadFile(name)
+	if e != nil {
+		return "", e
+	}
+	if e = publishNew5(name, final, raw); e != nil {
 		return "", e
 	}
 	return final, nil

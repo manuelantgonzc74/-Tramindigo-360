@@ -21,7 +21,7 @@ export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,
  function annotate(c){
   const options=(arr,val)=>arr.map((s,i)=>'<option value="'+i+'" '+(val===i?'selected':'')+'>'+s+'</option>').join('')
   modal('Estado y etiqueta','<div class="studio"><b>'+esc(c.title)+'</b><label>Estado<select id="stage38">'+options(states,c.stage38)+'</select></label><label>Etiqueta de color<select id="color38">'+options(colors,c.color38)+'</select></label></div>',()=>{
-   c.stage38=Number(document.querySelector('#stage38').value)
+   delete c.stage5; c.stage38=Number(document.querySelector('#stage38').value)
    c.color38=Number(document.querySelector('#color38').value)
   })
  }
@@ -44,7 +44,16 @@ export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,
   const from=groups.indexOf(f)
   if(from===to||!groups[to])return
   groups.splice(from,1);groups.splice(to,0,f)
-  const byGroup=new Map(groups.map(g=>[g.id,[]]))
+  // Orden de lectura de las ramas. Las carpetas cerradas también cuentan.
+  const orderedFolders=[],visited=new Set()
+  const visit=(g,depth=0)=>{
+   if(visited.has(g))return
+   visited.add(g);orderedFolders.push(g)
+   if(depth<9)for(const child of groups)if(child.parent5===g.id)visit(child,depth+1)
+  }
+  for(const g of groups)if(!groups.some(parent=>parent.id===g.parent5))visit(g)
+  for(const g of groups)visit(g)
+  const byGroup=new Map(orderedFolders.map(g=>[g.id,[]]))
   const free=[]
   for(const c of items)(byGroup.get(c.folder)||free).push(c)
   const ordered=Array.from(byGroup.values()).flat().concat(free)
@@ -71,12 +80,14 @@ export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,
  }
  function actions(c,f){
   if(!c){
-   const i=groups.indexOf(f)
+   const peers=groups.filter(g=>g.parent5===f.parent5)
+   const i=peers.indexOf(f)
    return [
     ['Editar carpeta',()=>folder(f)],
+    ['Nueva subcarpeta',()=>folder(null,f)],
     ['Añadir capítulo',()=>newChapter(f)],
-    ['Subir carpeta',()=>moveGroup(f,i-1),i===0],
-    ['Bajar carpeta',()=>moveGroup(f,i+1),i===groups.length-1],
+    ['Subir carpeta',()=>moveGroup(f,groups.indexOf(peers[i-1])),i===0],
+    ['Bajar carpeta',()=>moveGroup(f,groups.indexOf(peers[i+1])),i===peers.length-1],
     [f.folded?'Desplegar':'Plegar',()=>{f.folded=!f.folded;finish()}],
     ['Quitar carpeta y conservar capítulos',()=>removeGroup(f,false)],
     ['Enviar carpeta y capítulos a la papelera',()=>removeGroup(f,true)]]
@@ -90,7 +101,7 @@ export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,
    ['Objetivo del capítulo…',()=>chapterGoal(c)],
    ['Estado y etiqueta',()=>annotate(c)],
    ['Añadir capítulo después',()=>newChapter(f,c)],
-   ['Duplicar capítulo',()=>{const copy=structuredClone(c);delete copy.id4;delete copy.number401;copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],
+   ['Duplicar capítulo',()=>{const copy=structuredClone(c);delete copy.id4;delete copy.open5;delete copy.number401;copy.title+=' (copia)';items.splice(items.indexOf(c)+1,0,copy);finish(copy)}],
    ['Subir capítulo',()=>step(-1),i===0],['Bajar capítulo',()=>step(1),i===siblings.length-1],
    ['Mover a carpeta…',()=>relocate(c)],
    ['Enviar a la papelera',()=>removeChapter(c)]]
@@ -113,7 +124,7 @@ export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,
    e.preventDefault();node.classList.remove('over38')
    if(!drag)return
    const src=drag.c
-   if(!src){if(!c)moveGroup(drag.f,groups.indexOf(f));return}
+   if(!src){if(!c&&drag.f.parent5===f.parent5)moveGroup(drag.f,groups.indexOf(f));return}
    if(!c)return assign(src,f)
    if(src===c)return
    const to=items.indexOf(c)
@@ -125,10 +136,10 @@ export function organize({chapterGoal,addChapter,b,modal,esc,render,save,folder,
  for(const node of rail.querySelectorAll('[data-a^=chap]')){
   const c=items[+node.dataset.a.slice(4)]
   bind(node,c,groups.find(g=>g.id===c.folder))
-  const state=Number.isInteger(c.stage38)&&states[c.stage38]
+  const state=typeof c.stage5==='string'&&c.stage5||Number.isInteger(c.stage38)&&states[c.stage38]
   const dot=Number.isInteger(c.color38)&&dots[c.color38]
   if(dot)node.style.boxShadow='inset 4px 0 '+dot
-  if(state&&c.stage38){
+  if(state&&(c.stage38||c.stage5)){
    const badge=document.createElement('small')
    badge.textContent=state;badge.className='badge38';node.append(badge)
   }

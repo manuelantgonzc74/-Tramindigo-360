@@ -1,0 +1,31 @@
+/* Las imágenes y la cuadrícula se ajustan al diálogo. Semanas muy largas
+   desplazan únicamente su calendario y no la ventana de la aplicación. */
+dialog:has(.worldTools5),dialog:has(.realm43){width:min(950px,95vw);max-width:95vw;max-height:92vh;overflow:auto}
+dialog:has(.worldTools5) form,dialog:has(.realm43) form{display:block}
+.worldTools5 [hidden]{display:none!important}
+.worldTools5,.realm43{overflow-wrap:anywhere;min-width:0}
+.worldTools5 label,.mapControls5 label{display:grid;gap:5px}
+.worldTools5 :is(input,select,textarea),.realm43 :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;max-width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:8px;color:var(--ink);box-sizing:border-box;padding:9px}
+.worldTools5 textarea{height:90px;resize:vertical}
+.worldGrid5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:12px;margin:14px 0}
+:is(.worldTools5,.mapControls5) details,.layer5{border:1px solid var(--edge);border-radius:12px;padding:12px}
+:is(.worldTools5,.mapControls5) summary{display:list-item;cursor:pointer;font-weight:bold;color:var(--accent);height:auto}
+.mapControls5 .realmBar label{display:flex;align-items:center}
+.mapControls5 .realmBar input[type=color]{max-width:60px;height:40px;padding:4px}
+.layer5{margin-top:10px}
+.layer5 span,.mapControls5 output,.worldTools5 [role=alert]{font-weight:600;color:var(--accent)}
+.mapControls5 [data-active]:not(:empty){display:flex;gap:6px;flex-wrap:wrap}
+.realmCanvas>svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.realmCanvas.drawing5 button{pointer-events:none}
+.worldTools5 .date5{font:600 21px Georgia,serif}
+.worldTools5 .info5{margin:10px 0;max-height:140px;overflow:auto}
+.worldTools5 .info5 p{margin:4px 0;color:var(--accent)}
+.worldTools5 .scrollWorld5{overflow:auto;max-height:39vh}
+.worldTools5 .week5{display:grid;gap:5px;text-align:center;padding:4px}
+.worldTools5 .week5 button{justify-content:center;position:relative;min-height:44px;border:1px solid var(--edge);background:var(--bg)}
+.worldTools5 .week5 .marked5:after{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;position:absolute;bottom:5px}
+.worldTools5 .week5 button[aria-pressed=true],.worldTools5 .week5 button:hover{background:var(--accent);color:var(--paper)}
+#lab46 #crest5{object-fit:contain}
+#lab46 :is(#crest5,#removeShield5)[hidden]{display:none!important}
+#lab46 details:has(#house5){padding:12px;border:1px solid var(--edge);border-radius:10px}
+#lab46 details:has(#house5) summary{display:list-item;cursor:pointer;color:var(--accent);height:auto}

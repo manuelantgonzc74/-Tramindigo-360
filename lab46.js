@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Herramientas locales. Nunca se interpretan HTML, rutas ni URL del archivo bibliográfico.
+import {familyTree5,validHouses5} from './family5'
 import {download} from './publication'
 import {scriptFile,blocks} from './script46'
 const str=(v,n)=>typeof v==='string'&&v.length<=n
 export function validLab(b){
- return (b.sources46==null||Array.isArray(b.sources46)&&b.sources46.length<=2000&&b.sources46.every(x=>x&&['title','author','year','publication','doi'].every(k=>str(x[k],600))))&&
+ return validHouses5(b)&&(b.sources46==null||Array.isArray(b.sources46)&&b.sources46.length<=2000&&b.sources46.every(x=>x&&['title','author','year','publication','doi'].every(k=>str(x[k],600))))&&
  b.lists[0].every(c=>(c.script46==null||str(c.script46,250000))&&(c.voiceDraft46==null||str(c.voiceDraft46,60000)))
 }
 const truncate=x=>typeof x==='string'?x.replace(/\s+/g,' ').trim().slice(0,600):''
@@ -95,60 +96,7 @@ export function lab({b,d,modal,esc,editor,range,schedule,request,file,files,chap
  }
  // Los enlaces se guardan con los mismos identificadores que el mapa de relaciones.
  function tree(){
-  const cast=b.lists[2]
-  if(!cast.length){slot().innerHTML='<p>Crea fichas en Personajes para iniciar el árbol familiar.</p>';return}
-  for(const person of cast)if(!person.uid){person.uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');schedule()}
-  const links=b.relations||[]
-  const opts=cast.map((x,i)=>'<option value="'+i+'">'+esc(x.title)+'</option>').join('')
-  slot().innerHTML='<h3>Árbol familiar</h3><label>Personaje central<select id="center46">'+opts+'</select></label><div id="branches46"></div><div class="row46"><select aria-label="Parentesco" id="kin46"><option>Añadir progenitor</option><option>Añadir hijo o hija</option><option>Añadir pareja</option></select><select aria-label="Familiar" id="person46">'+opts+'</select>'+button('link46','Vincular')+'</div><p>Pulsa un familiar para explorar su rama. Los vínculos también aparecen en el mapa de relaciones.</p>'
-  const center=()=>cast[Number(q('#center46').value)]
-  const people=new Map(cast.map((x,i)=>[x.uid,i]))
-  function next(uid,parents){
-   return links.filter(r=>r.label==='Progenitor'&&(parents?r.z:r.a)===uid).map(r=>parents?r.a:r.z)
-  }
-  function draw(){
-   note('')
-   const x=center().uid,root=q('#branches46');root.replaceChildren()
-   const pairs=links.filter(r=>r.label==='Pareja'&&(r.a===x||r.z===x)).map(r=>r.a===x?r.z:r.a)
-   for(const [name,ids] of [['Abuelos',next(x,true).flatMap(id=>next(id,true))],['Progenitores',next(x,true)],['Personaje central',[x]],['Pareja',pairs],['Hijos',next(x,false)],['Nietos',next(x,false).flatMap(id=>next(id,false))]]){
-    const row=document.createElement('div');row.className='branch46'
-    row.innerHTML='<small>'+name+'</small>'
-    for(const id of new Set(ids)){
-     const i=people.get(id);if(i===undefined)continue
-     const el=document.createElement('button');el.type='button';el.textContent=cast[i].title
-     el.onclick=()=>{q('#center46').value=String(i);draw()}
-     if(x===id)el.className='primary'
-     const node=document.createElement('span');node.append(el);row.append(node)
-     if(['Progenitores','Pareja','Hijos'].includes(name)){
-      const rm=document.createElement('button');rm.type='button';rm.textContent='×';rm.title='Desvincular '+cast[i].title
-      rm.onclick=()=>{
-       const r=links.findIndex(r=>r.label===(name==='Pareja'?'Pareja':'Progenitor')&&((r.a===id&&r.z===x)||(r.z===id&&r.a===x)))
-       if(r>=0&&confirm('¿Eliminar este vínculo?')){links.splice(r,1);schedule();draw()}
-      };node.append(rm)
-     }
-    }
-    if(row.children.length>1)root.append(row)
-   }
-  }
-  q('#center46').onchange=draw
-  if(cast.length>1)q('#person46').value='1'
-  set('link46',()=>{
-   let z=center().uid,a=cast[Number(q('#person46').value)].uid
-   const kind=q('#kin46').selectedIndex,label=kind===2?'Pareja':'Progenitor'
-   if(kind===1)[a,z]=[z,a]
-   if(a===z||links.some(r=>r.label===label&&(r.a===a&&r.z===z||kind===2&&r.a===z&&r.z===a)))return note('Elige otra relación.')
-   if(kind!==2){
-    const stack=[z],seen=new Set()
-    while(stack.length){
-     const id=stack.pop()
-     if(id===a)return note('Ese vínculo crearía un ciclo de ascendencia.')
-     if(seen.has(id))continue
-     seen.add(id);for(const child of next(id,false))stack.push(child)
-    }
-   }
-   links.push({a,z,label});b.relations=links;schedule();draw()
-  })
-  draw()
+  familyTree5(slot(),b,schedule,note)
  }
  function script(){
   slot().innerHTML='<h3>Guion · '+esc(c.title)+'</h3><p>Borrador independiente del manuscrito. Elige el tipo de línea y usa Intro para continuar. Las líneas sin marca tras un personaje son diálogo.</p><div class="row46" id="tools46"></div><div class="cols46"><textarea spellcheck="true" aria-label="Texto del guion" id="screen46" maxlength="250000"></textarea><div id="preview46"></div></div><div class="row46">'+button('copy46','Traer texto del capítulo')+button('fountain46','Fountain')+button('fdx46','Final Draft · FDX')+'</div>'

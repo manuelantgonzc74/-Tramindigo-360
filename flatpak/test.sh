@@ -3,7 +3,7 @@
 # para verificar la persistencia.
 set -euo pipefail
 id=com.tramindigo.Tramindigo
-cmp Manual-Tramindigo-4.7.2.pdf "$(flatpak info --user --show-location "$id")/files/tramindigo/resources/Manual-Tramindigo-4.7.2.pdf"
+cmp Manual-Tramindigo-5.0.0.pdf "$(flatpak info --user --show-location "$id")/files/tramindigo/resources/Manual-Tramindigo-5.0.0.pdf"
 root="$HOME/.var/app/$id/config/Tramindigo4/Biblioteca"
 mkdir -p "$root"
 test ! -e "$root/Biblioteca.json"

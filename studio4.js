@@ -1,3 +1,4 @@
+import {validSagaAtlas} from './atlas'
 import {bindIndents,indentFields} from './front472.mjs'
 // Herramientas de saga y universo narrativo. Combina los datos de la novela con la biblioteca que
 // contiene sus relaciones.
@@ -19,7 +20,7 @@ export function universe(db,b){
 export function validWorld(db){
  const array=(a,f)=>Array.isArray(a)&&a.every(f)
  const str=x=>typeof x==='string'
- const world=w=>w&&str(w.id)&&str(w.name)&&array(w.cards,c=>c&&str(c.name)&&str(c.type)&&str(c.id)&&str(c.text))&&array(w.events,e=>e&&str(e.name)&&str(e.id)&&Number.isFinite(e.start)&&Number.isFinite(e.end))
+ const world=w=>w&&validSagaAtlas(w)&&str(w.id)&&str(w.name)&&array(w.cards,c=>c&&str(c.name)&&str(c.type)&&str(c.id)&&str(c.text))&&array(w.events,e=>e&&str(e.name)&&str(e.id)&&Number.isFinite(e.start)&&Number.isFinite(e.end))
  return (db.sagas4==null||array(db.sagas4,world))&&db.books.every(b=>(b.world4==null||world(b.world4))&&validHistory(b)&&(b.tasks4==null||array(b.tasks4,t=>t&&str(t.text))))
 }
 const world=name=>({id:uid(),name,cards:[],events:[],words:'',era:'Año',days:365})
@@ -70,7 +71,7 @@ export function studio({db,b,modal,d,esc,request,save,schedule,render,clean,vali
    await request('projectDestination',{dir:val('dir')})
    db.seconds4=+val('seconds');db.portable4=q('auto').checked;schedule();q('msg').textContent='Preferencias guardadas.'
   })
-  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'4.7.2',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
+  bind('diag',()=>download('diagnostico-tramindigo.json',JSON.stringify({version:'5.0.0',books:db.books.length,chapters:b.lists[0].length,voices:b.voices?.length||0,unclean:!!info.unclean,auto:!!db.portable4})))
   bind('pack',async()=>{
    const key=val('key')
    if((key&&key.length<10)||key!==val('again'))return q('msg').textContent='Comprueba la longitud y las dos contraseñas.'

@@ -1,18 +1,26 @@
 // Cada novela conserva sus reinos. Las imágenes pasan por el mismo normalizador
 // que las notas y el contenedor .tramindigo las separa del índice automáticamente.
+import {renderLayers5,validLayers5} from './atlasWorld5'
+import {validTools5} from './worldTools5'
+export {worldTools5} from './worldTools5'
+import './world5.css'
 import {tr} from './ui44'
 import {resize} from './patterns'
 const fields={
   capital:'Capital y ciudades',land:'Geografía, relieve y costas',water:'Ríos, mares y clima',
   borders:'Fronteras y rutas',rule:'Gobierno y alianzas',people:'Pueblos, cultura y magia',
-  resources:'Recursos y comercio',history:'Historia y conflictos'
+  resources:'Recursos y comercio',history:'Historia y conflictos',
+  houses5:'Casas nobles y dinastías',treaties5:'Diplomacia, guerras y tratados',
+  money5:'Moneda, economía e impuestos',army5:'Fuerzas militares',
+  faith5:'Religiones y organizaciones',law5:'Leyes y costumbres'
 }
+const pinColors=['#382676','#84233f','#175f58','#324c83','#8f4d13']
 const validPoint=p=>Number.isFinite(p)&&p>=0&&p<=1
 export function validRealms(book,imageOK){
-  return book.realms43==null || (Array.isArray(book.realms43)&&book.realms43.every(r=>
+  return validTools5(book)&&(book.realms43==null || (Array.isArray(book.realms43)&&book.realms43.every(r=>
     typeof r?.name==='string' && Object.keys(fields).every(k=>r[k]==null||typeof r[k]==='string') &&
-    Array.isArray(r.maps)&&r.maps.every(m=>imageOK(m?.src)&&typeof m.name==='string'&&
-      Array.isArray(m.pins)&&m.pins.every(p=>typeof p?.name==='string'&&validPoint(p.x)&&validPoint(p.y)))))
+    Array.isArray(r.maps)&&r.maps.every(m=>m&&validLayers5(m)&&imageOK(m.src)&&typeof m.name==='string'&&
+      Array.isArray(m.pins)&&m.pins.every(p=>typeof p?.name==='string'&&(p.shade5==null||pinColors.includes(p.shade5))&&validPoint(p.x)&&validPoint(p.y))))))
 }
 
 export function realms(book,modal,dialog,schedule){
@@ -46,7 +54,7 @@ export function realms(book,modal,dialog,schedule){
   }
   function showMap(i){
     pane.replaceChildren()
-    maps.replaceChildren(...realm.maps.map(m=>new Option(m.name)))
+    maps.replaceChildren(...realm.maps.map(m=>new Option(m.name+(m.epoch5?' · '+m.epoch5:''))))
     maps.hidden=!realm.maps.length
     maps.selectedIndex=i
     const map=realm.maps[i]
@@ -63,13 +71,17 @@ export function realms(book,modal,dialog,schedule){
     hint.textContent='Pulsa el mapa para situar un lugar. Edita su nombre en la leyenda.'
     pane.append(canvas,hint)
     // Coordenadas relativas para mantener los lugares al cambiar de ventana.
+    const trace=renderLayers5({pane,img,canvas,map,button,schedule,book,updateEpoch:()=>{maps.options[i].text=map.name+(map.epoch5?' · '+map.epoch5:'')}})
     img.onclick=e=>{
       const rect=img.getBoundingClientRect()
       const unit=n=>Math.min(1,Math.max(0,n))
-      map.pins.push({x:unit((e.clientX-rect.left)/rect.width),y:unit((e.clientY-rect.top)/rect.height),name:'Lugar '+(map.pins.length+1)})
+      if(!rect.width||!rect.height)return
+      const p={x:unit((e.clientX-rect.left)/rect.width),y:unit((e.clientY-rect.top)/rect.height)}
+      if(trace(p))return
+      map.pins.push({...p,name:'Lugar '+(map.pins.length+1)})
       schedule()
       showMap(i)
-      pane.querySelectorAll('input')[map.pins.length-1].select()
+      pane.querySelector('[aria-label="Lugar '+map.pins.length+'"]').select()
     }
     map.pins.forEach((pin,j)=>{
       const row=document.createElement('div'),name=document.createElement('input')
@@ -82,14 +94,19 @@ export function realms(book,modal,dialog,schedule){
       dot.style.top=(100*pin.y)+'%'
       dot.title=pin.name
       name.oninput=()=>{dot.title=pin.name=name.value;schedule()}
-      row.append(String(j+1),name)
+      const shade=document.createElement('select')
+      shade.setAttribute('aria-label','Color del lugar '+(j+1))
+      for(const [k,text] of ['Índigo','Carmesí','Bosque','Azul','Tierra'].entries())shade.add(new Option(text,pinColors[k]))
+      dot.style.background=shade.value=pin.shade5||pinColors[0]
+      shade.onchange=()=>{dot.style.background=pin.shade5=shade.value;schedule()}
+      row.append(String(j+1),name,shade)
       button(row,'Quitar',()=>{
         if(confirm('¿Quitar este marcador?')){map.pins.splice(j,1);schedule();showMap(i)}
       })
       pane.append(row)
     })
     button(pane,'Eliminar mapa',()=>{
-      if(confirm('¿Eliminar el mapa y todos sus marcadores?')){realm.maps.splice(i,1);schedule();showMap(0)}
+      if(confirm('¿Eliminar el mapa, sus trazados y todos sus marcadores?')){realm.maps.splice(i,1);schedule();showMap(0)}
     })
   }
   function show(i){

@@ -1,6 +1,8 @@
 // Mapas de la novela. validAtlas controla la estructura y atlas conecta las tarjetas con el
 // editor.
 // El mapa inicial se conserva en map37 para poder abrir proyectos anteriores.
+// SPDX-License-Identifier: GPL-3.0-only
+import './atlas5.css'
 import {tr} from './ui44'
 import {ideaReview} from "./revision"
 import {download} from './publication'
@@ -39,19 +41,49 @@ const dimension=(v,min,max=960)=>Number.isInteger(v)&&v>=min&&v<=max
 const text=x=>typeof x==='string'
 // Las conexiones apuntan a identificadores de tarjetas. Comprobar que son
 // únicos y que ambos extremos existen antes de trabajar con el mapa.
+// Un trazo sólo contiene coordenadas del lienzo, color y grosor. Nunca
+// incorporamos comandos SVG enviados por un proyecto o un JSON externo.
+const maxInk=32000
+const validColor=c=>text(c)&&/^#[0-9a-f]{6}$/i.test(c)
+function validDrawing(ink){
+ let total=0
+ return ink==null||Array.isArray(ink)&&ink.length<=1000&&ink.every(s=>
+   s&&validColor(s.color)&&[2,4,7].includes(s.width)&&Array.isArray(s.xy)&&
+   s.xy.length>=4&&s.xy.length%2===0&&(total+=s.xy.length)<=maxInk*2&&
+   s.xy.every(v=>dimension(v,0,100000)))
+}
+export const validSagaAtlas=w=>w?.maps5==null||Array.isArray(w.maps5)&&
+ w.maps5.every(m=>validAtlas(m)&&text(m.uid5))&&new Set(w.maps5.map(m=>m.uid5)).size===w.maps5.length
+const categories5=['Escena','Reino','Mapa geográfico','Universo','Cronología','Mapa mental','Archivo del mundo']
+function validReference(n){
+ if(n.ref5!=null&&(!categories5.includes(n.ref5.kind)||!text(n.ref5.key)||n.ref5.book5!=null&&!text(n.ref5.book5)))return false
+ if(n.group!=null&&!text(n.group))return false
+ if(n.kind!=null&&!dimension(n.kind,0,types.length-1)||n.color!=null&&!dimension(n.color,0,colors.length-1))return false
+ return !n.link||[0,2,3,4].includes(n.link.kind)&&text(n.link.key)&&(n.link.book5==null||text(n.link.book5))
+}
 export function validAtlas(m){
+ if(m?.uid5!=null&&!text(m.uid5))return false
+ if(![m?.left,m?.top,m?.zoom].every(v=>v==null||Number.isFinite(v)))return false
+ if(!validDrawing(m?.ink5)||m?.collapsed5!=null&&(!Array.isArray(m.collapsed5)||!m.collapsed5.every(text)))return false
  if(!m||Array.isArray(m)||!Array.isArray(m.nodes)||!Array.isArray(m.edges)||m.title!=null&&!text(m.title))return false
  const ids=new Set(m.nodes.map(n=>n?.id))
- return ids.size===m.nodes.length&&m.nodes.every(n=>n&&dimension(n.pattern43??0,0,designs.length-1)&&dimension(widthOf(n),210)&&dimension(heightOf(n),164)&&text(n.id)&&text(n.text)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&(!n.photo||photo(n.photo))&&(!n.link||[0,2,3,4].includes(n.link.kind)&&text(n.link.key)))&&
+ return ids.size===m.nodes.length&&m.nodes.every(n=>n&&dimension(n.pattern43??0,0,designs.length-1)&&dimension(widthOf(n),210)&&dimension(heightOf(n),164)&&text(n.id)&&text(n.text)&&Number.isFinite(n.x)&&Number.isFinite(n.y)&&(!n.photo||photo(n.photo))&&validReference(n))&&
  m.edges.every(e=>Array.isArray(e)&&e.length===2&&e.every(x=>text(x)&&ids.has(x)))&&(!m.styles||Array.isArray(m.styles)&&m.styles.every(v=>v&&text(v.name)))
 }
 const words=s=>String(s).replace(/[\x00-\x1f]/g,' ').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const svgEl=(name,attr)=>{const g=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attr))g.setAttribute(k,v);return g}
-export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
+export function atlas({b,db,d,request,modal,schedule,render,openItem},snippet=''){
  const base=b.map37??={nodes:[],edges:[],title:'Mapa general'}
  const other=b.maps41??=[]
- const maps=[base,...other]
- let map=(Number.isInteger(b.mapIndex41)&&maps[b.mapIndex41])||base,selected=new Set(),source,zoom=1,past=[],future=[],spanX=2400,spanY=1600
+ // Las vistas de saga apuntan al mismo objeto compartido sin copiar los
+ // contenidos en cada libro. Los mapas de novela conservan su índice original.
+ const saga=db?.sagas4?.find(s=>s.id===b.saga4)
+ const shared=saga&&validSagaAtlas(saga)?(saga.maps5??=[]):[]
+ const maps=[base,...other,...shared]
+ const isShared=m=>shared.includes(m)
+ let map=shared.find(m=>m.uid5===b.sagaMap5)||
+   (Number.isInteger(b.mapIndex41)&&b.mapIndex41<=other.length&&maps[b.mapIndex41])||base
+ let selected=new Set(),source,zoom=1,past=[],future=[],spanX=2400,spanY=1600,mode='pan'
  modal('Atlas · Mapas mentales','<div id="atlas"><div class="atBar"></div><div class="atBar"></div><div class="atView"><div class="extent37"><div class="plane37"></div></div></div><aside class="atMini"></aside><output></output></div>')
  const box=d.querySelector('#atlas'),[bar,tools]=box.querySelectorAll('.atBar'),plane=box.querySelector('.plane37'),view=box.querySelector('.atView'),mini=box.querySelector('.atMini'),out=box.querySelector('output')
  const tell=s=>out.textContent=s
@@ -59,19 +91,52 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  const choose=group(bar,['Mapas'],()=>{})
  const chosen=()=>map.nodes.filter(n=>selected.has(n.id))
  const one=()=>chosen()[0]
- function remember(){past.push(structuredClone(map));if(past.length>24)past.shift();future=[]}
+ // Los datos de fotos y dibujos pueden ser grandes. El historial sólo
+ // conserva unas pocas instantáneas si el mapa supera varios megabytes.
+ function remember(){
+   const bytes=map.nodes.reduce((v,n)=>v+n.text.length*2+(n.photo?.length||0)+320,0)+
+     (map.ink5||[]).reduce((v,p)=>v+p.xy.length*8,0)+map.edges.length*256
+   past.push(structuredClone(map))
+   const keep=clamp(Math.floor(36000000/Math.max(1,bytes)),1,24)
+   if(past.length>keep)past.splice(0,past.length-keep)
+   future=[]
+ }
  function edit(fn){remember();fn();draw();schedule()}
- function undo(a,z){if(!a.length)return;z.push(structuredClone(map));const m=a.pop();for(const k of Object.keys(map))delete map[k];Object.assign(map,m);source=null;selected.clear();draw();schedule()}
- function activate(i){map=maps[i];b.mapIndex41=i;past=[];future=[];source=null;selected.clear();zoom=clamp(+map.zoom||1,.1,4);draw();view.scrollTo(+map.left||0,+map.top||0);schedule()}
+ function undo(a,z){if(!a.length)return;z.push(structuredClone(map));const m=a.pop();for(const k of Object.keys(map))delete map[k];Object.assign(map,m);updateChoices();source=null;selected.clear();draw();schedule()}
+ function activate(i){
+   map=maps[i]
+   if(isShared(map))b.sagaMap5=map.uid5
+   else{b.mapIndex41=i;delete b.sagaMap5}
+   past=[];future=[];source=null;selected.clear()
+   zoom=clamp(Number.isFinite(map.zoom)?map.zoom:1,.001,4)
+   updateChoices()
+   mode='pan';draw();view.scrollTo(+map.left||0,+map.top||0);schedule()
+ }
  const blank=title=>({title,nodes:[],edges:[]})
- function append(m){other.push(m);maps.push(m);activate(maps.length-1)}
+ function append(m,toSaga=false){
+   if(toSaga){
+     m.uid5=id()
+     for(const n of m.nodes)for(const link of [n.link,n.ref5]){
+       if(link&&!link.book5&&!(n.ref5&&['Universo','Cronología'].includes(link.kind)))link.book5=bookId()
+     }
+     shared.push(m);maps.push(m)
+   }else{
+     delete m.uid5
+     other.push(m);maps.splice(other.length,0,m)
+   }
+   activate(maps.indexOf(m))
+ }
  choose.onchange=()=>activate(choose.selectedIndex)
- group(bar,['Mapa…','Nuevo','Duplicar','Renombrar','Eliminar adicional','Plantilla · Trama','Plantilla · Familia','Plantilla · Conflicto'],i=>{
- if(i===4){const j=maps.indexOf(map);if(!j)return tell('El mapa general siempre se conserva.');if(confirm('¿Eliminar el mapa actual?')){maps.splice(j,1);other.splice(j-1,1);activate(0)}return}
- const title=prompt('Nombre del mapa',i===2?(map.title||'Mapa')+' · copia':'Mapa '+(maps.length+1))?.trim()
+ group(bar,['Mapa…','Nuevo','Duplicar','Renombrar','Eliminar adicional','Plantilla · Trama','Plantilla · Familia','Plantilla · Conflicto',...(saga?['Nuevo en la saga','Copiar a la saga']:[])],i=>{
+ if(i===4){const j=maps.indexOf(map);if(!j)return tell('El mapa general siempre se conserva.');if(confirm(isShared(map)?'¿Eliminar este mapa de toda la saga?':'¿Eliminar el mapa actual?')){
+   const tracks=isShared(map)?shared:other
+   tracks.splice(tracks.indexOf(map),1);maps.splice(j,1);activate(0)
+ }return}
+ const title=prompt('Nombre del mapa',i===2||i===9?(map.title||'Mapa')+' · copia':'Mapa '+(maps.length+1))?.trim()
  if(!title)return
- if(i===3)return edit(()=>map.title=title)
- const m=i===2?structuredClone(map):blank(title);m.title=title
+ if(i===3)return edit(()=>{map.title=title;updateChoices()})
+ const m=i===2||i===9?structuredClone(map):blank(title);m.title=title;delete m.atlasId
+ if(i===8||i===9)return append(m,true)
  if(i>4){
  const names=[['Inicio','Incidente','Giro','Clímax','Desenlace'],['Progenitor A','Progenitor B','Descendiente'],['Objetivo','Obstáculo','Consecuencia']][i-5]
  m.nodes=names.map((text,j)=>({id:id(),text,x:i===6?[60,460,260][j]:40+j%3*260,y:i===6?(j===2?300:50):40+Math.floor(j/3)*220}))
@@ -90,38 +155,99 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  const plus=btn('＋ Idea',()=>add());plus.id='addIdea';bar.append(plus)
  group(bar,['Tarjeta…',...types.slice(1)],i=>add(null,null,'',{kind:i}))
  bar.append(btn('Deshacer',()=>undo(past,future)),btn('Rehacer',()=>undo(future,past)))
- function scale(z){const x=(view.scrollLeft+view.clientWidth/2)/zoom,y=(view.scrollTop+view.clientHeight/2)/zoom;zoom=map.zoom=clamp(z,.1,4);size();view.scrollTo(x*zoom-view.clientWidth/2,y*zoom-view.clientHeight/2);schedule()}
- function bounds(){let x=Infinity,y=Infinity,r=0,h=0;for(const n of map.nodes){x=Math.min(x,n.x);y=Math.min(y,n.y);r=Math.max(r,n.x+widthOf(n));h=Math.max(h,n.y+heightOf(n))}return {x:Math.max(0,(map.nodes.length?x:0)-30),y:Math.max(0,(map.nodes.length?y:0)-30),r:r+30,h:h+30}}
- function fit(){const {x,y,r,h}=bounds();scale(Math.min(1,view.clientWidth/(r-x),view.clientHeight/(h-y)));view.scrollTo(x*zoom,y*zoom)}
- bar.append(btn('−',()=>scale(zoom-.1)),btn('+',()=>scale(zoom+.1)),btn('Centrar',fit),btn('Ampliar',()=>d.classList.toggle('atlasWide')))
+ function scale(z,px=view.clientWidth/2,py=view.clientHeight/2){const x=(view.scrollLeft+px)/zoom,y=(view.scrollTop+py)/zoom;zoom=map.zoom=clamp(z,.001,4);size();view.scrollTo(x*zoom-px,y*zoom-py);preview();schedule()}
+ function bounds(items=map.nodes){
+   let x=Infinity,y=Infinity,r=0,h=0
+   function point(l,t){x=Math.min(x,l);y=Math.min(y,t);r=Math.max(r,l);h=Math.max(h,t)}
+   for(const n of items){point(n.x,n.y);point(n.x+widthOf(n),n.y+heightOf(n))}
+   if(items===map.nodes)for(const s of map.ink5||[])for(let j=0;j<s.xy.length;j+=2)point(s.xy[j],s.xy[j+1])
+   return {x:Math.max(0,(isFinite(x)?x:0)-30),y:Math.max(0,(isFinite(y)?y:0)-30),r:r+30,h:h+30}
+ }
+ function fit(items=map.nodes){
+   const {x,y,r,h}=bounds(items)
+   scale(Math.min(1,view.clientWidth/(r-x),view.clientHeight/(h-y)))
+   view.scrollTo(x*zoom,y*zoom)
+ }
+ bar.append(btn('−',()=>scale(zoom/1.2)),btn('+',()=>scale(zoom*1.2)),btn('Centrar',()=>fit()),btn('Ampliar',()=>d.classList.toggle('atlasWide')))
  d.addEventListener('close',()=>d.classList.remove('atlasWide'),{once:true})
  const lineType=group(tools,['Línea','Flecha','Doble','Discontinua','Curva'],()=>{})
  lineType.onchange=null
- const label=document.createElement('input');label.placeholder='Relación';label.maxLength=100;label.style.width='110px'
- const color=document.createElement('input');color.type='color';color.value='#9376cb';color.title='Color de línea';color.style.width='38px'
+ const label=document.createElement('input');label.placeholder='Relación';label.setAttribute('aria-label','Relación de las tarjetas');label.maxLength=100;label.style.width='110px'
+ const color=document.createElement('input');color.type='color';color.value='#9376cb';color.title='Color de línea y lápiz';color.style.width='38px'
  const weight=group(tools,['Fina','Media','Gruesa'],()=>{});weight.onchange=null
  tools.append(label,color)
  function join(a,z){
  if(a===z)return
  const idx=map.edges.findIndex(e=>e.includes(a)&&e.includes(z))
  if(idx>=0&&!confirm('¿Actualizar la relación? Cancelar conserva la anterior.'))return
- edit(()=>{const j=idx<0?map.edges.length:idx;map.edges[j]=[a,z];map.styles??=map.edges.map(()=>({name:''}));map.styles[j]={name:label.value,type:lineType.selectedIndex,color:color.value,width:weight.selectedIndex}})
+ edit(()=>{const j=idx<0?map.edges.length:idx;map.edges[j]=[a,z];map.styles??=[];while(map.styles.length<j)map.styles.push({name:''});map.styles[j]={name:label.value,type:lineType.selectedIndex,color:color.value,width:weight.selectedIndex}})
  }
  function cut(ids){const keep=map.edges.map(e=>!e.some(x=>ids.has(x)));map.edges=map.edges.filter((_,i)=>keep[i]);if(map.styles)map.styles=map.styles.filter((_,i)=>keep[i]);source=null}
- group(tools,['Organizar…','Agrupar','Separar','Alinear arriba','Apilar','Distribuir en fila','Bloquear / desbloquear','Desconectar','Duplicar selección','Borrar selección','Cuadrícula','Ajuste magnético','Cambiar forma','Cambiar fuente','Tamaño de texto','Borde'],i=>{
+ group(tools,['Organizar…','Agrupar','Separar','Alinear arriba','Apilar','Distribuir en fila','Bloquear / desbloquear','Desconectar','Duplicar selección','Borrar selección','Cuadrícula','Ajuste magnético','Cambiar forma','Cambiar fuente','Tamaño de texto','Borde',
+ 'Plegar / desplegar grupo','Cuadrícula automática','Alinear izquierda','Centrar verticalmente',
+ 'Ajustar altura al texto','Seleccionar todo'],i=>{
+ if(i===21){selected=new Set(map.nodes.map(n=>n.id));highlight();return}
  let ns=chosen();if(i===10||i===11)return edit(()=>{const k=i===10?'plain':'snap';map[k]=!map[k]})
  if(!ns.length)return tell('Selecciona una tarjeta o varias con Mayús.')
  if(i===9&&!confirm('¿Borrar las tarjetas seleccionadas y sus conexiones?'))return
+ if(i===16){
+   const groups=new Set(ns.map(n=>n.group).filter(g=>text(g)&&g))
+   if(!groups.size)return tell('Agrupa primero las tarjetas que quieras plegar.')
+   return edit(()=>{
+     const folded=new Set(map.collapsed5)
+     for(const g of groups)folded.has(g)?folded.delete(g):folded.add(g)
+     map.collapsed5=[...folded]
+   })
+ }
+ if(i===8){
+   // Una copia conserva sus conexiones internas, sin añadir vínculos
+   // accidentales a las tarjetas originales ni a grupos anteriores.
+   const ids=new Map(ns.map(n=>[n.id,id()])),groups=new Map()
+   return edit(()=>{
+     for(const n of ns){
+       if(n.group&&!groups.has(n.group))groups.set(n.group,id())
+       map.nodes.push({...structuredClone(n),id:ids.get(n.id),x:n.x+50,y:n.y+60,group:groups.get(n.group)||''})
+     }
+     map.edges.slice().forEach(([a,z],j)=>{
+       if(ids.has(a)&&ids.has(z)){
+         map.edges.push([ids.get(a),ids.get(z)])
+         if(map.styles){
+           while(map.styles.length<map.edges.length-1)map.styles.push({name:''})
+           map.styles[map.edges.length-1]=structuredClone(map.styles[j]||{name:''})
+         }
+       }
+     })
+     selected=new Set(ids.values());source=null
+   })
+ }
  const g=id(),x=ns[0].x,y=ns[0].y
+ const cols=Math.ceil(Math.sqrt(ns.length))
+ const cw=ns.reduce((v,n)=>Math.max(v,widthOf(n)),0)+28,ch=ns.reduce((v,n)=>Math.max(v,heightOf(n)),0)+28
+ if(i===17&&(cols*cw>99000||Math.ceil(ns.length/cols)*ch>99000))return tell('Reduce la selección para organizarla dentro del lienzo.')
+ if(i===20){
+   const fields=plane.querySelectorAll('.idea37 textarea')
+   return edit(()=>map.nodes.forEach((n,j)=>{
+     if(selected.has(n.id)&&!n.lock&&!fields[j].closest('.idea37').hidden){
+       fields[j].style.height='0';n.cardHeight43=clamp(Math.ceil(fields[j].scrollHeight)+85,164,960)
+     }
+   }))
+ }
  edit(()=>{
  if(i===7||i===9)cut(selected)
  if(i===9){map.nodes=map.nodes.filter(n=>!selected.has(n.id));selected.clear();return}
  let rowY=y,colX=x
- ns.forEach(n=>{
+ ns.forEach((n,j)=>{
  if(i===1)n.group=g
  if(i===2)delete n.group
  if(i===6)n.lock=!n.lock
- if(i===8)map.nodes.push({...n,id:id(),x:n.x+50,y:n.y+60,group:''})
+ if(!n.lock){
+   if(i===17){
+     n.x=clamp(x,0,99000-cols*cw)+j%cols*cw
+     n.y=clamp(y,0,99000-Math.ceil(ns.length/cols)*ch)+Math.floor(j/cols)*ch
+   }
+   if(i===18)n.x=x
+   if(i===19)n.y=clamp(y+(heightOf(ns[0])-heightOf(n))/2,0,99000)
+ }
  if(i===12)n.square=!n.square
  if(i===13)n.serif=!n.serif
  if(i===14)n.large=!n.large
@@ -135,17 +261,100 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
    if(!targets.length)return tell('Selecciona una idea o varias con Mayús.')
    edit(()=>{for(const n of targets)n.pattern43=i-1})
  })
- const linkTarget=n=>n.link&&b.lists[n.link.kind].find(x=>x.atlasId===n.link.key)
- const targetName=n=>linkTarget(n)?.title||types[n.kind]||'Idea'
- const picker=document.createElement('select');picker.setAttribute('aria-label','Vincular al mapa');picker.add(new Option('Vincular…'));tools.append(picker)
+ // Un enlace en una saga identifica también el libro original. Un tablero
+ // compartido nunca abrirá una tarjeta homónima del libro equivocado.
+ function bookId(){
+   if(!text(b.atlasBook5)||!b.atlasBook5)b.atlasBook5=id()
+   return b.atlasBook5
+ }
+ const owner=link=>!link?.book5||link.book5===b.atlasBook5?b:db?.books.find(o=>o.saga4===b.saga4&&o.atlasBook5===link.book5)
+ const linkBook=n=>owner(n.link||n.ref5)
+ const linkTarget=n=>n.link&&linkBook(n)?.lists[n.link.kind].find(x=>x.atlasId===n.link.key)
+ const targetName=n=>linkTarget(n)?.title||lookup(n)?.title||types[n.kind]||'Idea'
+ const picker=document.createElement('select');picker.setAttribute('aria-label','Vincular al mapa');tools.append(picker)
  const items=[]
- for(const kind of [0,2,3,4])for(const item of b.lists[kind]){items.push({item,kind});picker.add(new Option(['Capítulo','','Personaje','Lugar','Nota'][kind]+' · '+item.title))}
- picker.onchange=()=>{const entry=items[picker.selectedIndex-1];if(!entry)return;const {item,kind}=entry;item.atlasId??=id();add(null,null,'',{link:{kind,key:item.atlasId}});picker.selectedIndex=0}
+ // Los objetivos se resuelven localmente. El catálogo se reconstruye al
+ // cambiar de mapa y no se guardan rutas, direcciones web ni código.
+ const catalogs=new Map()
+ function catalog(book){
+   if(catalogs.has(book))return catalogs.get(book)
+   const refs=[]
+   const addRef=(k,list,describe,key=x=>x.atlasId)=>{
+     for(const obj of list||[]){
+       const kind=categories5[k]
+       refs.push({kind,item:obj,title:obj.title||obj.name||'Sin título',details:()=>describe(obj),key:()=>key(obj)})
+     }
+   }
+   addRef(0,book.lists[0].flatMap(c=>c.scenes||[]),s=>[s.date,s.strand,s.pov,s.body,s.turn])
+   addRef(1,book.realms43,r=>[r.capital,r.land,r.borders,r.people,r.history])
+   addRef(2,(book.realms43||[]).flatMap(r=>r.maps),m=>m.pins.map(p=>p.name))
+   const world=saga||book.world4
+   addRef(3,world?.cards,c=>[c.type,c.text],c=>c.id)
+   addRef(4,world?.events,e=>[e.who,e.place,e.book,e.chapter,e.text],e=>e.id)
+   addRef(5,maps.filter(m=>m!==map),()=>[])
+   // Archivo del mundo reemplaza la ficha al editarla. Usamos el nombre y
+   // la categoría para consultar cambios de texto sin duplicar sus datos.
+   addRef(6,book.world45,x=>[x.type,x.body],x=>JSON.stringify([x.type,x.name]))
+   catalogs.set(book,refs)
+   return refs
+ }
+ function lookup(n){
+   if(!n.ref5)return
+   const book=linkBook(n)
+   if(!book)return
+   return catalog(book).find(e=>e.kind===n.ref5.kind&&e.key()===n.ref5.key)
+ }
+ function updateChoices(){
+   items.length=0;catalogs.clear()
+   picker.replaceChildren(new Option('Vincular…'))
+   for(const kind of [0,2,3,4])for(const item of b.lists[kind]){
+     items.push({item,kind});picker.add(new Option(['Capítulo','','Personaje','Lugar','Nota'][kind]+' · '+item.title))
+   }
+   for(const e of catalog(b)){
+     items.push(e);picker.add(new Option(e.kind+' · '+e.title))
+   }
+ }
+ function ref(kind,item,key){
+   if(!key){
+     if(!text(item.atlasId)||!item.atlasId)item.atlasId=id()
+     key=item.atlasId
+   }
+   const link={kind,key}
+   if(isShared(map)&&!['Universo','Cronología'].includes(kind))link.book5=bookId()
+   return link
+ }
+ function showRef(n){
+   const entry=lookup(n)
+   if(!entry)return tell('La referencia ya no está disponible. Vuelve a vincular la tarjeta.')
+   if(entry.kind==='Mapa mental')return activate(maps.indexOf(entry.item))
+   const boxRef=document.createElement('dialog')
+   boxRef.className='atlasRef5'
+   const title=document.createElement('h3'),detail=document.createElement('p')
+   title.textContent=entry.kind+' · '+entry.title
+   detail.textContent=entry.details().filter(text).filter(Boolean).join('\n\n')||'Esta ficha aún no tiene descripción.'
+   boxRef.append(title,detail)
+   if(entry.kind==='Mapa geográfico'){
+     const image=new Image();image.src=entry.item.src;image.alt=entry.title;boxRef.append(image)
+   }
+   boxRef.append(btn('Volver al mapa',()=>boxRef.close()))
+   boxRef.onclose=()=>boxRef.remove()
+   box.append(boxRef);boxRef.showModal()
+ }
+ picker.onchange=()=>{
+   const entry=items[picker.selectedIndex-1];if(!entry)return
+   const {item,kind}=entry,link=ref(kind,item,entry.key?.())
+   const field=text(kind)?'ref5':'link'
+   if(relink.checked&&one())edit(()=>{
+     for(const n of chosen()){delete n.ref5;delete n.link;n[field]={...link}}
+   })
+   else add(null,null,'',{[field]:link})
+   picker.selectedIndex=0
+ }
  group(tools,['Convertir en…','Capítulo','Personaje','Lugar','Nota'],i=>{
  const n=one();if(!n)return tell('Selecciona primero una tarjeta.')
  const title=prompt('Título',n.text.split('\n')[0].slice(0,90))?.trim();if(!title)return
  const k=[0,0,2,3,4][i],item={title,body:k?n.text:'<p>'+words(n.text)+'</p>',note:'',atlasId:id()}
- b.lists[k].push(item);n.link={kind:k,key:item.atlasId};schedule();d.close();render()
+ b.lists[k].push(item);delete n.ref5;n.link=ref(k,item);schedule();d.close();render()
  })
  function file(accept,fn){const f=document.createElement('input');f.type='file';f.accept=accept;const m=map;f.onchange=async()=>{try{if(f.files[0]&&d.open&&map===m)await fn(f.files[0],m)}catch{alert('Archivo no válido o demasiado grande.')}};f.click()}
  tools.append(btn('Imagen',()=>file('image/*',async(f,m)=>{const photo=await resize(f);if(d.open&&map===m)add(null,null,'',{photo,kind:12})})))
@@ -155,7 +364,8 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  if(f.size>24000000)throw Error()
  const m=JSON.parse(await f.text(),(k,v)=>['__proto__','constructor','prototype'].includes(k)?undefined:v)
  if(!validAtlas(m)||m.nodes.length>3000||m.edges.length>9000)throw Error()
- for(const n of m.nodes)delete n.link
+ for(const n of m.nodes){delete n.link;delete n.ref5}
+ delete m.atlasId
  if(d.open)append(m)
  })
  if(i===2)return download(name+'.json',JSON.stringify(map),'application/json')
@@ -163,22 +373,112 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  try{await exportMap(i,name)}catch{alert('No se pudo exportar el mapa. Prueba SVG.')}
  })
 
+ // Los controles nuevos se añaden después de los originales para mantener
+ // el orden de teclado y las opciones de archivo conocidas por los usuarios.
+ const more=document.createElement('div')
+ more.className='atBar extras5'
+ tools.after(more)
+ const relink=document.createElement('input')
+ relink.type='checkbox'
+ const toggle=document.createElement('label')
+ toggle.append(relink,' Vincular selección')
+ toggle.title='Vincular… usará las tarjetas seleccionadas en lugar de crear otra.'
+ const pen=btn('Lápiz',()=>setMode(mode==='pen'?'pan':'pen'))
+ const eraser=btn('Borrar trazo',()=>setMode(mode==='erase'?'pan':'erase'))
+ const area=btn('Marco',()=>setMode(mode==='box'?'pan':'box'))
+ area.title='Arrastra un marco sobre las tarjetas para seleccionarlas. También puedes pulsar Mayús al arrastrar.'
+ pen.title='Dibuja en el fondo con el color y grosor de la línea.'
+ eraser.title='Pulsa un trazo del fondo para quitarlo.'
+ const reset=btn('100 %',()=>scale(1))
+ more.append(pen)
+ const shape=group(more,['Trazo libre','Recta','Rectángulo','Elipse'],()=>{})
+ shape.onchange=()=>setMode('pen')
+ shape.setAttribute('aria-label','Forma del lápiz')
+ more.append(eraser,area,reset)
+ const search=document.createElement('input')
+ search.type='search';search.placeholder='Buscar idea';search.setAttribute('aria-label','Buscar idea')
+ function findNext(){
+   const query=search.value.toLocaleLowerCase().trim()
+   if(!query)return tell('Escribe una palabra para localizar una tarjeta.')
+   const hits=map.nodes.filter(n=>(targetName(n)+' '+n.text).toLocaleLowerCase().includes(query))
+   if(!hits.length)return tell('Sin coincidencias en este mapa.')
+   const index=(hits.indexOf(one())+1)%hits.length,n=hits[index]
+   if(n.group&&map.collapsed5?.includes(n.group))map.collapsed5=map.collapsed5.filter(g=>g!==n.group)
+   selected=new Set([n.id]);draw();fit([n])
+   tell('Coincidencia '+(index+1)+' de '+hits.length)
+ }
+ search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();findNext()}}
+ more.append(search,btn('Siguiente',findNext),toggle)
+ group(more,['Lienzo…','Mostrar / ocultar minimapa','Encuadrar selección','Quitar vínculos','Limpiar dibujo',
+   'Añadir imagen a selección','Quitar imagen de selección','Desplegar todos los grupos'],i=>{
+   if(i===1)return edit(()=>map.hideMini5=!map.hideMini5)
+   if(i===4){
+     if(map.ink5?.length&&confirm('¿Quitar todos los trazos de este mapa?'))edit(()=>map.ink5=[])
+     return
+   }
+   if(i===7)return edit(()=>map.collapsed5=[])
+   const ns=chosen()
+   if(!ns.length)return tell('Selecciona una tarjeta o varias con Mayús.')
+   if(i===2)return fit(ns)
+   if(i===3)return edit(()=>{for(const n of ns){delete n.link;delete n.ref5}})
+   if(i===5){
+     if(ns.length!==1)return tell('Selecciona una sola idea para adjuntar una imagen.')
+     return file('image/png,image/jpeg,image/webp',async(f,m)=>{
+       const data=await resize(f)
+       if(d.open&&map===m&&map.nodes.includes(ns[0]))edit(()=>ns[0].photo=data)
+     })
+   }
+   if(i===6)edit(()=>{for(const n of ns)delete n.photo})
+ })
+ function setMode(next,repaint=false){
+   mode=next
+   if(!repaint&&source){
+     source=null
+     for(const card of plane.querySelectorAll('.idea37'))card.querySelector('div button').textContent=tr('Unir')
+   }
+   plane.dataset.mode=mode
+   for(const [button,tool] of [[pen,'pen'],[eraser,'erase'],[area,'box']])button.setAttribute('aria-pressed',String(mode===tool))
+   size()
+ }
  function size(){
  const {r,h}=bounds();spanX=Math.min(100000,Math.max(2400,r+600));spanY=Math.min(100000,Math.max(1600,h+600))
  Object.assign(plane.style,{width:spanX+'px',height:spanY+'px',transform:'scale('+zoom+')',backgroundImage:map.plain?'none':''})
  Object.assign(plane.parentNode.style,{width:spanX*zoom+'px',height:spanY*zoom+'px'})
- tell(Math.round(zoom*100)+' % · '+map.nodes.length+' tarjetas · Mayús selecciona varias · Arrastra el fondo para navegar')
+ const help={pan:'Mayús + arrastre selecciona · Ctrl + rueda amplía',box:'Arrastra un marco sobre el fondo',pen:'Dibuja sobre el fondo · ajusta el color y el grosor en Línea',erase:'Pulsa el trazo que quieres borrar'}
+ tell(Number((zoom*100).toFixed(1))+' % · '+map.nodes.length+' tarjetas · '+help[mode])
+ mini.hidden=!!map.hideMini5
  }
- function lines(){
+ // Plegar cambia la representación del grupo, sin tocar las coordenadas
+ // ni las aristas. Las exportaciones muestran el contenido completo.
+ function leaders(){
+   const result=new Map(),folded=new Set(map.collapsed5)
+   for(const n of map.nodes)if(n.group&&folded.has(n.group)&&!result.has(n.group))result.set(n.group,n)
+   return result
+ }
+ function inkPath(s){
+   return svgEl('polyline',{points:s.xy.join(' '),stroke:s.color,'stroke-width':s.width,
+     fill:'none','stroke-linecap':'round','stroke-linejoin':'round',class:'ink5'})
+ }
+ function lines(expanded=false){
  const svg=svgEl('svg',{width:spanX,height:spanY,style:'width:'+spanX+'px;height:'+spanY+'px;stroke:none'})
- const nodes=new Map(map.nodes.map(n=>[n.id,n])),areas=new Map()
- for(const n of map.nodes)if(n.group){
+ for(const stroke of map.ink5||[]){
+   const line=inkPath(stroke)
+   if(!expanded)line.onpointerdown=e=>{
+     if(mode!=='erase'||e.button!==0)return
+     e.preventDefault();e.stopPropagation()
+     edit(()=>map.ink5=map.ink5.filter(s=>s!==stroke))
+   }
+   svg.append(line)
+ }
+ const reps=expanded?new Map():leaders()
+ const nodes=new Map(map.nodes.map(n=>[n.id,reps.get(n.group)||n])),areas=new Map()
+ for(const n of map.nodes)if(n.group&&!reps.has(n.group)){
  const g=areas.get(n.group)||{l:n.x,t:n.y,r:n.x,h:n.y};g.l=Math.min(g.l,n.x);g.t=Math.min(g.t,n.y);g.r=Math.max(g.r,n.x+widthOf(n));g.h=Math.max(g.h,n.y+heightOf(n));areas.set(n.group,g)
  }
  for(const g of areas.values())svg.append(svgEl('rect',{x:g.l-12,y:g.t-12,width:g.r-g.l+24,height:g.h-g.t+24,rx:20,fill:'#8074c52a',stroke:'#8976ba'}))
  map.edges.forEach(([a,b],j)=>{
- const n=nodes.get(a),m=nodes.get(b);if(!n||!m)return
- const style=map.styles?.[j]||{},c=/^#[0-9a-f]{6}$/i.test(style.color)?style.color:'#9684c4'
+ const n=nodes.get(a),m=nodes.get(b);if(!n||!m||n===m)return
+ const style=map.styles?.[j]||{},c=validColor(style.color)?style.color:'#9684c4'
  // Intersección de la línea entre centros con los bordes de cada tarjeta.
  const cx=o=>o.x+widthOf(o)/2,cy=o=>o.y+heightOf(o)/2
  const dx=cx(m)-cx(n),dy=cy(m)-cy(n)
@@ -195,30 +495,134 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  return svg
  }
  function preview(){
+ if(mini.hidden)return
  const s=svgEl('svg',{viewBox:'0 0 '+spanX+' '+spanY,width:'100%',height:'100%',preserveAspectRatio:'none'})
- for(const n of map.nodes)s.append(svgEl('rect',{x:n.x,y:n.y,width:widthOf(n),height:heightOf(n),fill:'#a397ed'}))
+ const reps=leaders()
+ for(const stroke of map.ink5||[]){
+   const path=inkPath(stroke);path.setAttribute('stroke-width',spanX/170);s.append(path)
+ }
+ for(const n of map.nodes)if(!reps.has(n.group)||reps.get(n.group)===n)s.append(svgEl('rect',{x:n.x,y:n.y,width:widthOf(n),height:heightOf(n),fill:selected.has(n.id)?'#ffdf8a':'#a397ed'}))
  s.append(svgEl('rect',{x:view.scrollLeft/zoom,y:view.scrollTop/zoom,width:view.clientWidth/zoom,height:view.clientHeight/zoom,stroke:'#29c49b','stroke-width':spanX/90,fill:'none'}))
  mini.replaceChildren(s)
  }
- mini.onclick=e=>{const r=mini.getBoundingClientRect();view.scrollTo((e.clientX-r.left)/r.width*spanX*zoom-view.clientWidth/2,(e.clientY-r.top)/r.height*spanY*zoom-view.clientHeight/2)}
- view.onscroll=()=>{if(!d.open||!d.contains(view))return;map.left=view.scrollLeft;map.top=view.scrollTop;preview();schedule()}
- view.onwheel=e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();scale(zoom+(e.deltaY<0?.1:-.1))}}
+ // El indicador de vista se desplaza sin volver a crear miles de nodos al
+ // navegar. En el borde del lienzo se reserva espacio para nuevas tarjetas.
+ mini.title='Minimapa · pulsa o arrastra para navegar'
+ mini.onpointerdown=e=>{
+   if(e.button!==0)return
+   const r=mini.getBoundingClientRect(),w=spanX,h=spanY
+   const move=(dx,dy)=>view.scrollTo((e.clientX+dx-r.left)/r.width*w*zoom-view.clientWidth/2,(e.clientY+dy-r.top)/r.height*h*zoom-view.clientHeight/2)
+   move(0,0);drag(e,move)
+ }
+ view.onscroll=()=>{
+   if(!d.open||!d.contains(view))return
+   map.left=view.scrollLeft;map.top=view.scrollTop
+   const rect=mini.firstChild?.lastChild
+   if(rect){rect.setAttribute('x',map.left/zoom);rect.setAttribute('y',map.top/zoom)}
+   schedule()
+ }
+ view.onwheel=e=>{
+   if(e.ctrlKey||e.metaKey){
+     e.preventDefault()
+     const r=view.getBoundingClientRect()
+     scale(zoom*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)
+   }
+ }
  function drag(e,move,end){
  e.preventDefault()
- const done=ev=>{window.removeEventListener('pointermove',motion);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done);end?.(ev)}
- const motion=ev=>{if(!d.open||!d.contains(view))return done(ev);move(ev.clientX-e.clientX,ev.clientY-e.clientY)}
+ const startMap=map
+ const done=ev=>{
+   if(ev.pointerId!==e.pointerId)return
+   window.removeEventListener('pointermove',motion);window.removeEventListener('pointerup',done);window.removeEventListener('pointercancel',done)
+   if(d.open&&d.contains(view)&&startMap===map)end?.(ev)
+ }
+ const motion=ev=>{if(ev.pointerId!==e.pointerId)return;if(!d.open||!d.contains(view)||startMap!==map)return done(ev);move(ev.clientX-e.clientX,ev.clientY-e.clientY)}
  window.addEventListener('pointermove',motion);window.addEventListener('pointerup',done);window.addEventListener('pointercancel',done)
  }
- plane.onpointerdown=e=>{if(e.target!==plane)return;selected.clear();source=null;highlight();const x=view.scrollLeft,y=view.scrollTop;drag(e,(a,b)=>view.scrollTo(x-a,y-b))}
- plane.ondblclick=e=>{if(e.target===plane)add(Math.max(0,e.offsetX-100),Math.max(0,e.offsetY-60))}
+ function sketch(e,x,y){
+   const ink=map.ink5||[]
+   const free=maxInk-ink.reduce((v,s)=>v+s.xy.length/2,0)
+   if(ink.length>=1000||free<2)return tell('Límite de dibujo alcanzado. Quita trazos o crea otro mapa.')
+   const stroke={xy:[x,y],color:color.value,width:[2,4,7][weight.selectedIndex]}
+   const path=inkPath(stroke)
+   plane.firstChild.append(path)
+   const points=stroke.xy,kind=shape.selectedIndex
+   if(kind&&free<[0,2,5,65][kind]){
+     path.remove();return tell('No hay espacio para esta forma. Quita algún trazo.')
+   }
+   drag(e,(dx,dy)=>{
+     const a=clamp(Math.round(x+dx/zoom),0,100000),b=clamp(Math.round(y+dy/zoom),0,100000)
+     if(kind===0){
+       if(points.length>=Math.min(8192,free*2)||Math.hypot(a-points.at(-2),b-points.at(-1))*zoom<2)return
+       points.push(a,b)
+     }else if(kind===1)points.splice(2,2,a,b)
+     else if(kind===2)points.splice(2,8,a,y,a,b,x,b,x,y)
+     else{
+       points.length=0
+       for(let i=0;i<=64;i++){
+         const theta=i*Math.PI/32
+         points.push(Math.round((a+x)/2+(a-x)*Math.cos(theta)/2),Math.round((b+y)/2+(b-y)*Math.sin(theta)/2))
+       }
+     }
+     path.setAttribute('points',points.join(' '))
+   },()=>{
+     if(points.length===2)points.push(x,y)
+     // Otro puntero puede haber terminado su gesto durante este arrastre.
+     // Comprobar de nuevo el límite evita guardar un mapa que no se pueda leer.
+     if(!validDrawing([...(map.ink5||[]),stroke])){
+       path.remove();return tell('Límite de dibujo alcanzado. Quita trazos o crea otro mapa.')
+     }
+     edit(()=>(map.ink5??=[]).push(stroke))
+   })
+ }
+ function marquee(e,x,y){
+   const before=e.shiftKey?new Set(selected):new Set()
+   const rect=document.createElement('div');rect.className='marquee5';plane.append(rect)
+   const reps=leaders()
+   const move=(dx,dy)=>{
+     const l=Math.min(x,x+dx/zoom),t=Math.min(y,y+dy/zoom),w=Math.abs(dx/zoom),h=Math.abs(dy/zoom)
+     Object.assign(rect.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'})
+     selected=new Set(before)
+     const groups=new Set()
+     for(const n of map.nodes){
+       if(reps.has(n.group)&&reps.get(n.group)!==n)continue
+       if(n.x<l+w&&n.y<t+h&&n.x+widthOf(n)>l&&n.y+heightOf(n)>t){
+         selected.add(n.id)
+         if(n.group)groups.add(n.group)
+       }
+     }
+     for(const n of map.nodes)if(groups.has(n.group))selected.add(n.id)
+     highlight()
+   }
+   move(0,0)
+   drag(e,move,()=>{rect.remove();setMode('pan');preview();tell(selected.size+' tarjetas seleccionadas')})
+ }
+ plane.onpointerdown=e=>{
+   if(e.target!==plane||e.button!==0||!e.isPrimary)return
+   const r=plane.getBoundingClientRect(),x=clamp(Math.round((e.clientX-r.left)/zoom),0,100000),y=clamp(Math.round((e.clientY-r.top)/zoom),0,100000)
+   if(e.shiftKey||mode==='box')return marquee(e,x,y)
+   if(mode==='pen')return sketch(e,x,y)
+   selected.clear();setMode(mode);highlight();preview()
+   const ox=view.scrollLeft,oy=view.scrollTop
+   drag(e,(a,b)=>view.scrollTo(ox-a,oy-b))
+ }
+ plane.ondblclick=e=>{if(e.target===plane&&mode==='pan'&&!e.shiftKey)add(Math.max(0,e.offsetX-100),Math.max(0,e.offsetY-60))}
  function highlight(){Array.from(plane.querySelectorAll('.idea37')).forEach((c,j)=>c.classList.toggle('picked',selected.has(map.nodes[j].id)))}
  function draw(){
- size();choose.replaceChildren(...maps.map((m,i)=>new Option(m.title||'Mapa '+(i+1))));choose.selectedIndex=maps.indexOf(map)
+ setMode(mode,true);choose.replaceChildren(...maps.map((m,i)=>new Option((isShared(m)?'Saga · ':'')+(m.title||'Mapa '+(i+1)))));choose.selectedIndex=maps.indexOf(map)
  plane.replaceChildren(lines())
- const cards=[]
+ const cards=[],reps=leaders()
  for(const n of map.nodes){
  n.x=clamp(n.x,0,99000);n.y=clamp(n.y,0,99000)
  const card=document.createElement('div');card.className='idea37'
+ if(reps.has(n.group)){
+   card.hidden=reps.get(n.group)!==n
+   if(!card.hidden){
+     const show=btn('Desplegar grupo',()=>edit(()=>map.collapsed5=map.collapsed5.filter(g=>g!==n.group)))
+     show.className='showGroup5'
+     card.append(show)
+   }
+ }
  const pos=()=>{card.style.left=n.x+'px';card.style.top=n.y+'px'}
  pos();card.style.background=colors[n.color]||colors[0];if(n.square)card.style.borderRadius='0';if(n.border)card.style.border='2px solid #67599f'
  const top=document.createElement('div'),handle=document.createElement('b');handle.textContent=n.lock?'🔒':'⠿';handle.title='Mover · arrastra el botón Unir sobre otra tarjeta para conectar'
@@ -232,7 +636,7 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
    top.style.borderRadius='5px'
  }
  top.append(handle,connect,btn('◉',()=>edit(()=>n.color=((+n.color||0)+1)%5)),del)
- const title=btn(targetName(n),()=>{const item=linkTarget(n);if(item){d.close();openItem(n.link.kind,b.lists[n.link.kind].indexOf(item))}else tell(n.link?'El elemento vinculado ya no está disponible.':'Selecciona Convertir en… para crear una ficha.')})
+ const title=btn(targetName(n),()=>{if(n.ref5)return showRef(n);const item=linkTarget(n);if(item&&linkBook(n)!==b)return tell('Vínculo de otra novela. Ábrela desde la biblioteca: '+linkBook(n).title);if(item){d.close();openItem(n.link.kind,b.lists[n.link.kind].indexOf(item))}else tell(n.link?'El elemento vinculado ya no está disponible.':'Selecciona Convertir en… para crear una ficha.')})
  title.className='atTitle';title.textContent=targetName(n)
  const field=document.createElement('textarea');field.value=n.text;field.placeholder=tr('Escribe una idea…');field.onfocus=()=>remember();field.oninput=()=>{n.text=field.value;schedule()}
  if(n.large)field.style.fontSize='19px';if(n.serif)field.style.fontFamily='Georgia,serif'
@@ -267,11 +671,17 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
    }
    card.append(grip)
  }
- card.onpointerdown=e=>{if(e.shiftKey){e.preventDefault();selected.has(n.id)?selected.delete(n.id):selected.add(n.id);highlight();return}
+ card.onpointerdown=e=>{if(e.shiftKey||e.ctrlKey||e.metaKey){
+   if(e.target.closest('button'))return
+   e.preventDefault()
+   const remove=selected.has(n.id)
+   for(const o of map.nodes)if(o===n||reps.has(n.group)&&o.group===n.group)remove?selected.delete(o.id):selected.add(o.id)
+   highlight();preview();return
+ }
  if(!selected.has(n.id))selected=new Set([n.id])
  if(n.group)map.nodes.filter(o=>o.group===n.group).forEach(o=>selected.add(o.id))
- highlight()
- if(e.target!==handle||n.lock)return
+ highlight();preview()
+ if(e.target!==handle||n.lock||e.button!==0)return
  const origins=cards.filter(c=>selected.has(c.n.id)&&!c.n.lock).map(c=>({...c,x:c.n.x,y:c.n.y}))
  remember();const align=v=>clamp(map.snap?Math.round(v/20)*20:Math.round(v),0,99000)
  drag(e,(dx,dy)=>{for(const o of origins){o.n.x=align(o.x+dx/zoom);o.n.y=align(o.y+dy/zoom);o.pos()}plane.firstChild.replaceWith(lines());size();preview()},()=>{schedule();draw()})
@@ -282,7 +692,7 @@ export function atlas({b,d,request,modal,schedule,render,openItem},snippet=''){
  }
  async function exportMap(i,name){
  const {x,y,r,h}=bounds(),w=Math.max(100,r-x),height=Math.max(100,h-y)
- const svg=lines();svg.removeAttribute('style');svg.setAttribute('viewBox',[x,y,w,height].join(' '));svg.setAttribute('width',w);svg.setAttribute('height',height)
+ const svg=lines(true);svg.removeAttribute('style');svg.setAttribute('viewBox',[x,y,w,height].join(' '));svg.setAttribute('width',w);svg.setAttribute('height',height)
  // Los patrones de la exportación proceden del mismo catálogo cerrado.
  const defs=svgEl('defs',{})
  for(const i of new Set(map.nodes.map(n=>n.pattern43).filter(Boolean))){

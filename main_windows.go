@@ -52,14 +52,20 @@ func main() {
 		return
 	}
 	sessionStart()
-	profile := "WebView2"
-	if len(os.Args) == 2 && os.Args[1] == "--modo-compatible" {
-		// Perfil gráfico alternativo. Conserva la misma carpeta de proyectos.
-		profile = "WebView2-Compatible"
-		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-gpu")
-	} else if len(os.Args) == 2 {
-		openingPath = os.Args[1]
+	arg := ""
+	if len(os.Args) == 2 {
+		arg = os.Args[1]
 	}
+	profile, finishStart := graphicsMode5(root, arg)
+	if profile == "WebView2-Compatible" {
+		// El perfil de recuperación solo cambia la parte gráfica. La biblioteca
+		// y los archivos asociados utilizan las rutas habituales.
+		os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-gpu")
+	}
+	if docPath(arg) {
+		openingPath = arg
+	}
+
 	token := make([]byte, 32)
 	if _, e = rand.Read(token); e != nil {
 		return
@@ -70,7 +76,7 @@ func main() {
 		alert(err.Error())
 		return
 	}
-	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", profile), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 4.7.2 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
+	w := wv.NewWithOptions(wv.WebViewOptions{AutoFocus: true, DataPath: filepath.Join(base, "Tramindigo4", profile), WindowOptions: wv.WindowOptions{Title: "Tramíndigo 5.0.0 · Código abierto", Center: true, Width: 1150, Height: 760, IconId: 1}})
 	if w == nil {
 		alert("Comprueba que Microsoft Edge WebView2 esté instalado.")
 		return
@@ -91,8 +97,15 @@ func main() {
 				return nil, errors.New("Índice inválido")
 			}
 			return readChunk46(payload46, i)
+		case "repairPainted5":
+			finishStart()
+			return true, nil
 		case "painted46":
 			if ready {
+				finishStart()
+				if profile == "WebView2-Compatible" {
+					screenCall("SetPropW", uintptr(w.Window()), ptr("TramindigoCompatible5"), 1)
+				}
 				screenCall("SetPropW", uintptr(w.Window()), ptr("TramindigoPainted46"), 1)
 			}
 			return true, nil
@@ -129,7 +142,7 @@ func main() {
 			if err != nil {
 				return nil, err
 			}
-			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-4.7.2.pdf"))
+			path, err := windows.UTF16PtrFromString(filepath.Join(filepath.Dir(exe), "Manual-Tramindigo-5.0.0.pdf"))
 			if err != nil {
 				return nil, err
 			}

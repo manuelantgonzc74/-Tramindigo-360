@@ -212,38 +212,49 @@ func updateJob(action string, payload json.RawMessage) (any, error) {
 	return true, nil
 }
 
-// Stable 4 only checks the public release feed. Installers are obtained manually.
-var stableTag = regexp.MustCompile(`^v4\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
+// Las versiones estables del escritorio abren la página de GitHub. La descarga
+// automática del canal anterior no se habilita al cambiar de versión mayor.
+var stableTag = regexp.MustCompile(`^v([1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
 
-// stableInfo consulta etiquetas para el aviso de la serie 4. La interfaz envía
-// al usuario a la página de descargas y no instala el paquete desde esta función.
+type stableRelease5 struct {
+	Tag               string `json:"tag_name"`
+	Draft, Prerelease bool
+}
+
 func stableInfo() (string, error) {
 	res, e := githubClient(12 * time.Second).Get(releaseAPI)
 	if e != nil {
 		return "", updateError
 	}
 	defer res.Body.Close()
-	var rows []struct {
-		Tag               string `json:"tag_name"`
-		Draft, Prerelease bool
-	}
+	var rows []stableRelease5
 	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&rows) != nil {
 		return "", updateError
 	}
-	best := "v4.7.2"
-	order := 0
+	return chooseStable5(rows)
+}
+
+// Comparar componentes enteros evita confundir 5.10 con 5.1. Una respuesta vacía
+// se comunica como error para no afirmar que se comprobó la última versión.
+func chooseStable5(rows []stableRelease5) (string, error) {
+	var order int64
+	var best string
 	for _, r := range rows {
 		parts := stableTag.FindStringSubmatch(r.Tag)
 		if r.Draft || r.Prerelease || parts == nil {
 			continue
 		}
-		a, _ := strconv.Atoi(parts[1])
-		b, _ := strconv.Atoi(parts[2])
-		n := a*1000000 + b
-		if n > order {
-			order = n
-			best = r.Tag
+		var code int64
+		for _, s := range parts[1:] {
+			v, _ := strconv.ParseInt(s, 10, 64)
+			code = code*1000000 + v
 		}
+		if code > order {
+			order, best = code, r.Tag
+		}
+	}
+	if best == "" {
+		return "", updateError
 	}
 	return best, nil
 }
