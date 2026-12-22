@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tramindigo-release53
+  group: tramindigo-mac-intel53
   cancel-in-progress: false
 env:
   TAG: ${{ github.event.release.tag_name || github.ref_name }}
@@ -16,17 +16,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-latest]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          ref: f836e3eb5d30c2f9a0263fb4bc39a5af50d41ae9
           path: automation
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.sha }}
+          ref: f836e3eb5d30c2f9a0263fb4bc39a5af50d41ae9
           path: src
           persist-credentials: false
       - uses: actions/setup-node@v6
@@ -159,30 +160,3 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft530:
-    if: github.ref == 'refs/heads/estable/5.3.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: instaladores-*
-          merge-multiple: true
-          path: packages
-      - name: Preparar borrador tras las pruebas
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          cp Manual-Tramindigo-5.3.0.pdf Licencia-Tramindigo-5.3.0.txt packages/
-          cd packages
-          files=(Tramindigo-5.3.0-Windows.zip Tramindigo-5.3.0-macOS-{arm64,x64}.zip Tramindigo-5.3.0-Linux-x86_64.flatpak Manual-Tramindigo-5.3.0.pdf Licencia-Tramindigo-5.3.0.txt)
-          for z in *.zip;do unzip -tq "$z";done
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v5.3.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.3.0 · Taller del escritor' -F ../Notas530.md "${files[@]}" SHA256SUMS.txt
-          gh release view v5.3.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
