@@ -3,6 +3,7 @@
 // contenido importado ni se publican capítulos en un servidor.
 import {download} from './publication'
 import {narrator502,included502} from './readVoice502'
+import {tr} from './ui44'
 import './taller52.css'
 
 const week=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
@@ -10,8 +11,8 @@ const tabs=['Plan y hábitos','Cambios','Comparar','Lectores beta','Autoría','R
 const btn=(id,t)=>'<button type="button" id="w52'+id+'">'+t+'</button>'
 const field=(id,t,limit=160)=>'<label>'+t+'<input maxlength="'+limit+'" id="w52'+id+'"></label>'
 const area=(id,t)=>'<label>'+t+'<textarea id="w52'+id+'" maxlength="5000"></textarea></label>'
-export function taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapterText,daily,count,plain,request,diffWordsWithSpace}){
- modal('Estudio de escritura','<div id="w52"><nav>'+tabs.map((t,i)=>btn(i,t)).join('')+'</nav><b>'+esc(c.title)+'</b><div id="w52pane"></div><p role="status" id="w52msg"></p></div>')
+export function taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapterText,daily,count,plain,request,diffWordsWithSpace,proposal}){
+ modal('Estudio de escritura','<div id="w52"><nav>'+tabs.map((t,i)=>btn(i,tr(t))).join('')+'</nav><b>'+esc(c.title)+'</b><div id="w52pane"></div><p role="status" id="w52msg"></p></div>')
  const q=id=>d.querySelector('#w52'+id),pane=q('pane'),msg=q('msg')
  const click=(id,fn)=>q(id).onclick=fn
  const val=id=>q(id).value.trim()
@@ -53,7 +54,7 @@ export function taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapter
  }
  function edit(){
   const items=Array.isArray(c.edits52)?c.edits52:[]
-  pane.innerHTML='<p>Propón sustituir un fragmento único de un mismo bloque de texto. Cada aceptación conserva un borrador previo.</p>'+area('from','Texto exacto')+area('to','Sustitución (vacía para borrar)')+btn('add','Proponer cambio')+'<div id="w52list"></div>'
+  pane.innerHTML='<p>Propón sustituir un fragmento único de un mismo bloque de texto. Cada aceptación conserva un borrador previo.</p>'+area('from',tr('Texto exacto'))+area('to',tr('Sustitución (vacía para borrar)'))+btn('add',tr('Proponer cambio'))+'<div id="w52list"></div>'
   function locate(text){
    const root=document.createElement('div');root.innerHTML=clean(c.body)
    if(!text||root.textContent.indexOf(text)<0||root.textContent.indexOf(text)!==root.textContent.lastIndexOf(text))return
@@ -67,7 +68,7 @@ export function taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapter
   })
   items.slice(0,100).forEach((r,i)=>{
    if(typeof r?.from!=='string'||typeof r.to!=='string')return
-   q('list').insertAdjacentHTML('beforeend','<p><del>'+esc(r.from)+'</del> → <ins>'+esc(r.to)+'</ins></p>'+btn('yes'+i,'Aceptar')+btn('no'+i,'Rechazar'))
+   q('list').insertAdjacentHTML('beforeend','<p><del>'+esc(r.from)+'</del> → <ins>'+esc(r.to)+'</ins></p>'+btn('yes'+i,tr('Aceptar'))+btn('no'+i,tr('Rechazar')))
    const remove=()=>{items.splice(i,1);schedule();show(1)}
    click('no'+i,remove)
    click('yes'+i,()=>{
@@ -158,5 +159,6 @@ export function taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapter
    el.oninput=()=>{if(!Array.isArray(b.school52))b.school52=[];b.school52[i]=el.value;schedule()}
   })
  }
- show(0)
+ show(proposal===undefined?0:1)
+ if(proposal!==undefined&&proposal.length<=5000)q('from').value=proposal
 }

@@ -1,15 +1,9 @@
-## Tramíndigo 5.2.0 · Escenas y revisión local
+## Tramíndigo 5.3.0 · Taller del escritor
 
-- **Novela → Matriz de tramas → Documento de escena.** Escribe un borrador independiente o vincula párrafos completos. Publicar en manuscrito inserta o actualiza el texto y permite trasladarlo a otro capítulo. Arrastrar la tarjeta solo mueve el plan.
-- **Herramientas → Estudio de escritura.** Calcula el ritmo con días de descanso, revisa cuatro semanas de hábitos, propón cambios, acepta o rechaza sustituciones y compara dos borradores.
-- Exporta una copia TXT para lectores beta y registra respuestas manualmente. La constancia local identifica el texto del capítulo con SHA-256 y datos declarados. Carece de certificación externa.
-- En Reparto, asigna perfiles de voz locales y usa líneas como «Alba: Hola». En Academia encontrarás seis ejercicios con espacio para practicar.
+Compilación de desarrollo. Haz una copia de tus archivos antes de probarla.
 
-Guarda una copia externa antes de actualizar. El formato sigue siendo .tramindigo. Las funciones nuevas están en español. No incluye colaboración en vivo, alojamiento de enlaces, nube propia ni una nueva edición móvil. Se mantienen la carpeta sincronizada y el dictado del sistema de Taller de autor. El dictado puede requerir Internet.
+Abre Herramientas → Taller del escritor para consultar estadísticas, comparar fechas de continuidad, editar el glosario, explorar borradores o revisar propuestas. Ctrl+K (Cmd+K en Mac) abre la búsqueda de la novela. El calendario muestra ocho semanas de actividad.
 
-Windows x64 sin firma comercial y macOS arm64 o x64 sin notarización. En Linux x86-64 con Flatpak y Flathub ejecuta desde Descargas:
+El diario de ruta del atlas conserva el nombre de un capítulo y los acontecimientos de cada capa. Los textos y el análisis se guardan o calculan en tu equipo.
 
-    flatpak install --user --bundle ./Tramindigo-5.2.0-Linux-x86_64.flatpak
-    flatpak run com.tramindigo.Tramindigo
-
-Si ya está instalado añade --reinstall a la primera orden. [Código fuente y compilación](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.2.0).
+Los avisos orientan la revisión manual. El glosario añade palabras al corrector local de esta novela. El título guardado en una ruta no se actualiza al renombrar el capítulo. El historial muestra borradores guardados. Hay controles antiguos solo en español.

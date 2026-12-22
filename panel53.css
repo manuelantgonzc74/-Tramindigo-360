@@ -1,0 +1,21 @@
+/* Los controles se ajustan al ancho útil y heredan la paleta del editor. */
+#work53{width:min(740px,78vw);overflow-wrap:anywhere}
+#work53 nav,#work53 section,#work53 .metrics{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 0}
+#work53 section{border-bottom:1px solid var(--line)}
+#work53 section span,#work53 section progress{flex:1 1 160px;min-width:0}
+#work53 button{white-space:normal;max-width:100%;height:auto;min-height:34px;text-align:left}
+#work53 .metrics div,#work53 .calendar53 div{padding:8px;background:var(--soft);border-radius:9px;flex:1}
+#work53 strong{display:block;font:600 21px Georgia;margin-top:5px}
+#work53 .calendar53{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px}
+#work53 .calendar53 b{display:block}
+#work53 .calendar53 .active53{background:#5140ad;color:white}
+#work53 ins{background:#b1eed6;color:#143c2d}
+#work53 del{background:#ffdcdf;color:#702337}
+#work53 .preview53{max-height:28vh;overflow:auto;white-space:pre-wrap;line-height:1.6}
+@media(max-width:600px){#work53 .calendar53 div{padding:2px;font-size:10px}}
+dialog:has(#work53){width:min(820px,95vw);max-width:95vw;max-height:90vh;overflow:auto}
+dialog:has(#work53) form{display:block}
+#work53{width:100%;min-width:0}
+#work53 nav{position:static;flex-direction:row;width:auto}
+#work53 button{width:auto;overflow-wrap:anywhere}
+#work53 label{display:grid;gap:5px;margin-bottom:10px}

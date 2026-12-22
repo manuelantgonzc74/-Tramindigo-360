@@ -359,6 +359,55 @@ Copia esta dirección en tu navegador.|Copy this address into your browser.|Copi
 Insertar|Insert|Insérer|Inserir
 Título del capítulo|Chapter title|Titre du chapitre|Título do capítulo
 Empieza a escribir…|Start writing…|Commencez à écrire…|Comece a escrever…
+Taller del escritor|Writer’s workshop|Atelier d’écriture|Oficina do escritor
+Diagnóstico|Insights|Diagnostic|Diagnóstico
+Continuidad|Continuity|Continuité|Continuidade
+Glosario|Glossary|Glossaire|Glossário
+Historial|History|Historique|Histórico
+Revisión|Review|Révision|Revisão
+Buscar|Search|Rechercher|Pesquisar
+Hábitos|Habits|Habitudes|Hábitos
+Palabras|Words|Mots|Palavras
+Vocabulario|Unique words|Mots distincts|Palavras distintas
+Diálogo estimado|Estimated dialogue|Dialogue estimé|Diálogo estimado
+Lectura|Reading time|Temps de lecture|Tempo de leitura
+Palabras por frase|Words per sentence|Mots par phrase|Palavras por frase
+Términos frecuentes|Frequent terms|Termes fréquents|Termos frequentes
+Sin resultados|No results|Aucun résultat|Sem resultados
+Lugar|Place|Lieu|Lugar
+Posibles conflictos en la misma fecha|Possible conflicts on the same date|Conflits possibles à la même date|Possíveis conflitos na mesma data
+Término|Term|Terme|Termo
+Definición|Definition|Définition|Definição
+Guardar|Save|Enregistrer|Salvar
+Revisa el término o el límite de 2000 entradas|Check the term or the 2,000 entry limit|Vérifiez le terme ou la limite de 2 000 entrées|Verifique o termo ou o limite de 2.000 entradas
+Editar|Edit|Modifier|Editar
+Eliminar|Delete|Supprimer|Excluir
+Nombre|Name|Nom|Nome
+Guardar borrador|Save draft|Enregistrer le brouillon|Salvar rascunho
+Recuperar|Restore|Restaurer|Restaurar
+Proponer cambio|Suggest a change|Proposer une modification|Sugerir alteração
+Primeros 100 resultados|First 100 results|100 premiers résultats|Primeiros 100 resultados
+Mejor racha|Longest streak|Meilleure série|Melhor sequência
+Días restantes al ritmo actual|Days left at current pace|Jours restants au rythme actuel|Dias restantes no ritmo atual
+Diario de ruta|Travel log|Carnet de voyage|Diário de viagem
+Acontecimientos|Events|Événements|Eventos
+Sin capítulo|No chapter|Sans chapitre|Sem capítulo
+Capítulo|Chapter|Chapitre|Capítulo
+Estudio de escritura|Writing studio|Studio d’écriture|Estúdio de escrita
+Revisión literaria|Literary review|Révision littéraire|Revisão literária
+Continuidad de la saga|Series continuity|Continuité de la saga|Continuidade da saga
+Matriz de tramas|Plot matrix|Matrice des intrigues|Matriz de tramas
+Plan y hábitos|Plan and habits|Plan et habitudes|Plano e hábitos
+Cambios|Changes|Modifications|Alterações
+Comparar|Compare|Comparer|Comparar
+Lectores beta|Beta readers|Bêta-lecteurs|Leitores beta
+Autoría|Authorship|Paternité|Autoria
+Reparto|Cast|Distribution|Elenco
+Academia|Academy|Académie|Academia
+Aceptar|Accept|Accepter|Aceitar
+Rechazar|Reject|Refuser|Rejeitar
+Texto exacto|Exact text|Texte exact|Texto exato
+Sustitución (vacía para borrar)|Replacement (leave blank to delete)|Remplacement (vide pour supprimer)|Substituição (em branco para excluir)
 `.trim().split('\n').map(row=>{const cells=row.split('|');return [cells[0],cells]}))
 let current=0
 export function setUI(index){

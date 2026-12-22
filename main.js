@@ -18,6 +18,15 @@ function go5(i,type=0){
 }
 function desk5(){return workspace5({b,modal,d,esc,schedule,render,go:go5,page})}
 import {openLiterary5} from './literary5'
+import {panel53,valid53} from './panel53'
+// La selección se captura antes de que el diálogo reciba el foco.
+function writer53(initial=0){
+ const selection=page?'':selected37()?.toString().trim()||''
+ const c=chap()
+ closeMenus()
+ panel53({b,c,d,modal,go:go5,chapterText,plain,count,daily,snapshot,schedule,restore:restoreDraft,diffWordsWithSpace,selection,initial,
+  changes:proposal=>taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapterText,daily,count,plain,request,diffWordsWithSpace,proposal})})
+}
 import {taller52} from './taller52'
 import {openContinuity5} from './continuity5'
 import {validContinuity5} from './continuityModel5.mjs'
@@ -565,6 +574,7 @@ document.onclick = async (e) => {
   if(a==='research5')return research5({b,d,modal,esc,schedule,render,go:i=>go5(i)})
   if(a==='editorial5')return editorial5({d,modal})
   if(a==='recovery5')return recovery5({b,request,modal,d,esc,schedule,clean,render,canSave:()=>!busy&&!dirty&&!conflict&&!fileBusy})
+  if(a==='writer53')return writer53()
   if(a==='taller52')return taller52({b,c:chap(),d,modal,esc,schedule,render,clean,snapshot,chapterText,daily,count,plain,request,diffWordsWithSpace})
   if(a==='story5'||a==='matrix5')return openContinuity5({b,db,clean,snapshot,render,schedule,esc,modal,go:i=>go5(i),tab:a==='story5'?'story':'matrix'})
   if(a==='calendar5'||a==='magic5')return worldTools5(b,modal,d,schedule,a,db)
@@ -1432,6 +1442,7 @@ function menuGroups(page){
     group("Herramientas", [
       ["aloud502","Leer en voz alta","Volume2"],
       ["research5","Biblioteca de investigación","BookOpen"],
+      ["writer53","Taller del escritor","BookOpen"],
       ["literary5","Revisión literaria","SpellCheck"],
       ["taller52","Estudio de escritura","BookOpen"],
       ["lab46","Taller de autor","BookOpen"],
@@ -1779,6 +1790,7 @@ document.addEventListener(
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMenus();
   if (!db || d.open || e.defaultPrevented) return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!e.altKey&&!e.shiftKey&&b){e.preventDefault();writer53(5);return}
   if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="m"){e.preventDefault();return ambient.open()}
   if(e.key==="Escape"&&focus&&!e.repeat){e.preventDefault();toggleFocus();return}
   if (e.ctrlKey && e.key.toLowerCase() === "i" && e.shiftKey) {
@@ -2175,7 +2187,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.2.0.txt?raw'
+import terms from './Licencia-Tramindigo-5.3.0.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2557,7 +2569,7 @@ function validCollection(data){
  !!n.lists[0][n.index]&&
  n.lists[0].every(c=>c.digital47==null||typeof c.digital47.title==='string'&&typeof c.digital47.text==='string')&&
  (n.foot47==null||typeof n.foot47==='object'&&!Array.isArray(n.foot47)&&Object.entries(n.foot47).every(([id,text])=>/^\d{1,8}$/.test(id)&&typeof text==='string'&&text.length<=280))&&
- (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&validContinuity5(n)&&validResearch5(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
+ (n.folderBin==null||Array.isArray(n.folderBin)&&n.folderBin.every(t=>typeof t?.folder?.id==='string'&&typeof t.folder.name==='string'&&Number.isInteger(t.index)&&Array.isArray(t.records)&&t.records.every(r=>Number.isInteger(r?.index)&&item(r.item))&&validExtras({lists:[t.records.map(r=>r.item),[],[]]})))&&validPlan(n)&&validExtras(n)&&valid53(n)&&validContinuity5(n)&&validResearch5(n)&&(!n.trash||Array.isArray(n.trash)&&n.trash.every(t=>[0,2,3,4].includes(t.group)&&item(t.item))))
 }
 async function replaceLibrary(v){
  if(!validCollection(v))return alert('La copia está incompleta.')

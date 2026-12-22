@@ -14,6 +14,12 @@ En **Vista → Pestañas y favoritos**, pulsa **Mostrar pestañas**. Aparecerá 
 
 Puedes abrir también personajes, lugares y notas. Marca una ficha con **☆** y activa **Solo favoritos** para encontrarla enseguida.
 
+## En desarrollo · Taller del escritor 5.3.0
+
+[Guía de prueba](Notas530.md) · [Manual actualizado](Manual-Tramindigo-5.3.0.pdf) · [Compilaciones de prueba](https://github.com/manuelantgonzc74/-Tramindigo-360/actions?query=branch%3Adesarrollo%2F5.3.0)
+
+En Windows 11, monitor53/Abrir.cmd compila Monitor.cs con .NET Framework y muestra los pasos de GitHub Actions cada 75 segundos. No requiere cuenta.
+
 ## Tramíndigo 5.2.0 · Escenas y revisión local
 
 - **Novela → Matriz de tramas → Documento de escena.** Escribe un borrador independiente o vincula párrafos completos. Publicar en manuscrito inserta o actualiza el texto y permite trasladarlo a otro capítulo. Arrastrar la tarjeta solo mueve el plan.

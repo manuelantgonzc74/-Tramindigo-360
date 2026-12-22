@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Un mapa conserva su imagen original de Tramíndigo. Las capas vectoriales usan
 // fracciones de ancho y alto, por lo que cambiar el tamaño no desplaza las rutas.
+import {tr} from './ui44'
 const kinds=['Viaje','Comercio','Frontera','Región']
 const colors=['#7146db','#13756e','#cc473d','#266fba']
 const point=p=>p&&[p.x,p.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1)
@@ -10,7 +11,8 @@ export function validLayers5(map){
   return (map.epoch5==null||typeof map.epoch5==='string') &&
     (map.width5==null||range(map.width5,.01,1e8)) &&
     (map.layers5==null||Array.isArray(map.layers5)&&map.layers5.length<=200&&map.layers5.every(l=>
-      l&&kinds.includes(l.kind)&&typeof l.name==='string'&&typeof l.who==='string'&&
+      l&&(l.log53==null||typeof l.log53==='string'&&l.log53.length<=2000)&&
+      (l.chapter53==null||typeof l.chapter53==='string'&&l.chapter53.length<=200)&&kinds.includes(l.kind)&&typeof l.name==='string'&&typeof l.who==='string'&&
       typeof l.visible==='boolean'&&shade(l.color)&&range(l.pace,.01,1e7)&&
       Array.isArray(l.path)&&l.path.length<=500&&l.path.every(point)))
 }
@@ -132,6 +134,20 @@ export function renderLayers5({pane,img,canvas,map,button,schedule,book,updateEp
       }
       const actions=document.createElement('div')
       actions.className='realmBar'
+      // El nombre queda como referencia histórica aunque se elimine el capítulo.
+      const log=document.createElement('details'),summary=document.createElement('summary')
+      summary.textContent=tr('Diario de ruta')
+      const ref=document.createElement('select'),memo=document.createElement('textarea')
+      ref.setAttribute('aria-label',tr('Capítulo'))
+      ref.add(new Option(tr('Sin capítulo'),''))
+      const titles=new Set(book.lists[0].map(c=>c.title.slice(0,200)).filter(Boolean))
+      if(l.chapter53)titles.add(l.chapter53)
+      for(const title of titles)ref.add(new Option(title,title))
+      ref.value=l.chapter53||''
+      ref.onchange=()=>{l.chapter53=ref.value;schedule()}
+      memo.maxLength=2000;memo.placeholder=tr('Acontecimientos');memo.value=l.log53||''
+      memo.oninput=()=>{l.log53=memo.value;schedule()}
+      log.append(summary,ref,memo);row.append(log)
       const edit=button(actions,'Trazar',()=>{current=l;l.visible=true;schedule();draw()})
       edit.disabled=l===current
       button(actions,'Eliminar capa',()=>{
