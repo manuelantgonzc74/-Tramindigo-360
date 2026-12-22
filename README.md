@@ -1,12 +1,42 @@
 <div align="center">
   <img src="icono.png" alt="" width="92">
   <h1>Tramíndigo</h1>
-  <p>Planifica, escribe y revisa tu novela sin conexión, sin cuenta y sin suscripciones.</p>
+  <p>Planifica, escribe y revisa tu novela sin conexión. Tus proyectos se guardan en tu equipo.</p>
   <p><strong>Versión estable 5.3.0</strong> · Windows · macOS · Linux con Flatpak</p>
-  <p><strong><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest">Descargar Tramíndigo gratis</a></strong> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.0/Manual-Tramindigo-5.3.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
+  <p><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest"><strong>Descargar gratis</strong></a> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.0/Manual-Tramindigo-5.3.0.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
 </div>
 
-![Tramíndigo 5 con pestañas, un capítulo abierto y carpetas anidadas](docs/imagenes/5.0.0/escritorio.png)
+Tramíndigo es una aplicación de escritorio gratuita y de código abierto para escribir novelas. Organiza capítulos, personajes y lugares en un mismo proyecto, compara borradores y prepara tu libro para impresión o lectura digital. Puedes trabajar sin crear una cuenta ni pagar una suscripción.
+
+![Editor de Tramíndigo 5.3.0 en modo oscuro con el capítulo La isla invisible y el índice de la novela](docs/imagenes/5.3.0/manuscrito.jpg)
+
+[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Código fuente y pruebas](#código-fuente-y-pruebas) · [Comunidad](#proyecto-y-comunidad)
+
+## Novedades de la 5.3.0 · Taller del escritor
+
+Abre **Herramientas → Taller del escritor**. Si quieres saber dónde repites una palabra, entra en **Diagnóstico**, pulsa uno de los términos frecuentes y elige un capítulo entre los resultados. También puedes abrir **Buscar** con **Ctrl+K** en Windows y Linux o **Cmd+K** en macOS para consultar el manuscrito, los personajes, los lugares y las notas.
+
+| Diagnóstico | Glosario | Hábitos |
+| --- | --- | --- |
+| [![Recuento de palabras, diálogo estimado y términos frecuentes](docs/imagenes/5.3.0/diagnostico.jpg)](docs/imagenes/5.3.0/diagnostico.jpg) | [![Glosario de la novela con los términos Isla de Nácar y Guardaluz](docs/imagenes/5.3.0/glosario.jpg)](docs/imagenes/5.3.0/glosario.jpg) | [![Calendario de ocho semanas, mejor racha y días estimados hasta la meta](docs/imagenes/5.3.0/habitos.jpg)](docs/imagenes/5.3.0/habitos.jpg) |
+| Compara la extensión de los capítulos y consulta las estimaciones de diálogo y tiempo de lectura. | Define palabras de tu mundo ficticio. El corrector local reconoce los términos de cada novela. | Consulta los últimos 56 días y estima cuánto tardarás en llegar a tu meta al ritmo actual. |
+
+*Pulsa las imágenes para ampliarlas. Las capturas muestran una novela ficticia y datos de actividad de ejemplo.*
+
+- **Continuidad** compara los hechos que registraste para cada personaje. Si en una misma fecha anotaste dos lugares distintos o dos valores para el mismo atributo, abre los capítulos relacionados y decide si hay una contradicción.
+- **Historial** permite guardar y comparar borradores de un capítulo. Al recuperar uno, Tramíndigo conserva el texto actual como otro borrador.
+- **Revisión** reúne comentarios y propuestas pendientes. Para sugerir una sustitución, selecciona en el editor un fragmento que aparezca una sola vez y tenga un formato uniforme. Abre **Revisión → Proponer cambio**.
+- **Diario de ruta** está en **Novela → Reinos de fantasía**. Abre un mapa y despliega el diario de una capa para anotar acontecimientos y elegir un capítulo de referencia. Si cambias su título, actualiza la referencia manualmente.
+
+[Notas de la versión](Notas530.md) · [Descargas y sumas de verificación](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.3.0)
+
+## Primeros pasos
+
+1. Crea una novela o abre un archivo `.tramindigo` desde **Archivo**.
+2. En **Manuscrito**, elige un capítulo y empieza a escribir. Si prefieres planificar antes, usa la pizarra para ordenar las sinopsis.
+3. Guarda una copia de tu proyecto antes de hacer cambios importantes. Para rescatar trabajo anterior, consulta la [guía de recuperación](docRecovery5.md).
+
+El [manual de usuario de 132 páginas](Manual-Tramindigo-5.3.0.pdf) comienza con el Taller del escritor. Después encontrarás las herramientas de escenas y revisión, seguidas de la guía ilustrada con su índice.
 
 ### Cómo abrir varios capítulos en la barra superior
 
@@ -14,13 +44,75 @@ En **Vista → Pestañas y favoritos**, pulsa **Mostrar pestañas**. Aparecerá 
 
 Puedes abrir también personajes, lugares y notas. Marca una ficha con **☆** y activa **Solo favoritos** para encontrarla enseguida.
 
-## Taller del escritor 5.3.0
+## Retoma la escritura donde la dejaste
 
-Abre **Herramientas → Taller del escritor** para analizar el manuscrito, consultar posibles conflictos, gestionar el glosario, comparar borradores y revisar tu actividad. **Ctrl+K** o **Cmd+K** busca también personajes, lugares y notas. Consulta el diario de cada capa del atlas.
+Pulsa **Continuar** para volver al último archivo abierto. Si desactivaste la pantalla de bienvenida, Tramíndigo intentará abrirlo al iniciar. El tema, la paleta y los patrones se guardan en cada equipo.
 
-[Novedades](Notas530.md) · [Manual actualizado](Manual-Tramindigo-5.3.0.pdf) · [Compilaciones de prueba](https://github.com/manuelantgonzc74/-Tramindigo-360/actions?query=branch%3Adesarrollo%2F5.3.0)
+¿Ves una página en blanco después de actualizar desde la 4.0.1? El borrador de la biblioteca local y el archivo externo son independientes. Elige **Reabrir último archivo** o **Archivo → Abrir** y selecciona tu novela `.tramindigo`. Si la versión anterior olvidó tus preferencias, aplícalas una vez en **Vista**.
 
-En Windows 11, monitor53/Abrir.cmd compila Monitor.cs con .NET Framework y muestra los pasos de GitHub Actions cada 75 segundos. No requiere cuenta.
+## Instalación
+
+Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest) y busca **Assets**. Los archivos «Source code» son para quienes quieran compilar el programa.
+
+| Equipo | Archivo que debes elegir | Instalación |
+| --- | --- | --- |
+| Windows x64 | `Tramindigo-5.3.0-Windows.zip` | Extrae el ZIP y abre el instalador. Requiere Microsoft Edge WebView2 Runtime. |
+| Mac con Apple Silicon | `Tramindigo-5.3.0-macOS-arm64.zip` | Descomprime y arrastra la app a Aplicaciones. |
+| Mac con Intel | `Tramindigo-5.3.0-macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
+| Linux x86-64 | `Tramindigo-5.3.0-Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
+
+Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 5.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.0/SHA256SUMS.txt).
+
+### Linux con Flatpak
+
+El paquete declara una clasificación OARS 1.1 para todos los públicos. La ventana se adapta al espacio disponible a partir de 600 píxeles en el lado corto. Recomendamos 1024 × 600 píxeles o más.
+
+[Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
+
+Desde la carpeta de descarga de la 5.3.0, ejecuta
+
+```sh
+flatpak install --user --bundle ./Tramindigo-5.3.0-Linux-x86_64.flatpak
+flatpak run com.tramindigo.Tramindigo
+```
+
+La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-only, utiliza **Wayland** cuando está disponible y conserva **X11** como alternativa.
+
+<details>
+<summary>Ya tenía el Flatpak 4.0.2 o el antiguo DEB</summary>
+
+**Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
+
+```sh
+flatpak install --user --reinstall --bundle ./Tramindigo-5.3.0-Linux-x86_64.flatpak
+```
+
+**Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
+
+</details>
+
+## De la primera idea al libro
+
+| Organiza la historia | Escribe en el orden que prefieras |
+| --- | --- |
+| ![Pizarra con seis capítulos y sus sinopsis](docs/imagenes/4.0.3/pizarra.png) | ![Creación del capítulo 10 en la carpeta Segunda parte](docs/imagenes/4.0.3/capitulo.png) |
+| Lee las sinopsis en la pizarra para detectar saltos en la trama. Completa la planificación con mapas mentales, fichas de personajes y lugares. | ¿Ya sabes qué sucede en el capítulo 10? Asígnale su número y su carpeta sin crear capítulos vacíos. Puedes cambiar el orden más tarde. |
+
+| Personaliza el manuscrito | Revisa dos capítulos a la vez |
+| --- | --- |
+| ![Manuscrito en tema claro con patrones de caligrafía y controles de formato](docs/imagenes/4.0.3/manuscrito.png) | ![La señal y El mapa de sal abiertos en paralelo](docs/imagenes/4.0.3/paralelo.png) |
+| Ajusta la tipografía y las sangrías, define una meta diaria o activa el modo concentración con sonidos ambientales. | Compara el final de una escena con el inicio de la siguiente. Edita ambos textos sin cambiar de ventana. |
+
+Estas últimas capturas muestran la interfaz de la versión 4.0.3 con *La última luz*, una novela ficticia creada para esta demostración. Pulsa cada imagen para ampliarla.
+
+- **Investigación**. Guarda notas, imágenes y grabaciones de voz junto al manuscrito.
+- **Revisión**. Consulta sugerencias de ortografía, gramática y estilo. También puedes conectar un modelo de IA local.
+- **Publicación**. Previsualiza el libro impreso y exporta a PDF, DOCX o EPUB.
+
+## Versiones anteriores
+
+<details>
+<summary>Ver las novedades y capturas de la 5.0.0 a la 5.2.0</summary>
 
 ## Tramíndigo 5.2.0 · Escenas y revisión local
 
@@ -55,13 +147,7 @@ En **Vista → Personalizar accesos** elige qué herramientas se ven en la barra
 | --- | --- |
 | ![Búsqueda de mapa mental en Personalizar accesos](docs/imagenes/5.0.2/accesos.png) | ![Manuscrito numerado con accesos a Mapa mental y Compilar libro impreso](docs/imagenes/5.0.2/barras.png) |
 
-[Descarga y notas de la versión 5.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.3.0) · [Prueba de escritura](testSheets.mjs) · [Prueba de accesos](testAccess502.mjs) · [Lectura](testReader502.mjs) · [Voces](testSpeech502.mjs) · [Papelera de mapas](testMapBin502.mjs)
-
-### Manual de usuario 5.3.0
-
-<a href="Manual-Tramindigo-5.3.0.pdf"><img src="docs/imagenes/5.1.0/portada-manual.png" alt="Portada del manual de Tramíndigo, con un libro abierto, una pluma y un faro junto al río" width="210"></a>
-
-[Abre el manual ilustrado](Manual-Tramindigo-5.3.0.pdf) y consulta el suplemento inicial del Taller del escritor y el índice de la guía base. El índice interactivo organiza 120 temas en 12 secciones. Desde cada tema puedes regresar al índice con un clic. Consulta las páginas 17 y 18 para personalizar accesos, la 49 y la 50 para escribir con hojas numeradas y la 122 y la 123 para configurar los avisos de actualización. En la página 127 encontrarás una lista para revisar el libro antes de entregarlo.
+[Prueba de escritura](testSheets.mjs) · [Prueba de accesos](testAccess502.mjs) · [Lectura](testReader502.mjs) · [Voces](testSpeech502.mjs) · [Papelera de mapas](testMapBin502.mjs)
 
 ## Tramíndigo 5.0.1 · Avisos de actualización
 
@@ -110,6 +196,8 @@ Guarda primero una copia externa de tus novelas y de tu biblioteca. En la 4.7.2 
 En **Archivo → [Recuperar versión anterior](docRecovery5.md)** puedes revisar las copias disponibles y guardar un libro aparte o añadir el texto de un capítulo al final del manuscrito. Para conservar adjuntos y notas al pie, recupera la copia completa. Mantén también un respaldo externo.
 
 [Notas de publicación](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.0.0) · [Manual en PDF](Manual-Tramindigo-5.0.0.pdf) · [Continuidad y tramas](docContinuity5.md) · [19 capturas de ejemplo](docs/imagenes/5.0.0) · [Pruebas de la versión](PRUEBAS-5.md)
+
+</details>
 
 <details>
 <summary>Ver las novedades y capturas de la serie 4</summary>
@@ -284,76 +372,15 @@ Cada meta se guarda con su capítulo en el archivo `.tramindigo` y se conserva a
 
 El paquete incluye la clasificación OARS 1.1 para todos los públicos y datos sobre el tamaño de pantalla compatible. Si reduces la ventana, el editor adapta la distribución. Para trabajar con comodidad, recomendamos **1024 × 600 píxeles** o más.
 
-[Ver las notas de la versión y descargar Tramíndigo 5.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.3.0)
-
-</details>
-
-## Retoma la escritura donde la dejaste
-
-Pulsa **Continuar** para volver al último archivo abierto. Si desactivaste la pantalla de bienvenida, Tramíndigo intentará abrirlo al iniciar. El tema, la paleta y los patrones se guardan en cada equipo.
-
-¿Ves una página en blanco después de actualizar desde la 4.0.1? El borrador de la biblioteca local y el archivo externo son independientes. Elige **Reabrir último archivo** o **Archivo → Abrir** y selecciona tu novela `.tramindigo`. Si la versión anterior olvidó tus preferencias, aplícalas una vez en **Vista**.
-
-## De la primera idea al libro
-
-| Organiza la historia | Escribe en el orden que prefieras |
-| --- | --- |
-| ![Pizarra con seis capítulos y sus sinopsis](docs/imagenes/4.0.3/pizarra.png) | ![Creación del capítulo 10 en la carpeta Segunda parte](docs/imagenes/4.0.3/capitulo.png) |
-| Lee las sinopsis en la pizarra para detectar saltos en la trama. Completa la planificación con mapas mentales, fichas de personajes y lugares. | ¿Ya sabes qué sucede en el capítulo 10? Asígnale su número y su carpeta sin crear capítulos vacíos. Puedes cambiar el orden más tarde. |
-
-| Personaliza el manuscrito | Revisa dos capítulos a la vez |
-| --- | --- |
-| ![Manuscrito en tema claro con patrones de caligrafía y controles de formato](docs/imagenes/4.0.3/manuscrito.png) | ![La señal y El mapa de sal abiertos en paralelo](docs/imagenes/4.0.3/paralelo.png) |
-| Ajusta la tipografía y las sangrías, define una meta diaria o activa el modo concentración con sonidos ambientales. | Compara el final de una escena con el inicio de la siguiente. Edita ambos textos sin cambiar de ventana. |
-
-Estas últimas capturas muestran la interfaz de la versión 4.0.3 con *La última luz*, una novela ficticia creada para esta demostración. Pulsa cada imagen para ampliarla.
-
-- **Investigación**. Guarda notas, imágenes y grabaciones de voz junto al manuscrito.
-- **Revisión**. Consulta sugerencias de ortografía, gramática y estilo. También puedes conectar un modelo de IA local.
-- **Publicación**. Previsualiza el libro impreso y exporta a PDF, DOCX o EPUB.
-
-## Instalación
-
-Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest) y busca **Assets**. Los archivos «Source code» son para quienes quieran compilar el programa.
-
-| Equipo | Archivo que debes elegir | Instalación |
-| --- | --- | --- |
-| Windows x64 | `Windows.zip` | Extrae el ZIP y abre el instalador. Requiere Microsoft Edge WebView2 Runtime. |
-| Mac con Apple Silicon | `macOS-arm64.zip` | Descomprime y arrastra la app a Aplicaciones. |
-| Mac con Intel | `macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
-| Linux x86-64 | `Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
-
-Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 5.3.0](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.0/SHA256SUMS.txt).
-
-### Linux con Flatpak
-
-El paquete declara una clasificación OARS 1.1 para todos los públicos. La ventana se adapta al espacio disponible a partir de 600 píxeles en el lado corto. Recomendamos 1024 × 600 píxeles o más.
-
-[Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
-
-Desde la carpeta de descarga de la 5.3.0, ejecuta
-
-```sh
-flatpak install --user --bundle ./Tramindigo-5.3.0-Linux-x86_64.flatpak
-flatpak run com.tramindigo.Tramindigo
-```
-
-La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-only, utiliza **Wayland** cuando está disponible y conserva **X11** como alternativa.
-
-<details>
-<summary>Ya tenía el Flatpak 4.0.2 o el antiguo DEB</summary>
-
-**Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
-
-```sh
-flatpak install --user --reinstall --bundle ./Tramindigo-5.3.0-Linux-x86_64.flatpak
-```
-
-**Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
-
 </details>
 
 ## Código fuente y pruebas
+
+### Taller del escritor
+
+El panel está en [panel53.js](panel53.js) y sus estilos en [panel53.css](panel53.css). [test530.mjs](test530.mjs) comprueba la búsqueda, el glosario, la recuperación de borradores y el diseño en los cuatro idiomas de la interfaz. [testWorld5.mjs](testWorld5.mjs) comprueba el diario de ruta y las capas del mapa.
+
+Para seguir la compilación de la rama `estable/5.3.0` en Windows 11, guarda los dos archivos de [monitor53](monitor53) en la misma carpeta y ejecuta `Abrir.cmd`. El script compila `Monitor.cs` con .NET Framework. La ventana consulta GitHub cada 75 segundos y muestra los pasos de la última ejecución de esa rama.
 
 ### Guía para revisar el código
 
@@ -391,6 +418,8 @@ Consulta el [proceso de compilación de Windows y macOS](https://github.com/manu
 Creado en República Dominicana por **Manuel Antonio González Cabrera**, escritor y autor, como un aporte a quienes aman escribir.
 
 **Enlaces oficiales** · [Tramíndigo](https://tramindigo.com/) · [Sitio web de Manuel Antonio González Cabrera](https://manuelantoniogonzalezcabrera.com/) · [Blog del autor](https://blog.manuelantoniogonzalezcabrera.com/)
+
+Si ya usas Tramíndigo, [comparte tu experiencia en AlternativeTo](https://alternativeto.net/software/tramindigo/about/). Puedes contar qué te resultó útil al escribir y qué mejorarías.
 
 [Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
 
