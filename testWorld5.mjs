@@ -80,6 +80,12 @@ try{
  await eye.uncheck()
  assert.equal(await p.locator('.realmCanvas polyline').count(),0)
  await eye.check()
+ await p.click('.layer5 details summary')
+ await p.selectOption('.layer5 details select',{index:1})
+ await p.fill('.layer5 textarea','Alba llega al puerto')
+ await p.waitForTimeout(1600)
+ assert.ok(content.includes('Alba llega al puerto'))
+ assert.ok(content.includes('"chapter53":"Isla del norte"'))
  await close()
  await lab()
  const link=async(kind,person)=>{

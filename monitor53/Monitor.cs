@@ -31,8 +31,8 @@ class Monitor : Form {
   timer.Stop();
   info.Text="Consultando GitHub Actions...";
   try{
-   var runs=(await Read("?branch=desarrollo%2F5.3.0&per_page=1")).workflow_runs;
-   if(runs.Length==0)output.Text="Esperando la primera compilación en desarrollo/5.3.0";
+   var runs=(await Read("?branch=estable%2F5.3.0&per_page=1")).workflow_runs;
+   if(runs.Length==0)output.Text="Esperando la primera compilación en estable/5.3.0";
    else{
     var r=runs[0];
     var b=new StringBuilder();

@@ -4,8 +4,11 @@ import {tr} from './ui44'
 import {norm5} from './continuityModel5.mjs'
 import './panel53.css'
 const tabs=['Diagnóstico','Continuidad','Glosario','Historial','Revisión','Buscar','Hábitos']
-export const valid53=b=>b.gloss53==null||Array.isArray(b.gloss53)&&b.gloss53.length<=2000&&
- b.gloss53.every(x=>typeof x?.term==='string'&&x.term.length<=100&&x.term.trim()&&typeof x.meaning==='string'&&x.meaning.length<=1500)
+// Verifica la estructura antes de mostrar o aceptar propuestas de un proyecto importado.
+export const valid53=b=>b.lists[0].every(c=>c.edits52==null||
+ Array.isArray(c.edits52)&&c.edits52.length<=100&&c.edits52.every(x=>
+ typeof x?.from==='string'&&x.from.length>0&&x.from.length<=5000&&
+ typeof x.to==='string'&&x.to.length<=5000))
 export function panel53({b,c,modal,d,go,chapterText,plain,count,daily,snapshot,schedule,restore,diffWordsWithSpace,selection,changes,initial=0}){
  modal('Taller del escritor','<div id="work53"><nav></nav><div id="body53"></div></div>')
  const root=d.querySelector('#body53'), chapters=b.lists[0]
@@ -63,21 +66,21 @@ export function panel53({b,c,modal,d,go,chapterText,plain,count,daily,snapshot,s
   node('p',tr('Posibles conflictos en la misma fecha')+' · '+total)
  }
  function gloss(){
-  const items=b.gloss53||[],term=field('Término'),meaning=field('Definición',1500,'textarea')
+  const items=b.gloss41||[],term=field('Término'),meaning=field('Definición',1500,'textarea')
   let active=null
   const status=node('div','');status.role='status'
   button(root,tr('Guardar'),()=>{
    const name=term.value.trim()
-   if(!name||items.some(x=>x!==active&&norm5(x.term)===norm5(name))||(!active&&items.length>=2000)){
+   if(!name||name.includes("=")||items.some(x=>x!==active&&norm5(x.term)===norm5(name))||(!active&&items.length>=2000)){
     status.textContent=tr('Revisa el término o el límite de 2000 entradas');return
    }
-   const entry={term:name,meaning:meaning.value.trim()}
+   const entry={term:name,def:meaning.value.trim().replace(/[\r\n]+/g,' ')}
    if(active)items[items.indexOf(active)]=entry;else items.push(entry)
-   b.gloss53=items;schedule();open(2)
+   b.gloss41=items;schedule();open(2)
   })
   for(const x of items){
-   const r=row();node('b',x.term,r);node('span',x.meaning,r)
-   button(r,tr('Editar'),()=>{active=x;term.value=x.term;meaning.value=x.meaning;term.focus()})
+   const r=row();node('b',x.term,r);node('span',x.def,r)
+   button(r,tr('Editar'),()=>{active=x;term.value=x.term;meaning.value=x.def;term.focus()})
    button(r,tr('Eliminar'),()=>{if(confirm(tr('Eliminar')+' «'+x.term+'»?')){items.splice(items.indexOf(x),1);schedule();open(2)}})
   }
  }
@@ -106,7 +109,7 @@ export function panel53({b,c,modal,d,go,chapterText,plain,count,daily,snapshot,s
    if(!ch.comments?.length&&!ch.edits52?.length)continue
    const r=row();jump(r,i)
    for(const v of ch.comments||[])node('span',v.quote+' · '+v.text,r)
-   for(const v of ch.edits52||[]){node('del',v.from,r);node('ins',v.to,r)}
+   for(const v of Array.isArray(ch.edits52)?ch.edits52:[]){if(typeof v?.from==='string'&&typeof v.to==='string'){node('del',v.from,r);node('ins',v.to,r)}}
   }
  }
  function search(){

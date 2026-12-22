@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tramindigo-dev53
+  group: tramindigo-release53
   cancel-in-progress: false
 env:
   TAG: ${{ github.event.release.tag_name || github.ref_name }}
@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [ubuntu-24.04, windows-2025, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:

@@ -56,7 +56,8 @@ try{
  await click('Historial');await click('Recuperar')
  await p.waitForFunction(()=>document.querySelector('#text')?.innerText.includes('puerto'))
  await p.waitForTimeout(1600)
- assert.equal(db.books[0].gloss53[0].term,'Setrakaris')
+ assert.equal(db.books[0].gloss41[0].term,'Setrakaris')
+ assert.equal(db.books[0].gloss41[0].def,'<img src=x onerror=alert(1)>')
  assert.match(db.books[0].lists[0][0].drafts[0].html,/isla/)
  for(const [i,name] of ['Diagnóstico','Insights','Diagnostic','Diagnóstico'].entries()){
   db.ui44=i;db.dark=i%2===1
