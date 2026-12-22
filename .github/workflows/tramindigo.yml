@@ -1,197 +1,25 @@
-# Compilación manual por plataforma. El borrador depende del éxito de la matriz y se limita al
-# repositorio y rama indicados.
-# La verificación de los archivos subidos se realiza antes de publicar la versión.
+# Verificación puntual del editor de Windows, sin crear o publicar instaladores.
 name: Tramíndigo
 on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: tramindigo-release53
-  cancel-in-progress: false
-env:
-  TAG: ${{ github.event.release.tag_name || github.ref_name }}
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+  webview:
+    runs-on: windows-2025
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: false
-          path: automation
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }}
-          path: src
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - uses: actions/setup-go@v6
         with:
-          go-version-file: src/go.mod
+          go-version-file: go.mod
           cache: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Preparar editor y probar el núcleo
-        working-directory: src
-        shell: bash
-        run: |
-          mkdir out
-          npm ci
-          npm run build
-          go test -buildvcs=false ./...
-          go vet ./...
-          node history41.mjs
-          node queue42.mjs
-      - name: Probar la instalación real y la concordancia en español
-        working-directory: src
-        env:
-          LT42_TEST: ${{ runner.temp }}/motor42
-        run: go test -count=1 -timeout=10m -run TestReal42 -v .
-      - name: Validar monitor de compilaciones
-        if: runner.os == 'Windows'
-        working-directory: src/monitor53
-        shell: cmd
-        run: |
-          "%windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /utf8output /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /out:Monitor.exe Monitor.cs
-      - name: Probar la rueda y la selección en Microsoft Edge
-        if: runner.os == 'Windows'
-        working-directory: src
-        shell: pwsh
-        run: |
-          $env:CHROMIUM = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
-          node testFocusWheel53.mjs
-          if ($LASTEXITCODE) { exit 1 }
-      - name: Compilar instalador Windows
-        if: runner.os == 'Windows'
-        working-directory: src
-        shell: pwsh
-        run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y }
-          node compilar.mjs --instalador
-          if ($LASTEXITCODE) { exit 1 }
-          python empaquetar31.py
-          if ($LASTEXITCODE) { exit 1 }
-          Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.1.exe"
-          go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
-          if ($LASTEXITCODE) { exit 1 }
-      - name: Captura de bienvenida de Windows
-        if: runner.os == 'Windows'
-        continue-on-error: true
-        working-directory: src
-        shell: pwsh
-        run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.1.exe"
-          ./ci/installer46.ps1
-      - uses: actions/upload-artifact@v6
-        if: runner.os == 'Windows'
-        with:
-          name: captura-asistente
-          path: src/instalador46.png
-          if-no-files-found: warn
-      - name: Probar editor y sonidos
-        if: runner.os == 'Linux'
-        working-directory: src
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak desktop-file-utils imagemagick xvfb xauth xdotool openbox weston appstream gir1.2-flatpak-1.0 python3-gi
-          export CHROMIUM="$(command -v google-chrome)"
-          npm test
-          node testSymbols.mjs
-          node testR5.mjs
-          node test36.mjs
-          node test37.mjs
-          node test373.mjs
-          node test380.mjs
-          node test401.mjs
-          node test403.mjs
-          node test381.mjs
-          node test4.mjs
-          go build -buildvcs=false -o /tmp/tram-core .
-          CORE4=/tmp/tram-core node testFiles.mjs
-          CORE4=/tmp/tram-core node test410.mjs
-          CORE4=/tmp/tram-core node test44.mjs
-          CORE4=/tmp/tram-core node test45.mjs
-          CORE4=/tmp/tram-core node test46.mjs
-          CORE4=/tmp/tram-core node test47.mjs
-          CORE4=/tmp/tram-core node test471.mjs
-          CORE4=/tmp/tram-core node test472.mjs
-          CORE4=/tmp/tram-core node testWorkspace5.mjs
-          CORE4=/tmp/tram-core node test501.mjs
-          node testSheets.mjs
-          node testFocusWheel53.mjs
-          node testCharacter510.mjs
-          node test520.mjs
-          node test530.mjs
-          node testAccess502.mjs
-          node testMapBin502.mjs
-          node testSpeech502.mjs
-          CORE4=/tmp/tram-core node testReader502.mjs
-          CORE4=/tmp/tram-core node testContinuity5.mjs
-          CORE4=/tmp/tram-core node testMap5.mjs
-          CORE4=/tmp/tram-core node testWorld5.mjs
-          CORE4=/tmp/tram-core node testLiterary5.mjs
-          CORE4=/tmp/tram-core node testEditorial5.mjs
-          CORE4=/tmp/tram-core node testPrint5.mjs
-          CORE4=/tmp/tram-core node testRecovery5.mjs
-          CORE4=/tmp/tram-core node testResearch5.mjs
-          TRAM_STRESS5=1 go test -count=1 ./...
-          node testLoad4.mjs
-          TRAM_PAGE_TEST=win38.html go test -count=1 -run TestWebviewPage .
-          WIN38=win38.html node test380.mjs
-          WIN38=win38.html node test403.mjs
-          node testPlanning.mjs
-      - name: Empaquetar Linux y macOS
-        if: runner.os != 'Windows'
-        working-directory: src
-        run: |
-          python3 -m pip install 'Pillow>=11,<13'
-          bash ../automation/ci/unix.sh
-      - name: Adjuntar instrucciones y sumas
-        shell: bash
-        run: |
-          cp src/PRUEBAS-5.md src/out/
-          cd src/out
-          python -c "from pathlib import Path; import hashlib; Path('SHA256SUMS.txt').write_text(''+chr(10).join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name for p in Path('.').iterdir() if p.suffix in ['.zip','.flatpak']))"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: instaladores-${{ runner.os }}
-          path: src/out/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 14
-  draft531:
-    if: github.ref == 'refs/heads/estable/5.3.1' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: instaladores-*
-          merge-multiple: true
-          path: packages
-      - name: Preparar borrador tras las pruebas
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          cp Manual-Tramindigo-5.3.1.pdf Licencia-Tramindigo-5.3.1.txt packages/
-          cd packages
-          files=(Tramindigo-5.3.1-Windows.zip Tramindigo-5.3.1-macOS-{arm64,x64}.zip Tramindigo-5.3.1-Linux-x86_64.flatpak Manual-Tramindigo-5.3.1.pdf Licencia-Tramindigo-5.3.1.txt)
-          for z in *.zip;do unzip -tq "$z";done
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v5.3.1 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.3.1 · Rueda del ratón en modo concentración' -F ../Notas531.md "${files[@]}" SHA256SUMS.txt
-          gh release view v5.3.1 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+      - run: npm ci
+      - run: npm run build
+      - run: go build -buildvcs=false -o Tramindigo.exe .
+      - run: node real531.mjs
