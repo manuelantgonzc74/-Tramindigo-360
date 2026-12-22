@@ -55,6 +55,12 @@ jobs:
         env:
           LT42_TEST: ${{ runner.temp }}/motor42
         run: go test -count=1 -timeout=10m -run TestReal42 -v .
+      - name: Validar monitor de compilaciones
+        if: runner.os == 'Windows'
+        working-directory: src/monitor53
+        shell: cmd
+        run: |
+          "%windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /utf8output /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /out:Monitor.exe Monitor.cs
       - name: Compilar instalador Windows
         if: runner.os == 'Windows'
         working-directory: src
