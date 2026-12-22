@@ -31,8 +31,8 @@ class Monitor : Form {
   timer.Stop();
   info.Text="Consultando GitHub Actions...";
   try{
-   var runs=(await Read("?branch=estable%2F5.3.0&per_page=1")).workflow_runs;
-   if(runs.Length==0)output.Text="Esperando la primera compilación en estable/5.3.0";
+   var runs=(await Read("?branch=estable%2F5.3.1&per_page=1")).workflow_runs;
+   if(runs.Length==0)output.Text="Esperando la primera compilación en estable/5.3.1";
    else{
     var r=runs[0];
     var b=new StringBuilder();
@@ -49,7 +49,7 @@ class Monitor : Form {
   finally{if(!IsDisposed)timer.Start();}
  }
  Monitor(){
-  Text="Tramíndigo 5.3.0   /   Compilaciones";ClientSize=new Size(740,650);Padding=new Padding(18);
+  Text="Tramíndigo 5.3.1   /   Compilaciones";ClientSize=new Size(740,650);Padding=new Padding(18);
   BackColor=output.BackColor;Font=new Font("Segoe UI",10);
   Controls.Add(output);Controls.Add(info);timer.Tick+=(s,e)=>UpdateBuild();Shown+=(s,e)=>UpdateBuild();
   FormClosed+=(s,e)=>timer.Dispose();

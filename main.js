@@ -345,7 +345,27 @@ function revealExit(){
 }
 document.addEventListener('pointermove',e=>{if(focus&&e.clientY<64)revealExit()})
 document.addEventListener('pointerdown',e=>{if(focus&&e.pointerType==='touch'&&e.clientY<64)revealExit()})
+// En pantalla completa de WebView2 desplazamos solo el manuscrito. No
+// capturamos el ratón ni modificamos su posición, el foco o la selección.
+function wheelFocus53(e){
+ if(!focus||e.defaultPrevented||!e.cancelable||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||
+    e.deltaX||!e.deltaY||!(e.target instanceof Element))return
+ const box=e.target.closest('.scroll')
+ if(!box?.querySelector('#text')||e.target.closest('input,textarea,select,dialog,[role="dialog"]'))return
+ // Conservar las unidades de la rueda y dejar el zoom y los gestos mixtos
+ // al sistema. El navegador puede emitir eventos no cancelables en una ráfaga.
+ const unit=e.deltaMode===WheelEvent.DOM_DELTA_PAGE?box.clientHeight:
+   e.deltaMode===WheelEvent.DOM_DELTA_LINE?parseFloat(getComputedStyle($('#text')).lineHeight)||20:1
+ e.preventDefault()
+ box.scrollBy({top:e.deltaY*unit,behavior:'instant'})
+}
+function bindWheelFocus53(on){
+ if(navigator.platform!=='Win32')return
+ if(on)app.addEventListener('wheel',wheelFocus53,{passive:false})
+ else app.removeEventListener('wheel',wheelFocus53)
+}
 async function windowMode(on){
+ bindWheelFocus53(on)
  const id=++screenEpoch
  exitFocus.hidden=!on
  exitFocus.classList.remove('shown')
@@ -356,6 +376,7 @@ async function windowMode(on){
   if(id!==screenEpoch)return
   if(on){focus=false;app.classList.remove('focus');exitFocus.hidden=true;showRefs()}
   else {focus=true;app.classList.add('focus');exitFocus.hidden=false;revealExit()}
+  bindWheelFocus53(focus)
   alert('No se pudo cambiar el modo de pantalla. Vuelve a pulsar F8.')
  }
 }
@@ -2187,7 +2208,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.3.0.txt?raw'
+import terms from './Licencia-Tramindigo-5.3.1.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={

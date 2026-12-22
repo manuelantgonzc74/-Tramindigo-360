@@ -1,4 +1,8 @@
-# Tramíndigo 5.3.0 · Guía de comprobación
+# Tramíndigo 5.3.1 · Guía de comprobación
+
+### Rueda del ratón en Windows 11
+
+En un capítulo de varias pantallas selecciona una frase y pulsa F8. Sin presionar la rueda, gira hacia arriba y abajo. Mueve el puntero al borde superior y verifica que aparezca el botón de salida. Comprueba que la flecha responda, que el texto siga seleccionado y que Esc restaure la ventana. Repite en el modo compatible y con hojas numeradas. El test automatizado del editor se ejecuta con node testFocusWheel53.mjs. La prueba física en el equipo afectado es independiente.
 
 Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación comparte el perfil local de la serie 4. La verificación del guardado y la recuperación local complementan las copias externas.
 
@@ -20,7 +24,7 @@ Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación c
 
 ## Para quienes compilan
 
-En el código fuente etiquetado v5.3.0, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
+En el código fuente etiquetado v5.3.1, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
 
 ```sh
 npm ci

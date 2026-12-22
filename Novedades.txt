@@ -1,3 +1,11 @@
+## Tramíndigo 5.3.1 · Rueda del ratón en modo concentración
+
+En Windows, esta actualización cambia el desplazamiento con la rueda en el manuscrito a pantalla completa para evitar que la flecha se quede fija. Se activa al entrar con F8 o desde Vista. Pulsa Esc para volver al editor.
+
+Se conservan la selección, los atajos con teclas modificadoras y el desplazamiento habitual fuera de concentración. La corrección se dirige al caso comunicado en Windows 11. Falta confirmar el resultado con el ratón y el equipo originales. Si vuelve a ocurrir, indica si también sucede al iniciar con el acceso en modo compatible.
+
+Guarda una copia externa de tus novelas y cierra Tramíndigo antes de instalar. Windows sin firma comercial y macOS sin notarización de Apple.
+
 ## Tramíndigo 5.3.0 · Taller del escritor
 
 Haz una copia de tus archivos antes de actualizar. Cierra la aplicación e instala el paquete de tu plataforma. Windows sin firma comercial y macOS sin notarización de Apple.

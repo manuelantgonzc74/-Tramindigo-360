@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-latest]
+        os: [ubuntu-24.04, windows-2025, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -61,6 +61,14 @@ jobs:
         shell: cmd
         run: |
           "%windir%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /utf8output /target:winexe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /out:Monitor.exe Monitor.cs
+      - name: Probar la rueda y la selección en Microsoft Edge
+        if: runner.os == 'Windows'
+        working-directory: src
+        shell: pwsh
+        run: |
+          $env:CHROMIUM = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+          node testFocusWheel53.mjs
+          if ($LASTEXITCODE) { exit 1 }
       - name: Compilar instalador Windows
         if: runner.os == 'Windows'
         working-directory: src
@@ -72,7 +80,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.0.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.1.exe"
           go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
           if ($LASTEXITCODE) { exit 1 }
       - name: Captura de bienvenida de Windows
@@ -81,7 +89,7 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.0.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.1.exe"
           ./ci/installer46.ps1
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Windows'
@@ -119,6 +127,7 @@ jobs:
           CORE4=/tmp/tram-core node testWorkspace5.mjs
           CORE4=/tmp/tram-core node test501.mjs
           node testSheets.mjs
+          node testFocusWheel53.mjs
           node testCharacter510.mjs
           node test520.mjs
           node test530.mjs
@@ -159,8 +168,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft530:
-    if: github.ref == 'refs/heads/estable/5.3.0' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft531:
+    if: github.ref == 'refs/heads/estable/5.3.1' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -179,10 +188,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-5.3.0.pdf Licencia-Tramindigo-5.3.0.txt packages/
+          cp Manual-Tramindigo-5.3.1.pdf Licencia-Tramindigo-5.3.1.txt packages/
           cd packages
-          files=(Tramindigo-5.3.0-Windows.zip Tramindigo-5.3.0-macOS-{arm64,x64}.zip Tramindigo-5.3.0-Linux-x86_64.flatpak Manual-Tramindigo-5.3.0.pdf Licencia-Tramindigo-5.3.0.txt)
+          files=(Tramindigo-5.3.1-Windows.zip Tramindigo-5.3.1-macOS-{arm64,x64}.zip Tramindigo-5.3.1-Linux-x86_64.flatpak Manual-Tramindigo-5.3.1.pdf Licencia-Tramindigo-5.3.1.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v5.3.0 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.3.0 · Taller del escritor' -F ../Notas530.md "${files[@]}" SHA256SUMS.txt
-          gh release view v5.3.0 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v5.3.1 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.3.1 · Rueda del ratón en modo concentración' -F ../Notas531.md "${files[@]}" SHA256SUMS.txt
+          gh release view v5.3.1 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
