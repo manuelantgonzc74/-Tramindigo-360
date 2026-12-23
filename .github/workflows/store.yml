@@ -1,0 +1,55 @@
+# Preparar MSIX para Partner Center. No publica ni usa credenciales.
+name: Tramindigo MSIX
+on:
+  push:
+    branches: [tienda/msix-531]
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: node compilar.mjs
+        env:
+          VITE_MSIX: '1'
+      - run: go test -buildvcs=false ./...
+      - run: python -m pip install "Pillow>=11,<13"
+      - run: python ci/msix.py
+        env:
+          MSIX_NAME: 'ManuelAntonioGonzlezCabre.Tramndigo'
+          MSIX_PUBLISHER: 'CN=73895AF8-68F3-4418-8DB8-962880F08E5F'
+          MSIX_DISPLAY: 'Manuel Antonio González Cabrera'
+      - shell: pwsh
+        run: |
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (!$sdk) { throw "Falta MakeAppx" }
+          & $sdk.FullName pack /d msix-stage /p Tramindigo-x64.msix /o
+          if ($LASTEXITCODE) { exit 1 }
+          & $sdk.FullName unpack /p Tramindigo-x64.msix /d verify-msix
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($file in 'Tramindigo.exe','AppxManifest.xml','Logo44.png','Logo50.png','Logo150.png') {
+            if (!(Test-Path "verify-msix/$file")) { throw $file }
+          }
+          Get-FileHash Tramindigo-x64.msix | Format-List
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Tramindigo-Store-x64
+          path: Tramindigo-x64.msix
+          if-no-files-found: error

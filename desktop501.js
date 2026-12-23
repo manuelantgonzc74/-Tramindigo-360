@@ -16,6 +16,11 @@ async function bounded(promise,ms){
  }finally{clearTimeout(timer)}
 }
 export function desktopUpdates501({request,modal,d,version,newer,releaseLink,quiet}){
+ // La edición MSIX recibe las actualizaciones desde la biblioteca de la tienda.
+ if(import.meta.env?.VITE_MSIX==='1')return {
+  init(){},
+  open(){modal('Tramíndigo '+version,'<p>Abre Microsoft Store y busca actualizaciones en la biblioteca.</p>')}
+ }
  let initialized=false,enabled=false,loading=true,saving=false,inFlight=false
  let tag='',failed=false,problem='',early,daily,retry,unread=false,manual=false
  const $=id=>d.querySelector('#'+id)
