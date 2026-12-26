@@ -17,6 +17,12 @@ try{
  const novel={title:'Mareas',goal:100000,index:0,lists:[[ch,item('Dos','<p>Alba</p>')],[],[actor],[],[]]}
  let db={id:0,welcome:false,tips:false,ribbon:false,dark:false,books:[novel],seconds4:25}
  let rev=0,as=0,pending=false,opened=0
+ // Retener una escritura permite reproducir una segunda edición durante
+ // el guardado sin depender de la velocidad del disco de cada equipo.
+ let hold=false,started,release
+ const startedWriting=new Promise(resolve=>started=resolve)
+ const resumeWriting=new Promise(resolve=>release=resolve)
+ const writes=[]
  const files=[]
  await page.exposeFunction('plumaAPI',(_,a,v)=>{
   if(a==='load')return {rev,content:JSON.stringify(db)}
@@ -27,7 +33,15 @@ try{
   if(a==='docChoose'){opened++;return {path:'externo.tramindigo'}}
   if(a==='docRead')return {hash:'prueba',library:{id:0,books:[novel]}}
   if(a==='docAs'){files[++as]=v.library;return {path:as+'.tramindigo'}}
-  if(a==='docWrite'){files[as]=v.library;return true}
+  if(a==='docWrite'){
+   files[as]=v.library
+   if(hold){
+    writes.push(v.library.books[0].lists[0][0].body)
+    started()
+    return resumeWriting
+   }
+   return true
+  }
   if(a==='updatePrefs501')return {auto:false}
   return true
  })
@@ -68,6 +82,22 @@ try{
  await page.click('.top37 button')
  await page.waitForFunction(()=>document.title.startsWith('externo.'))
  check(files[2].books[0].lists[0][0].body.includes('Edición en paralelo'),'Edición en paralelo perdida al cambiar de archivo')
+ hold=true
+ await page.fill('#text','Primera edición')
+ const firstHTML=await page.innerHTML('#text')
+ await page.keyboard.press('F5')
+ await Promise.race([startedWriting,page.waitForTimeout(3000)])
+ assert.equal(writes.length,1)
+ await page.fill('#text','Segunda edición')
+ const secondHTML=await page.innerHTML('#text')
+ release(true)
+ // La segunda edición ya tiene un temporizador de 25 segundos. Programar
+ // otro de 150 ms adelantaría el guardado y dejaría activo el primero.
+ await page.waitForTimeout(600)
+ check(writes.length===1,'Temporizador duplicado de autoguardado')
+ await page.keyboard.press('Control+s')
+ await page.waitForFunction(()=>!document.querySelector('#app').inert&&document.querySelector('#sync').textContent.includes('.tramindigo'))
+ assert.deepEqual(writes,[firstHTML,secondHTML])
  assert.deepEqual(errors,[])
  assert.deepEqual(fail,[])
  console.log('OK guardado, búsqueda, sustitución y edición en paralelo')

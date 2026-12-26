@@ -1,5 +1,6 @@
 ## Tramíndigo 5.3.2 · Estabilidad al escribir y guardar manuscritos
 
+- El autoguardado respeta el intervalo elegido si sigues escribiendo mientras se guarda el archivo.
 - Al escribir en un capítulo largo, el contador reutiliza el recuento de los fragmentos que no han cambiado.
 - Si abres otro archivo desde el sistema durante la edición en paralelo o continua, Tramíndigo espera a que cierres esa vista y guarda lo pendiente antes de cambiar de novela.
 - Guardar como conserva el tema que acabas de elegir. Los ajustes del editor permanecen en el equipo.

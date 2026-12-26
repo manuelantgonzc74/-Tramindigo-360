@@ -1102,6 +1102,12 @@ function schedule(mode) {
 // Una pulsación durante el guardado cambia serial. Al terminar la escritura,
 // solo se limpia dirty si seguimos en la misma edición. De lo contrario se
 // programa otro guardado para incluir lo que se escribió durante la espera.
+// Durante una escritura en disco, schedule() puede haber dejado una nueva
+// edición en espera. Respetar su intervalo y reprogramar solo si ya venció.
+function finishSave(current){
+  dirty = current !== serial;
+  if (dirty && !timer) timer = setTimeout(flush, 150);
+}
 async function flush() {
   clearTimeout(timer);
   timer = null;
@@ -1115,14 +1121,12 @@ async function flush() {
       // el perfil, el aviso debe distinguirlo de un fallo al escribir la novela.
       if(!profileOnly502)await request('docWrite',{library:docData()})
       try{await profile402(true)}catch{
-        dirty=current!==serial
-        if(dirty)timer=setTimeout(flush,150)
+        finishSave(current)
         message('Manuscrito guardado · No se guardó la apariencia',true)
         return
       }
-      dirty=current!==serial
-      if(dirty)timer=setTimeout(flush,150)
-      else fileStatus()
+      finishSave(current)
+      if(!dirty)fileStatus()
       return
     }
     // La biblioteca usa la revisión que devolvió el núcleo. Un conflicto detiene
@@ -1130,9 +1134,9 @@ async function flush() {
     const result = await request("save", { rev: revision, library: db });
     if(result.conflict)throw Error("409");if(!Number.isSafeInteger(result.rev))throw Error();
     revision = result.rev;
-    dirty = current !== serial;
-    if (dirty) timer = setTimeout(flush, 150);
-    else if(result.copyFailed)message("Texto guardado · Falló la copia de seguridad",true)
+    finishSave(current)
+    if(dirty)return
+    if(result.copyFailed)message("Texto guardado · Falló la copia de seguridad",true)
     else message("✓ Guardado en el PC");
   } catch (e) {
     conflict = e.message === "409";

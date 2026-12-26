@@ -4,6 +4,10 @@ from pathlib import Path as P
 import os,shutil,plistlib,struct,json
 from PIL import Image
 base=P('.electron341')
+# El identificador interno de macOS debe avanzar junto al nombre de la versión.
+version=json.loads(P('package.json').read_text())['version']
+major,minor,patch=map(int,version.split('.'))
+build_number=str(major*10000+minor*100+patch)
 def pack():
  data=b'';files={}
  for f in sorted((base/'bundle').iterdir()):
@@ -32,6 +36,6 @@ for a in ['x64','arm64']:
  setup(r,'darwin-'+('amd64' if a=='x64' else a))
  for f in ['LICENSE','LICENSES.chromium.html']:shutil.copy(root/f,r/f)
  info=plistlib.loads((c/'Info.plist').read_bytes())
- info.update(CFBundleDocumentTypes=[dict(CFBundleTypeExtensions=['tramindigo'],CFBundleTypeRole="Editor",CFBundleTypeIconFile="electron.icns",CFBundleTypeName='Proyecto Tramíndigo')],NSMicrophoneUsageDescription='Grabar notas de voz para tus novelas cuando pulses Grabar.',CFBundleName='Tramíndigo',CFBundleDisplayName='Tramíndigo',CFBundleIdentifier='com.tramindigo.desktop4',CFBundleVersion='50200',CFBundleShortVersionString='5.3.2')
+ info.update(CFBundleDocumentTypes=[dict(CFBundleTypeExtensions=['tramindigo'],CFBundleTypeRole="Editor",CFBundleTypeIconFile="electron.icns",CFBundleTypeName='Proyecto Tramíndigo')],NSMicrophoneUsageDescription='Grabar notas de voz para tus novelas cuando pulses Grabar.',CFBundleName='Tramíndigo',CFBundleDisplayName='Tramíndigo',CFBundleIdentifier='com.tramindigo.desktop4',CFBundleVersion=build_number,CFBundleShortVersionString=version)
  (c/'Info.plist').write_bytes(plistlib.dumps(info))
  Image.open(r/'icon.png').convert('RGBA').save(r/'electron.icns')
