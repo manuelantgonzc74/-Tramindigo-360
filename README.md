@@ -8,6 +8,10 @@
 
 Tramíndigo es una aplicación de escritorio gratuita y de código abierto para escribir novelas. Organiza capítulos, personajes y lugares en un mismo proyecto, compara borradores y prepara tu libro para impresión o lectura digital. Puedes trabajar sin crear una cuenta ni pagar una suscripción.
 
+> **Busco programadores que quieran sumarse a Tramíndigo.** Soy escritor y he desarrollado esta herramienta con ayuda de ChatGPT y Codex. Quiero depender cada vez menos de la IA y contar con personas que revisen el código y me ayuden a mantenerlo.
+>
+> [Lee mi carta](#una-carta-del-creador-de-tramíndigo) · [Cómo colaborar](CONTRIBUTING.md) · [Elige una primera tarea](HOJA-DE-RUTA.md)
+
 ![Editor de Tramíndigo 5.3.0 en modo oscuro con el capítulo La isla invisible y el índice de la novela](docs/imagenes/5.3.0/manuscrito.jpg)
 
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Código fuente y pruebas](#código-fuente-y-pruebas) · [Comunidad](#proyecto-y-comunidad)
@@ -428,15 +432,69 @@ go test -buildvcs=false ./...
 
 Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/PRUEBAS-5.md). Para reproducir el Flatpak usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.2/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/.github/workflows/tramindigo.yml).
 
-## Proyecto y comunidad
+## Una carta del creador de Tramíndigo
 
-Creado en República Dominicana por **Manuel Antonio González Cabrera**, escritor y autor, como un aporte a quienes aman escribir.
+Mi nombre es **Manuel Antonio González Cabrera**, soy escritor de ficción especulativa y vivo en la República Dominicana.
+
+Quiero ser completamente transparente con quienes utilizan Tramíndigo y con quienes estén interesados en contribuir a su desarrollo.
+
+**No soy programador. Soy un escritor que quería aportar algo a otros escritores.**
+
+Tramíndigo nació de mis propias necesidades como autor y del deseo de ofrecer una herramienta que permitiera a cualquier persona escribir, organizar y desarrollar sus novelas, independientemente de sus posibilidades económicas.
+
+Gracias a los avances de la inteligencia artificial, particularmente a la asistencia de ChatGPT y Codex de OpenAI, pude materializar una idea que, por mis limitados conocimientos de programación, difícilmente habría podido desarrollar por mi cuenta.
+
+Mi participación ha consistido en concebir el proyecto, definir sus funcionalidades, orientar su diseño, probar la aplicación, identificar problemas y dirigir su evolución desde la perspectiva de un escritor.
+
+Sin embargo, soy consciente de las limitaciones del desarrollo asistido por inteligencia artificial y de la importancia que tienen el conocimiento y la experiencia de los profesionales del desarrollo de software.
+
+### Una invitación a los desarrolladores
+
+Me gustaría que Tramíndigo pudiera evolucionar hasta convertirse en un proyecto desarrollado y mantenido por una comunidad de personas comprometidas con el software libre y la literatura.
+
+Por esa razón, quiero invitar a programadores, ingenieros de software, especialistas en seguridad, diseñadores y demás profesionales interesados a sumarse voluntariamente al proyecto.
+
+Uno de mis principales objetivos es **reducir progresivamente la dependencia de la inteligencia artificial** en el desarrollo de Tramíndigo e incorporar conocimientos, criterios y revisiones humanas independientes.
+
+Toda colaboración será bienvenida, especialmente en las siguientes áreas.
+
+- Revisión y mejora del código fuente.
+- Optimización del rendimiento y la estabilidad.
+- Seguridad y protección de los manuscritos.
+- Mejoras en la arquitectura del software.
+- Desarrollo de nuevas funcionalidades.
+- Compatibilidad con diferentes sistemas operativos.
+- Accesibilidad, documentación y traducciones.
+
+También necesitamos escritores que compartan sus experiencias, prueben la aplicación y nos ayuden a comprender cómo podemos mejorarla.
+
+### Mi compromiso con la comunidad
+
+Mi intención es que Tramíndigo continúe siendo una herramienta libre, gratuita y de código abierto, cuyo desarrollo pueda sostenerse gracias a las contribuciones voluntarias, las donaciones y otras iniciativas de financiación compatibles con su filosofía.
+
+Quiero que quienes participen en este proyecto reciban el reconocimiento que merecen por su trabajo.
+
+Espero que algún día Tramíndigo pueda crecer más allá de lo que imaginé cuando comencé esta aventura y que su futuro esté respaldado por una comunidad capaz de mantenerlo y mejorarlo durante muchos años.
+
+**Yo puedo aportar mi experiencia como escritor. Tú puedes aportar tus conocimientos como desarrollador. Juntos podemos construir una herramienta mejor para quienes aman escribir.**
+
+Gracias por formar parte de esta historia.
+
+**Manuel Antonio González Cabrera**
+
+*Escritor, fundador y director del proyecto Tramíndigo*
+
+República Dominicana 🇩🇴
+
+[Cómo colaborar](CONTRIBUTING.md) · [Ideas para tu primera contribución](HOJA-DE-RUTA.md) · [Ver tareas y propuestas en GitHub](https://github.com/manuelantgonzc74/-Tramindigo-360/issues)
+
+## Proyecto y comunidad
 
 **Enlaces oficiales** · [Tramíndigo](https://tramindigo.com/) · [Sitio web de Manuel Antonio González Cabrera](https://manuelantoniogonzalezcabrera.com/) · [Blog del autor](https://blog.manuelantoniogonzalezcabrera.com/)
 
 Si ya usas Tramíndigo, [comparte tu experiencia en AlternativeTo](https://alternativeto.net/software/tramindigo/about/). Puedes contar qué te resultó útil al escribir y qué mejorarías.
 
-[Cómo contribuir](CONTRIBUTING.md) · [Comparativa y próximos pasos](HOJA-DE-RUTA.md)
+[Cómo contribuir](CONTRIBUTING.md) · [Prioridades de colaboración](HOJA-DE-RUTA.md)
 
 ## Licencia
 
@@ -444,11 +502,11 @@ Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentaci
 
 ## Créditos y agradecimientos
 
-**Manuel Antonio González Cabrera**, escritor y autor dominicano, concibió y dirige Tramíndigo. Él define las funciones de la aplicación y decide cómo evoluciona el proyecto.
+**Manuel Antonio González Cabrera**, escritor, fundador y director del proyecto Tramíndigo, define las funciones y orienta el desarrollo desde la República Dominicana.
 
 ### Desarrollo asistido por inteligencia artificial
 
-Manuel utilizó **ChatGPT, de OpenAI**, como herramienta de apoyo para planificar las funciones, diseñar la interfaz, escribir y depurar código y preparar la documentación.
+Manuel utilizó **ChatGPT y Codex, de OpenAI**, como herramientas de apoyo para planificar las funciones, diseñar la interfaz, escribir y depurar código y preparar la documentación.
 
 Tramíndigo es un proyecto independiente. OpenAI no lo patrocina, respalda ni administra.
 
