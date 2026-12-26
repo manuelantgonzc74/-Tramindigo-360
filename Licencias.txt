@@ -1,4 +1,4 @@
-AVISOS DE TERCEROS · TRAMÍNDIGO 5.3.1
+AVISOS DE TERCEROS · TRAMÍNDIGO 5.3.2
 Cada componente conserva su licencia.
 DOMPurify 3.5.1 se usa bajo MPL 2.0. Código original sin cambios disponible en
 https://github.com/cure53/DOMPurify/tree/3.5.1
@@ -3182,7 +3182,7 @@ http://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/
 *                                                                     *
 ***********************************************************************
 
-Los diccionarios francés y portugués se redistribuyen bajo MPL 2.0 (https://mozilla.org/MPL/2.0/). Fuentes y avisos de los tres diccionarios en https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.1/languages
+Los diccionarios francés y portugués se redistribuyen bajo MPL 2.0 (https://mozilla.org/MPL/2.0/). Fuentes y avisos de los tres diccionarios en https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.2/languages
 
 bookfonts/Cardo.txt
 Copyright (c) 2002-2011, David J. Perry (hospes02@scholarsfonts.net)
@@ -3602,7 +3602,7 @@ License: GPL-2+
  On Debian systems, the complete text of the GNU General
  Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
 
-Tramíndigo 5.3.1 · Separación silábica · hyphen 1.14.1 · https://www.npmjs.com/package/hyphen
+Tramíndigo 5.3.2 · Separación silábica · hyphen 1.14.1 · https://www.npmjs.com/package/hyphen
 ISC License (ISC)
 
 Copyright (c) 2026, Yevhen Tiurin <yevhentiurin@gmail.com>
@@ -3652,7 +3652,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Tramíndigo 5.3.1 · Lectura en voz alta sin conexión
+Tramíndigo 5.3.2 · Lectura en voz alta sin conexión
 
 meSpeak, paquete npm mespeak 2.0.2, GNU GPL. La cabecera del módulo indica
 meSpeak 1.9.6. © 2011–2014 Norbert Landsteiner. Adaptación para CommonJS
@@ -3677,4 +3677,4 @@ Portugal, francés, alemán, italiano, catalán, neerlandés y polaco. Estas
 voces sintéticas se procesan en el equipo. Las voces opcionales del sistema
 se rigen por las condiciones de sus proveedores.
 
-El texto de la GNU GPL v3 se incluye en Licencia-Tramindigo-5.3.1.txt.
+El texto de la GNU GPL v3 se incluye en Licencia-Tramindigo-5.3.2.txt.

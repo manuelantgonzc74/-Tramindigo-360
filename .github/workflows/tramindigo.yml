@@ -80,7 +80,7 @@ jobs:
           python empaquetar31.py
           if ($LASTEXITCODE) { exit 1 }
           Move-Item ../*-Windows.zip out/
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.2.exe"
           go test -buildvcs=false -count=1 -run 'TestWindowsWizard|TestWindowsEditor46' .
           if ($LASTEXITCODE) { exit 1 }
       - name: Captura de bienvenida de Windows
@@ -89,7 +89,7 @@ jobs:
         working-directory: src
         shell: pwsh
         run: |
-          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.1.exe"
+          $env:TRAM_TEST_SETUP = "Instalar-Tramindigo-5.3.2.exe"
           ./ci/installer46.ps1
       - uses: actions/upload-artifact@v6
         if: runner.os == 'Windows'
@@ -131,6 +131,8 @@ jobs:
           node testCharacter510.mjs
           node test520.mjs
           node test530.mjs
+          node testStability532.mjs
+          CORE4=/tmp/tram-core node testLong532.mjs
           node testAccess502.mjs
           node testMapBin502.mjs
           node testSpeech502.mjs
@@ -168,8 +170,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
-  draft531:
-    if: github.ref == 'refs/heads/estable/5.3.1' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
+  draft532:
+    if: github.ref == 'refs/heads/estable/5.3.2' && github.repository == 'manuelantgonzc74/-Tramindigo-360'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -188,10 +190,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          cp Manual-Tramindigo-5.3.1.pdf Licencia-Tramindigo-5.3.1.txt packages/
+          cp Manual-Tramindigo-5.3.2.pdf Licencia-Tramindigo-5.3.2.txt packages/
           cd packages
-          files=(Tramindigo-5.3.1-Windows.zip Tramindigo-5.3.1-macOS-{arm64,x64}.zip Tramindigo-5.3.1-Linux-x86_64.flatpak Manual-Tramindigo-5.3.1.pdf Licencia-Tramindigo-5.3.1.txt)
+          files=(Tramindigo-5.3.2-Windows.zip Tramindigo-5.3.2-macOS-{arm64,x64}.zip Tramindigo-5.3.2-Linux-x86_64.flatpak Manual-Tramindigo-5.3.2.pdf Licencia-Tramindigo-5.3.2.txt)
           for z in *.zip;do unzip -tq "$z";done
           sha256sum "${files[@]}" > SHA256SUMS.txt
-          gh release create v5.3.1 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.3.1 · Rueda del ratón en modo concentración' -F ../Notas531.md "${files[@]}" SHA256SUMS.txt
-          gh release view v5.3.1 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -
+          gh release create v5.3.2 --draft --target "$GITHUB_SHA" -t 'Tramíndigo 5.3.2 · Estabilidad al escribir y guardar manuscritos' -F ../Notas532.md "${files[@]}" SHA256SUMS.txt
+          gh release view v5.3.2 --json assets --jq '.assets[]|(.digest|ltrimstr("sha256:"))+"  "+.name'|sha256sum -c -

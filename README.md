@@ -2,8 +2,8 @@
   <img src="icono.png" alt="" width="92">
   <h1>Tramíndigo</h1>
   <p>Planifica, escribe y revisa tu novela sin conexión. Tus proyectos se guardan en tu equipo.</p>
-  <p><strong>Versión estable 5.3.1</strong> · Windows · macOS · Linux con Flatpak</p>
-  <p><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest"><strong>Descargar gratis</strong></a> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.1/Manual-Tramindigo-5.3.1.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
+  <p><strong>Versión estable 5.3.2</strong> · Windows · macOS · Linux con Flatpak</p>
+  <p><a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/latest"><strong>Descargar gratis</strong></a> · <a href="https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.2/Manual-Tramindigo-5.3.2.pdf">Manual en PDF</a> · <a href="https://tramindigo.com/">Sitio oficial</a></p>
 </div>
 
 Tramíndigo es una aplicación de escritorio gratuita y de código abierto para escribir novelas. Organiza capítulos, personajes y lugares en un mismo proyecto, compara borradores y prepara tu libro para impresión o lectura digital. Puedes trabajar sin crear una cuenta ni pagar una suscripción.
@@ -11,6 +11,16 @@ Tramíndigo es una aplicación de escritorio gratuita y de código abierto para 
 ![Editor de Tramíndigo 5.3.0 en modo oscuro con el capítulo La isla invisible y el índice de la novela](docs/imagenes/5.3.0/manuscrito.jpg)
 
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Código fuente y pruebas](#código-fuente-y-pruebas) · [Comunidad](#proyecto-y-comunidad)
+
+## Tramíndigo 5.3.2 · Estabilidad al escribir y guardar manuscritos
+
+- Al escribir en un capítulo largo, el contador reutiliza el recuento de los fragmentos que no han cambiado.
+- Si abres otro archivo desde el sistema durante la edición en paralelo o continua, Tramíndigo espera a que cierres esa vista y guarda lo pendiente antes de cambiar de novela.
+- Guardar como conserva el tema que acabas de elegir. Los ajustes del editor permanecen en el equipo.
+- Buscar en el Taller del escritor incluye las sinopsis de la pizarra y los datos de las fichas de personajes.
+- La opción Palabras completas respeta las palabras partidas por un cambio de formato. Los selectores de la vista en paralelo muestran la numeración personalizada.
+
+Las pruebas con el editor y el núcleo local incluyen el guardado y la reapertura de proyectos sintéticos de 100.000, 250.000 y 500.000 palabras con hojas numeradas. Los tiempos dependen del equipo y de la estructura de cada novela.
 
 ## 5.3.1 · Desplazamiento en modo concentración
 
@@ -32,7 +42,7 @@ Abre **Herramientas → Taller del escritor**. Si quieres saber dónde repites u
 - **Revisión** reúne comentarios y propuestas pendientes. Para sugerir una sustitución, selecciona en el editor un fragmento que aparezca una sola vez y tenga un formato uniforme. Abre **Revisión → Proponer cambio**.
 - **Diario de ruta** está en **Novela → Reinos de fantasía**. Abre un mapa y despliega el diario de una capa para anotar acontecimientos y elegir un capítulo de referencia. Si cambias su título, actualiza la referencia manualmente.
 
-[Notas de la versión](Notas531.md) · [Descargas y sumas de verificación](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.3.1)
+[Notas de la versión](Notas532.md) · [Descargas y sumas de verificación](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/tag/v5.3.2)
 
 ## Primeros pasos
 
@@ -40,7 +50,7 @@ Abre **Herramientas → Taller del escritor**. Si quieres saber dónde repites u
 2. En **Manuscrito**, elige un capítulo y empieza a escribir. Si prefieres planificar antes, usa la pizarra para ordenar las sinopsis.
 3. Guarda una copia de tu proyecto antes de hacer cambios importantes. Para rescatar trabajo anterior, consulta la [guía de recuperación](docRecovery5.md).
 
-El [manual de usuario de 132 páginas](Manual-Tramindigo-5.3.1.pdf) comienza con el Taller del escritor. Después encontrarás las herramientas de escenas y revisión, seguidas de la guía ilustrada con su índice.
+El [manual de usuario de 132 páginas](Manual-Tramindigo-5.3.2.pdf) comienza con el Taller del escritor. Después encontrarás las herramientas de escenas y revisión, seguidas de la guía ilustrada con su índice.
 
 ### Cómo abrir varios capítulos en la barra superior
 
@@ -60,12 +70,12 @@ Abre [la última versión estable en GitHub](https://github.com/manuelantgonzc74
 
 | Equipo | Archivo que debes elegir | Instalación |
 | --- | --- | --- |
-| Windows x64 | `Tramindigo-5.3.1-Windows.zip` | Extrae el ZIP y abre el instalador. Requiere Microsoft Edge WebView2 Runtime. |
-| Mac con Apple Silicon | `Tramindigo-5.3.1-macOS-arm64.zip` | Descomprime y arrastra la app a Aplicaciones. |
-| Mac con Intel | `Tramindigo-5.3.1-macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
-| Linux x86-64 | `Tramindigo-5.3.1-Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
+| Windows x64 | `Tramindigo-5.3.2-Windows.zip` | Extrae el ZIP y abre el instalador. Requiere Microsoft Edge WebView2 Runtime. |
+| Mac con Apple Silicon | `Tramindigo-5.3.2-macOS-arm64.zip` | Descomprime y arrastra la app a Aplicaciones. |
+| Mac con Intel | `Tramindigo-5.3.2-macOS-x64.zip` | Descomprime y arrastra la app a Aplicaciones. |
+| Linux x86-64 | `Tramindigo-5.3.2-Linux-x86_64.flatpak` | Abre el paquete con un instalador compatible o usa la terminal. |
 
-Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 5.3.1](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.1/SHA256SUMS.txt).
+Antes de actualizar, cierra la aplicación y haz una copia de tus novelas y de la biblioteca. Windows no cuenta con firma comercial y macOS utiliza firma ad hoc sin notarización de Apple. Comprueba el origen de la descarga y las [sumas SHA-256 de la 5.3.2](https://github.com/manuelantgonzc74/-Tramindigo-360/releases/download/v5.3.2/SHA256SUMS.txt).
 
 ### Linux con Flatpak
 
@@ -73,10 +83,10 @@ El paquete declara una clasificación OARS 1.1 para todos los públicos. La vent
 
 [Configura Flatpak y Flathub para tu distribución](https://flatpak.org/setup/). Tramíndigo se descarga desde GitHub. La primera instalación puede necesitar Internet para obtener componentes de ejecución.
 
-Desde la carpeta de descarga de la 5.3.1, ejecuta
+Desde la carpeta de descarga de la 5.3.2, ejecuta
 
 ```sh
-flatpak install --user --bundle ./Tramindigo-5.3.1-Linux-x86_64.flatpak
+flatpak install --user --bundle ./Tramindigo-5.3.2-Linux-x86_64.flatpak
 flatpak run com.tramindigo.Tramindigo
 ```
 
@@ -88,7 +98,7 @@ La revisión de Linux incluye metadatos **AppStream** con la licencia GPL-3.0-on
 **Flatpak anterior.** Descarga otra vez el archivo, cierra Tramíndigo y ejecuta desde la carpeta de descarga
 
 ```sh
-flatpak install --user --reinstall --bundle ./Tramindigo-5.3.1-Linux-x86_64.flatpak
+flatpak install --user --reinstall --bundle ./Tramindigo-5.3.2-Linux-x86_64.flatpak
 ```
 
 **Paquete DEB.** Las dos instalaciones tienen bibliotecas independientes. Desde la anterior, guarda una copia de cada novela en Documentos con la extensión `.tramindigo`. Cierra la aplicación y abre las copias en Flatpak desde **Archivo → Abrir**. Conserva tus datos anteriores hasta verificar los capítulos, las notas y los audios.
@@ -384,38 +394,38 @@ El paquete incluye la clasificación OARS 1.1 para todos los públicos y datos s
 
 El panel está en [panel53.js](panel53.js) y sus estilos en [panel53.css](panel53.css). [test530.mjs](test530.mjs) comprueba la búsqueda, el glosario, la recuperación de borradores y el diseño en los cuatro idiomas de la interfaz. [testWorld5.mjs](testWorld5.mjs) comprueba el diario de ruta y las capas del mapa.
 
-Para seguir la compilación de la rama `estable/5.3.1` en Windows 11, guarda los dos archivos de [monitor53](monitor53) en la misma carpeta y ejecuta `Abrir.cmd`. El script compila `Monitor.cs` con .NET Framework. La ventana consulta GitHub cada 75 segundos y muestra los pasos de la última ejecución de esa rama.
+Para seguir la compilación de la rama `estable/5.3.2` en Windows 11, guarda los dos archivos de [monitor53](monitor53) en la misma carpeta y ejecuta `Abrir.cmd`. El script compila `Monitor.cs` con .NET Framework. La ventana consulta GitHub cada 75 segundos y muestra los pasos de la última ejecución de esa rama.
 
 ### Guía para revisar el código
 
-Los archivos de código, scripts, pruebas y configuración de compilación revisados en la [versión 5.3.1](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.1) incluyen comentarios para facilitar la lectura. Los paquetes de terceros, recursos y datos se documentan por separado.
+Los archivos de código, scripts, pruebas y configuración de compilación revisados en la [versión 5.3.2](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.2) incluyen comentarios para facilitar la lectura. Los paquetes de terceros, recursos y datos se documentan por separado.
 
 - **Organización y recuperación.** [workspace5.js](workspace5.js) gestiona pestañas y selección múltiple. [recovery5.go](recovery5.go) comprueba y recupera archivos. [Las pruebas](recovery5_test.go) incluyen la simulación de interrupciones del guardado.
 - **Planificación.** [continuityModel5.mjs](continuityModel5.mjs) reconstruye los hechos anotados en orden de lectura. [atlasWorld5.js](atlasWorld5.js) contiene la lógica de trazado geográfico.
 - **Revisión y edición.** Consulta [literary5.js](literary5.js), [printFlow5.mjs](printFlow5.mjs) y [editorial5.js](editorial5.js) para seguir el análisis literario, la composición y las comprobaciones locales de EPUB.
 
-- **Idiomas.** [ui44.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/ui44.js) contiene las etiquetas locales. [morph44.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/morph44.mjs) busca las formas base y [test44.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/test44.mjs) prueba el flujo sin acceso a servicios externos.
-- **Vocabulario.** [words41.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/words41.js) consulta el estado de LanguageTool. [test42.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/test42.mjs) prueba el motor real con un perfil aislado.
-- **Símbolos y geografía.** [symbols.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/symbols.js) conserva la selección del manuscrito. [realms.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/realms.js) valida los reinos, mapas y coordenadas. [testSymbols.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/testSymbols.mjs) comprueba la inserción y la recuperación de los datos al recargar.
-- **Ideas y correcciones.** [atlas.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/atlas.js) gestiona el tamaño, las conexiones y la exportación de tarjetas. En [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/revision.js), busca `ideaReview` para seguir una sugerencia hasta su aplicación. [test410.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/test410.mjs) prueba estos cambios.
-- **Guardado y recuperación.** Empieza en `flush` en [main.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/main.js). Sigue `save` en [store.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/store.go) para la biblioteca o `writeDoc` en [document.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/document.go) para un archivo abierto.
-- **Formato de las novelas.** [project4.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/project4.go) contiene el cifrado y la validación. [media41.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/media41.go) reconstruye las imágenes y [archive41.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/archive41.mjs) organiza las instantáneas.
-- **Privacidad.** Sigue la revisión desde [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/revision.js) y [motor42.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/motor42.js) hasta el proceso local de [lt42.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/lt42.go). Las consultas al servidor propio y a la IA tienen rutas distintas en [proof.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/proof.go) y [local.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/local.go).
-- **Acceso al sistema.** Examina la entrada de WebView2 en [main_windows.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/main_windows.go) y la de Electron en [shell/main.cjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/shell/main.cjs).
+- **Idiomas.** [ui44.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/ui44.js) contiene las etiquetas locales. [morph44.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/morph44.mjs) busca las formas base y [test44.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/test44.mjs) prueba el flujo sin acceso a servicios externos.
+- **Vocabulario.** [words41.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/words41.js) consulta el estado de LanguageTool. [test42.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/test42.mjs) prueba el motor real con un perfil aislado.
+- **Símbolos y geografía.** [symbols.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/symbols.js) conserva la selección del manuscrito. [realms.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/realms.js) valida los reinos, mapas y coordenadas. [testSymbols.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/testSymbols.mjs) comprueba la inserción y la recuperación de los datos al recargar.
+- **Ideas y correcciones.** [atlas.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/atlas.js) gestiona el tamaño, las conexiones y la exportación de tarjetas. En [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/revision.js), busca `ideaReview` para seguir una sugerencia hasta su aplicación. [test410.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/test410.mjs) prueba estos cambios.
+- **Guardado y recuperación.** Empieza en `flush` en [main.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/main.js). Sigue `save` en [store.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/store.go) para la biblioteca o `writeDoc` en [document.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/document.go) para un archivo abierto.
+- **Formato de las novelas.** [project4.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/project4.go) contiene el cifrado y la validación. [media41.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/media41.go) reconstruye las imágenes y [archive41.mjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/archive41.mjs) organiza las instantáneas.
+- **Privacidad.** Sigue la revisión desde [revision.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/revision.js) y [motor42.js](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/motor42.js) hasta el proceso local de [lt42.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/lt42.go). Las consultas al servidor propio y a la IA tienen rutas distintas en [proof.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/proof.go) y [local.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/local.go).
+- **Acceso al sistema.** Examina la entrada de WebView2 en [main_windows.go](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/main_windows.go) y la de Electron en [shell/main.cjs](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/shell/main.cjs).
 
 ### Reproducir la versión publicada
 
-Para trabajar con el código exacto de la versión publicada, usa la [etiqueta v5.3.1](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.1). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
+Para trabajar con el código exacto de la versión publicada, usa la [etiqueta v5.3.2](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.2). Desde un clon limpio, con Node.js 24 y Go 1.24.4, prepara el editor y prueba el núcleo.
 
 ```sh
-git fetch origin tag v5.3.1
-git switch --detach v5.3.1
+git fetch origin tag v5.3.2
+git switch --detach v5.3.2
 npm ci
 npm run build
 go test -buildvcs=false ./...
 ```
 
-Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/PRUEBAS-5.md). Para reproducir el Flatpak usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.1/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/.github/workflows/tramindigo.yml).
+Consulta el [proceso de compilación de Windows y macOS](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/.github/workflows/tramindigo.yml) y las [pruebas de escritorio](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/PRUEBAS-5.md). Para reproducir el Flatpak usa la [revisión del empaquetado Linux](https://github.com/manuelantgonzc74/-Tramindigo-360/tree/v5.3.2/flatpak) y su [flujo de construcción y pruebas](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/.github/workflows/tramindigo.yml).
 
 ## Proyecto y comunidad
 
@@ -429,7 +439,7 @@ Si ya usas Tramíndigo, [comparte tu experiencia en AlternativeTo](https://alter
 
 ## Licencia
 
-Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
+Copyright © 2026 Manuel Antonio González Cabrera. El programa y la documentación original de esta edición se distribuyen bajo [GNU GPL versión 3 exclusivamente](LICENSE), sin garantía en la medida permitida por la ley. Se permite el uso comercial. Al redistribuir binarios facilita el código fuente correspondiente según la sección 6. Los textos creados por cada escritor le pertenecen. Consulta [los avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/Licencias.txt) para las bibliotecas, fuentes, grabaciones y diccionarios. Las ediciones anteriores mantienen sus propias condiciones.
 
 ## Créditos y agradecimientos
 
@@ -445,4 +455,4 @@ Tramíndigo es un proyecto independiente. OpenAI no lo patrocina, respalda ni ad
 
 Gracias a quienes desarrollan y mantienen las bibliotecas de software libre que hacen posible Tramíndigo y a los escritores que comparten sus experiencias, señalan errores y proponen mejoras.
 
-Gracias a los equipos de LanguageTool y Eclipse Adoptium por los componentes opcionales para la revisión local. Consulta [las condiciones y avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.1/Licencia-Tramindigo-5.3.1.txt).
+Gracias a los equipos de LanguageTool y Eclipse Adoptium por los componentes opcionales para la revisión local. Consulta [las condiciones y avisos de terceros](https://github.com/manuelantgonzc74/-Tramindigo-360/blob/v5.3.2/Licencia-Tramindigo-5.3.2.txt).

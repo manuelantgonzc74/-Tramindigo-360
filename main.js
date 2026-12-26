@@ -18,13 +18,14 @@ function go5(i,type=0){
 }
 function desk5(){return workspace5({b,modal,d,esc,schedule,render,go:go5,page})}
 import {openLiterary5} from './literary5'
+import {liveCount,replaceRuns} from './manuscript532'
 import {panel53,valid53} from './panel53'
 // La selección se captura antes de que el diálogo reciba el foco.
 function writer53(initial=0){
  const selection=page?'':selected37()?.toString().trim()||''
  const c=chap()
  closeMenus()
- panel53({b,c,d,modal,go:go5,chapterText,plain,count,daily,snapshot,schedule,restore:restoreDraft,diffWordsWithSpace,selection,initial,
+ panel53({b,c,d,modal,go:go5,chapterText,detailsFor,plain,count,daily,snapshot,schedule,restore:restoreDraft,diffWordsWithSpace,selection,initial,
   changes:proposal=>taller52({b,c,d,modal,esc,schedule,render,clean,snapshot,chapterText,daily,count,plain,request,diffWordsWithSpace,proposal})})
 }
 import {taller52} from './taller52'
@@ -473,6 +474,9 @@ ${
     $("#text").oninput = (e) => {
       let before = counts.get(x)?.n || 0;
       x.body = e.target.innerHTML;
+      // Evitar analizar de nuevo todo el HTML en cada pulsación. Si cambia
+      // desde otra operación, stats() invalida la entrada por su contenido.
+      counts.set(x,{body:x.body,n:liveCount(e.target,count)})
       if(db.keySound && !e.isComposing && e.isTrusted){
         const kind={insertText:e.data===" "?"space":"key",insertParagraph:"return",insertLineBreak:"return",deleteContentBackward:"erase",deleteContentForward:"erase"}[e.inputType]
         if(kind)playKey(kind,db.keyVolume??32,db.keyProfile,db.keyBell)
@@ -931,7 +935,8 @@ function fileStatus(){
  message(file4?'✓ .tramindigo':'✓ Guardado en el PC')
 }
 // Local appearance belongs to the profile. Do not put it in shared documents.
-const appearance402=['ui44','author41','tone','dark','warm','palette','patterns','ribbon','toolbar38','access502']
+const appearance402=['ui44','author41','tone','dark','warm','palette','patterns','ribbon','toolbar38','access502',
+ 'zoom','typewriter','noMotion','keySound','keyProfile','keyVolume','keyBell','sounds']
 // Guarda en la biblioteca la referencia para reanudar y una copia de las preferencias visuales del
 // proyecto.
 async function profile402(resume){
@@ -1013,7 +1018,11 @@ async function files4(op,index=-1,pass=''){
   if(!path)throw Error()
   if(!file4)home4=db
   file4=path
-  db={...structuredClone({...home4,books:[],sagas4:[]}),books:structuredClone(data.books),sagas4:structuredClone(data.sagas4||[]),id:data.id}
+  // Guardar como puede adelantarse al autoguardado del perfil. Conservar
+  // los ajustes locales de la sesión, sin copiarlos al archivo compartido.
+  const profile={...home4,books:[],sagas4:[]}
+  for(const k of appearance402)profile[k]=db[k]
+  db={...structuredClone(profile),books:structuredClone(data.books),sagas4:structuredClone(data.sagas4||[]),id:data.id}
   b=db.books[db.id];page=0;focus=false;dirty=false;clearTimeout(timer);timer=null
   d.close();render();fileStatus()
   try{await profile402(true)}catch{message('Proyecto abierto · No se guardó la sesión',true)}
@@ -1254,10 +1263,23 @@ async function start() {
     desktop4=info4?.documents===true
     // La consulta no bloquea la carga de la biblioteca ni el primer dibujo.
     if(desktop4)void stableDesktop.init(db.auto373)
-    if(desktop4)setInterval(async()=>{
-     if(fileBusy||busy||recording()||(d.open&&!$('#resume35')))return
-     if(await request('pending4').catch(()=>false)){d.close();await files4('startup')}
-    },1500)
+    // El escritorio paralelo usa otro diálogo y guarda referencias al libro
+    // anterior. Posponer la apertura externa hasta terminar esa edición.
+    if(desktop4){
+     let polling=false,waiting=false
+     const blocked=()=>fileBusy||busy||recording()||(d.open&&!$('#resume35'))||
+       Array.from(document.querySelectorAll('dialog[open]')).some(el=>el!==d)
+     setInterval(async()=>{
+      if(polling||blocked())return
+      polling=true
+      try{
+       waiting ||= await request('pending4').catch(()=>false)
+       if(!waiting||blocked())return
+       waiting=false
+       d.close();await files4('startup')
+      }finally{polling=false}
+     },1500)
+    }
     const last402=desktop4&&!info4?.startup&&db.resume402!==false
       ? (await request('docRecent').catch(()=>[]))?.[0] : null
     if(info4?.startup)await files4('startup')
@@ -2208,7 +2230,7 @@ function checkVictory(delta,sum){
 }
 
 import {publish,download} from './publication'
-import terms from './Licencia-Tramindigo-5.3.1.txt?raw'
+import terms from './Licencia-Tramindigo-5.3.2.txt?raw'
 import changes from './Novedades.txt?raw'
 import privacy from './Privacidad.txt?raw'
 const templates={
@@ -2899,7 +2921,7 @@ function openDesk(continuous){
    }
    indices.forEach((i,k)=>{
      const pane=document.createElement('div')
-     pane.innerHTML='<select aria-label="'+(k?'Derecha':'Izquierda')+'">'+chapters.map((c,j)=>'<option value="'+j+'">'+(j+1)+' · '+esc(c.title)+'</option>').join('')+'</select><div class="scroll37"></div>'
+     pane.innerHTML='<select aria-label="'+(k?'Derecha':'Izquierda')+'">'+chapters.map((c,j)=>'<option value="'+j+'">'+numberAt(c,j)+' · '+esc(c.title)+'</option>').join('')+'</select><div class="scroll37"></div>'
      panes.append(pane)
      const select=pane.firstChild;select.value=i;selects.push(select)
      const draw=()=>{pane.lastChild.replaceChildren();mount(pane.lastChild,indices[k]);pane.lastChild.scrollTop=0}
@@ -3006,9 +3028,7 @@ function replaceDialog(){
    const re=new RegExp($('#whole37').checked?'(?<![\\p{L}\\p{M}\\p{N}_])'+literal+'(?![\\p{L}\\p{M}\\p{N}_])':literal,$('#case37').checked?'gu':'giu')
    for(const c of +pick('scope37')?b.lists[0]:[chap()]){
      const root=document.createElement('div');root.innerHTML=clean(c.body)
-     const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
-     let node,hits=0
-     while(node=w.nextNode())node.data=node.data.replace(re,()=>{hits++;return sub})
+     const hits=replaceRuns(root,re,sub,$('#whole37').checked)
      if(hits)updates.push({c,hits,html:root.innerHTML})
    }
    return updates

@@ -9,7 +9,7 @@ export const valid53=b=>b.lists[0].every(c=>c.edits52==null||
  Array.isArray(c.edits52)&&c.edits52.length<=100&&c.edits52.every(x=>
  typeof x?.from==='string'&&x.from.length>0&&x.from.length<=5000&&
  typeof x.to==='string'&&x.to.length<=5000))
-export function panel53({b,c,modal,d,go,chapterText,plain,count,daily,snapshot,schedule,restore,diffWordsWithSpace,selection,changes,initial=0}){
+export function panel53({b,c,modal,d,go,chapterText,detailsFor,plain,count,daily,snapshot,schedule,restore,diffWordsWithSpace,selection,changes,initial=0}){
  modal('Taller del escritor','<div id="work53"><nav></nav><div id="body53"></div></div>')
  const root=d.querySelector('#body53'), chapters=b.lists[0]
  const node=(tag,text,parent=root)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
@@ -119,7 +119,7 @@ export function panel53({b,c,modal,d,go,chapterText,plain,count,daily,snapshot,s
    const q=norm5(input.value);if(!q)return
    let found=0
    for(const group of [0,2,3,4])for(const [i,item] of (b.lists[group]||[]).entries()){
-    const text=[item.title,group?item.body:chapterText(item),item.note].join(' ').replace(/\s+/g,' ')
+    const text=[item.title,group?detailsFor(item):chapterText(item),item.note,group?null:item.synopsis].join(' ').replace(/\s+/g,' ')
     const pos=norm5(text).indexOf(q)
     if(pos<0)continue
     const line=node('section','',out)

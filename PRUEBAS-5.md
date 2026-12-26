@@ -1,4 +1,10 @@
-# Tramíndigo 5.3.1 · Guía de comprobación
+# Tramíndigo 5.3.2 · Guía de comprobación
+
+### Manuscritos largos y cambio de proyecto
+
+Prueba con una copia de la novela. Cambia el tema e inmediatamente usa Guardar como. Comprueba que el tema se conserva. Desde la vista en paralelo, edita un capítulo y solicita abrir otro archivo desde el sistema. Termina de escribir y vuelve al editor. Comprueba que el primer archivo conserva el último cambio y el segundo se abre sin mezclar textos.
+
+La prueba testLong532.mjs usa el núcleo Go con perfiles temporales y archivos .tramindigo. Compara todos los capítulos, incluido el formato, después de reiniciar el proceso. Las mediciones corresponden al procesamiento del evento de entrada y excluyen el repintado.
 
 ### Rueda del ratón en Windows 11
 
@@ -24,7 +30,7 @@ Usa una carpeta de prueba y una copia externa de tus proyectos. La aplicación c
 
 ## Para quienes compilan
 
-En el código fuente etiquetado v5.3.1, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
+En el código fuente etiquetado v5.3.2, usa Node 24 y la versión de Go de go.mod. En Linux, con Chromium disponible, ejecuta desde el directorio del código
 
 ```sh
 npm ci
@@ -40,6 +46,8 @@ do
     node "test${t}5.mjs" || exit 1
 done
 node testLoad4.mjs
+node testLong532.mjs
+node testStability532.mjs
 node test501.mjs
 node testSheets.mjs
 node testAccess502.mjs
